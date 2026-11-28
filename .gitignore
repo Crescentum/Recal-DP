@@ -1,0 +1,41 @@
+# Python & Bytecode
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.pytest_cache/
+
+# Local Environments, Caches & Runtime Artifacts
+env/
+.cache/
+.runtime_cache/
+.p3d_tmp/
+
+# Third-Party Upstream Clones (reproduced cleanly via scripts/setup_third_party.sh + patches/)
+diffusion_policy/
+robomimic/
+
+# Large Datasets, Model Weights, Rollout Videos & Cluster Logs
+data/
+checkpoints/
+logs/
+wandb/
+*.hdf5
+*.hdf5.part
+*.zarr
+*.ckpt
+*.pt
+*.pth
+*.mp4
+*.avi
+*.out
+*.err
+
+# OS / Editor files
+.DS_Store
+.vscode/
+.idea/
+~$*
+
+# Exclude large legacy PPTX decks
+*.pptx

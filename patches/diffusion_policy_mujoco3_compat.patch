@@ -1,0 +1,331 @@
+diff --git a/diffusion_policy/env_runner/blockpush_lowdim_runner.py b/diffusion_policy/env_runner/blockpush_lowdim_runner.py
+index 5193daf..d976d7b 100644
+--- a/diffusion_policy/env_runner/blockpush_lowdim_runner.py
++++ b/diffusion_policy/env_runner/blockpush_lowdim_runner.py
+@@ -1,3 +1,4 @@
++import uuid
+ import wandb
+ import numpy as np
+ import torch
+@@ -90,7 +91,7 @@ class BlockPushLowdimRunner(BaseLowdimRunner):
+                 env.env.file_path = None
+                 if enable_render:
+                     filename = pathlib.Path(output_dir).joinpath(
+-                        'media', wv.util.generate_id() + ".mp4")
++                        'media', uuid.uuid4().hex[:8] + ".mp4")
+                     filename.parent.mkdir(parents=False, exist_ok=True)
+                     filename = str(filename)
+                     env.env.file_path = filename
+@@ -116,7 +117,7 @@ class BlockPushLowdimRunner(BaseLowdimRunner):
+                 env.env.file_path = None
+                 if enable_render:
+                     filename = pathlib.Path(output_dir).joinpath(
+-                        'media', wv.util.generate_id() + ".mp4")
++                        'media', uuid.uuid4().hex[:8] + ".mp4")
+                     filename.parent.mkdir(parents=False, exist_ok=True)
+                     filename = str(filename)
+                     env.env.file_path = filename
+diff --git a/diffusion_policy/env_runner/kitchen_lowdim_runner.py b/diffusion_policy/env_runner/kitchen_lowdim_runner.py
+index 39f5623..cef2115 100644
+--- a/diffusion_policy/env_runner/kitchen_lowdim_runner.py
++++ b/diffusion_policy/env_runner/kitchen_lowdim_runner.py
+@@ -1,3 +1,4 @@
++import uuid
+ import wandb
+ import numpy as np
+ import torch
+@@ -108,7 +109,7 @@ class KitchenLowdimRunner(BaseLowdimRunner):
+                 env.env.file_path = None
+                 if enable_render:
+                     filename = pathlib.Path(output_dir).joinpath(
+-                        'media', wv.util.generate_id() + ".mp4")
++                        'media', uuid.uuid4().hex[:8] + ".mp4")
+                     filename.parent.mkdir(parents=False, exist_ok=True)
+                     filename = str(filename)
+                     env.env.file_path = filename
+@@ -136,7 +137,7 @@ class KitchenLowdimRunner(BaseLowdimRunner):
+                 env.env.file_path = None
+                 if enable_render:
+                     filename = pathlib.Path(output_dir).joinpath(
+-                        'media', wv.util.generate_id() + ".mp4")
++                        'media', uuid.uuid4().hex[:8] + ".mp4")
+                     filename.parent.mkdir(parents=False, exist_ok=True)
+                     filename = str(filename)
+                     env.env.file_path = filename
+diff --git a/diffusion_policy/env_runner/pusht_image_runner.py b/diffusion_policy/env_runner/pusht_image_runner.py
+index f65c06a..a5e016a 100644
+--- a/diffusion_policy/env_runner/pusht_image_runner.py
++++ b/diffusion_policy/env_runner/pusht_image_runner.py
+@@ -1,3 +1,4 @@
++import uuid
+ import wandb
+ import numpy as np
+ import torch
+@@ -82,7 +83,7 @@ class PushTImageRunner(BaseImageRunner):
+                 env.env.file_path = None
+                 if enable_render:
+                     filename = pathlib.Path(output_dir).joinpath(
+-                        'media', wv.util.generate_id() + ".mp4")
++                        'media', uuid.uuid4().hex[:8] + ".mp4")
+                     filename.parent.mkdir(parents=False, exist_ok=True)
+                     filename = str(filename)
+                     env.env.file_path = filename
+@@ -108,7 +109,7 @@ class PushTImageRunner(BaseImageRunner):
+                 env.env.file_path = None
+                 if enable_render:
+                     filename = pathlib.Path(output_dir).joinpath(
+-                        'media', wv.util.generate_id() + ".mp4")
++                        'media', uuid.uuid4().hex[:8] + ".mp4")
+                     filename.parent.mkdir(parents=False, exist_ok=True)
+                     filename = str(filename)
+                     env.env.file_path = filename
+diff --git a/diffusion_policy/env_runner/pusht_keypoints_runner.py b/diffusion_policy/env_runner/pusht_keypoints_runner.py
+index a16bd58..5e025c0 100644
+--- a/diffusion_policy/env_runner/pusht_keypoints_runner.py
++++ b/diffusion_policy/env_runner/pusht_keypoints_runner.py
+@@ -1,3 +1,4 @@
++import uuid
+ import wandb
+ import numpy as np
+ import torch
+@@ -94,7 +95,7 @@ class PushTKeypointsRunner(BaseLowdimRunner):
+                 env.env.file_path = None
+                 if enable_render:
+                     filename = pathlib.Path(output_dir).joinpath(
+-                        'media', wv.util.generate_id() + ".mp4")
++                        'media', uuid.uuid4().hex[:8] + ".mp4")
+                     filename.parent.mkdir(parents=False, exist_ok=True)
+                     filename = str(filename)
+                     env.env.file_path = filename
+@@ -120,7 +121,7 @@ class PushTKeypointsRunner(BaseLowdimRunner):
+                 env.env.file_path = None
+                 if enable_render:
+                     filename = pathlib.Path(output_dir).joinpath(
+-                        'media', wv.util.generate_id() + ".mp4")
++                        'media', uuid.uuid4().hex[:8] + ".mp4")
+                     filename.parent.mkdir(parents=False, exist_ok=True)
+                     filename = str(filename)
+                     env.env.file_path = filename
+diff --git a/diffusion_policy/env_runner/robomimic_image_runner.py b/diffusion_policy/env_runner/robomimic_image_runner.py
+index cbae74e..e556f7f 100644
+--- a/diffusion_policy/env_runner/robomimic_image_runner.py
++++ b/diffusion_policy/env_runner/robomimic_image_runner.py
+@@ -1,3 +1,4 @@
++import uuid
+ import os
+ import wandb
+ import numpy as np
+@@ -24,6 +25,24 @@ import robomimic.utils.env_utils as EnvUtils
+ import robomimic.utils.obs_utils as ObsUtils
+ 
+ 
++
++def _upgrade_robosuite_env_meta(env_meta):
++    import copy
++    env_meta = copy.deepcopy(env_meta)
++    kwargs = env_meta.get('env_kwargs', {})
++    for k in ['hard_reset', 'camera_segmentations']:
++        kwargs.pop(k, None)
++    if 'controller_configs' in kwargs:
++        ctrl = kwargs['controller_configs']
++        if isinstance(ctrl, dict) and 'body_parts' not in ctrl:
++            from robosuite.controllers import load_controller_config
++            new_ctrl = load_controller_config(default_controller=ctrl.get('type', 'OSC_POSE'))
++            for ck in ['control_delta', 'kp', 'damping_ratio', 'input_max', 'input_min', 'output_max', 'output_min']:
++                if ck in ctrl:
++                    new_ctrl[ck] = ctrl[ck]
++            kwargs['controller_configs'] = new_ctrl
++    return env_meta
++
+ def create_env(env_meta, shape_meta, enable_render=True):
+     modality_mapping = collections.defaultdict(list)
+     for key, attr in shape_meta['obs'].items():
+@@ -31,7 +50,7 @@ def create_env(env_meta, shape_meta, enable_render=True):
+     ObsUtils.initialize_obs_modality_mapping_from_dict(modality_mapping)
+ 
+     env = EnvUtils.create_env_from_metadata(
+-        env_meta=env_meta,
++        env_meta=_upgrade_robosuite_env_meta(env_meta),
+         render=False, 
+         render_offscreen=enable_render,
+         use_image_obs=enable_render, 
+@@ -88,7 +107,7 @@ class RobomimicImageRunner(BaseImageRunner):
+ 
+         def env_fn():
+             robomimic_env = create_env(
+-                env_meta=env_meta, 
++                env_meta=_upgrade_robosuite_env_meta(env_meta), 
+                 shape_meta=shape_meta
+             )
+             # Robosuite's hard reset causes excessive memory consumption.
+@@ -125,7 +144,7 @@ class RobomimicImageRunner(BaseImageRunner):
+         # is needed to initialize spaces.
+         def dummy_env_fn():
+             robomimic_env = create_env(
+-                    env_meta=env_meta, 
++                    env_meta=_upgrade_robosuite_env_meta(env_meta), 
+                     shape_meta=shape_meta,
+                     enable_render=False
+                 )
+@@ -174,7 +193,7 @@ class RobomimicImageRunner(BaseImageRunner):
+                     env.env.file_path = None
+                     if enable_render:
+                         filename = pathlib.Path(output_dir).joinpath(
+-                            'media', wv.util.generate_id() + ".mp4")
++                            'media', uuid.uuid4().hex[:8] + ".mp4")
+                         filename.parent.mkdir(parents=False, exist_ok=True)
+                         filename = str(filename)
+                         env.env.file_path = filename
+@@ -201,7 +220,7 @@ class RobomimicImageRunner(BaseImageRunner):
+                 env.env.file_path = None
+                 if enable_render:
+                     filename = pathlib.Path(output_dir).joinpath(
+-                        'media', wv.util.generate_id() + ".mp4")
++                        'media', uuid.uuid4().hex[:8] + ".mp4")
+                     filename.parent.mkdir(parents=False, exist_ok=True)
+                     filename = str(filename)
+                     env.env.file_path = filename
+@@ -215,7 +234,7 @@ class RobomimicImageRunner(BaseImageRunner):
+             env_prefixs.append('test/')
+             env_init_fn_dills.append(dill.dumps(init_fn))
+ 
+-        env = AsyncVectorEnv(env_fns, dummy_env_fn=dummy_env_fn)
++        env = SyncVectorEnv(env_fns)
+         # env = SyncVectorEnv(env_fns)
+ 
+ 
+diff --git a/diffusion_policy/env_runner/robomimic_lowdim_runner.py b/diffusion_policy/env_runner/robomimic_lowdim_runner.py
+index f3ba642..bb0f470 100644
+--- a/diffusion_policy/env_runner/robomimic_lowdim_runner.py
++++ b/diffusion_policy/env_runner/robomimic_lowdim_runner.py
+@@ -1,3 +1,4 @@
++import uuid
+ import os
+ import wandb
+ import numpy as np
+@@ -10,7 +11,7 @@ import dill
+ import math
+ import wandb.sdk.data_types.video as wv
+ from diffusion_policy.gym_util.async_vector_env import AsyncVectorEnv
+-# from diffusion_policy.gym_util.sync_vector_env import SyncVectorEnv
++from diffusion_policy.gym_util.sync_vector_env import SyncVectorEnv
+ from diffusion_policy.gym_util.multistep_wrapper import MultiStepWrapper
+ from diffusion_policy.gym_util.video_recording_wrapper import VideoRecordingWrapper, VideoRecorder
+ from diffusion_policy.model.common.rotation_transformer import RotationTransformer
+@@ -24,16 +25,34 @@ import robomimic.utils.env_utils as EnvUtils
+ import robomimic.utils.obs_utils as ObsUtils
+ 
+ 
+-def create_env(env_meta, obs_keys):
++
++def _upgrade_robosuite_env_meta(env_meta):
++    import copy
++    env_meta = copy.deepcopy(env_meta)
++    kwargs = env_meta.get('env_kwargs', {})
++    for k in ['hard_reset', 'camera_segmentations']:
++        kwargs.pop(k, None)
++    if 'controller_configs' in kwargs:
++        ctrl = kwargs['controller_configs']
++        if isinstance(ctrl, dict) and 'body_parts' not in ctrl:
++            from robosuite.controllers import load_controller_config
++            new_ctrl = load_controller_config(default_controller=ctrl.get('type', 'OSC_POSE'))
++            for ck in ['control_delta', 'kp', 'damping_ratio', 'input_max', 'input_min', 'output_max', 'output_min']:
++                if ck in ctrl:
++                    new_ctrl[ck] = ctrl[ck]
++            kwargs['controller_configs'] = new_ctrl
++    return env_meta
++
++def create_env(env_meta, obs_keys, enable_render=True):
+     ObsUtils.initialize_obs_modality_mapping_from_dict(
+         {'low_dim': obs_keys})
+     env = EnvUtils.create_env_from_metadata(
+-        env_meta=env_meta,
++        env_meta=_upgrade_robosuite_env_meta(env_meta),
+         render=False, 
+         # only way to not show collision geometry
+         # is to enable render_offscreen
+         # which uses a lot of RAM.
+-        render_offscreen=False,
++        render_offscreen=enable_render,
+         use_image_obs=False, 
+     )
+     return env
+@@ -111,7 +130,7 @@ class RobomimicLowdimRunner(BaseLowdimRunner):
+ 
+         def env_fn():
+             robomimic_env = create_env(
+-                    env_meta=env_meta, 
++                    env_meta=_upgrade_robosuite_env_meta(env_meta), 
+                     obs_keys=obs_keys
+                 )
+             # hard reset doesn't influence lowdim env
+@@ -162,7 +181,7 @@ class RobomimicLowdimRunner(BaseLowdimRunner):
+                     env.env.file_path = None
+                     if enable_render:
+                         filename = pathlib.Path(output_dir).joinpath(
+-                            'media', wv.util.generate_id() + ".mp4")
++                            'media', uuid.uuid4().hex[:8] + ".mp4")
+                         filename.parent.mkdir(parents=False, exist_ok=True)
+                         filename = str(filename)
+                         env.env.file_path = filename
+@@ -189,7 +208,7 @@ class RobomimicLowdimRunner(BaseLowdimRunner):
+                 env.env.file_path = None
+                 if enable_render:
+                     filename = pathlib.Path(output_dir).joinpath(
+-                        'media', wv.util.generate_id() + ".mp4")
++                        'media', uuid.uuid4().hex[:8] + ".mp4")
+                     filename.parent.mkdir(parents=False, exist_ok=True)
+                     filename = str(filename)
+                     env.env.file_path = filename
+@@ -203,7 +222,7 @@ class RobomimicLowdimRunner(BaseLowdimRunner):
+             env_prefixs.append('test/')
+             env_init_fn_dills.append(dill.dumps(init_fn))
+         
+-        env = AsyncVectorEnv(env_fns)
++        env = SyncVectorEnv(env_fns)
+         # env = SyncVectorEnv(env_fns)
+ 
+         self.env_meta = env_meta
+diff --git a/diffusion_policy/gym_util/async_vector_env.py b/diffusion_policy/gym_util/async_vector_env.py
+index dfb0f62..7df78f6 100644
+--- a/diffusion_policy/gym_util/async_vector_env.py
++++ b/diffusion_policy/gym_util/async_vector_env.py
+@@ -83,7 +83,7 @@ class AsyncVectorEnv(VectorEnv):
+         dummy_env_fn=None,
+         observation_space=None,
+         action_space=None,
+-        shared_memory=True,
++        shared_memory=False,
+         copy=True,
+         context=None,
+         daemon=True,
+diff --git a/diffusion_policy/gym_util/sync_vector_env.py b/diffusion_policy/gym_util/sync_vector_env.py
+index c85a682..433a330 100644
+--- a/diffusion_policy/gym_util/sync_vector_env.py
++++ b/diffusion_policy/gym_util/sync_vector_env.py
+@@ -60,14 +60,14 @@ class SyncVectorEnv(VectorEnv):
+         for env, seed in zip(self.envs, seeds):
+             env.seed(seed)
+ 
+-    def reset_wait(self):
++    def reset_wait(self, **kwargs):
+         self._dones[:] = False
+         observations = []
+         for env in self.envs:
+             observation = env.reset()
+             observations.append(observation)
+         self.observations = concatenate(
+-            observations, self.observations, self.single_observation_space
++            self.single_observation_space, observations, self.observations
+         )
+ 
+         return deepcopy(self.observations) if self.copy else self.observations
+@@ -84,7 +84,7 @@ class SyncVectorEnv(VectorEnv):
+             observations.append(observation)
+             infos.append(info)
+         self.observations = concatenate(
+-            observations, self.observations, self.single_observation_space
++            self.single_observation_space, observations, self.observations
+         )
+ 
+         return (
