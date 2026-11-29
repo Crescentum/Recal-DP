@@ -35,10 +35,14 @@ CS290U Final Project — A hierarchical diffusion imitation learning framework c
 │   ├── setup_third_party.sh                  # Clones & patches diffusion_policy + robomimic v0.4.0
 │   ├── download_datasets.py                  # Resumable hf-mirror Robomimic Square/Can downloader
 │   ├── annotate_stages.py                    # [Member A] Zero-cost 5-stage & progress [0,1] HDF5 annotator
+│   ├── export_baseline1_results.py           # Parses training logs into CSV, JSON, PNG & Markdown summary
 │   ├── run_baseline1_single.sh               # [Member A] SLURM launcher for Vanilla DP baseline
 │   └── sbatch_hsdp_template.sh               # SLURM job template
 ├── results/
-│   └── baseline1_summary.md                  # Organized experimental results & dataset statistics
+│   ├── baseline1_summary.md                  # Full Baseline 1 benchmark tables & analysis
+│   ├── baseline1_learning_curves.png         # Closed-loop success rate & training loss curves
+│   ├── baseline1_eval_curves.csv             # Machine-readable epoch-by-epoch evaluation CSV
+│   └── baseline1_metrics.json                # Structured benchmark summary & curves JSON
 └── docs/                                     # Project blueprint (.docx), proposal (.pptx), and figures
 ```
 
@@ -84,12 +88,15 @@ python hs_dp/eval_hsdp_closed_loop.py --task square --dtype ph --variant full_hs
 
 ---
 
-## Preliminary Baseline 1 Results
+## Baseline 1 Results (Vanilla Diffusion Policy)
 
-See [`results/baseline1_summary.md`](results/baseline1_summary.md) for full details.
+Full epoch-by-epoch logs, CSV/JSON metrics, and analysis are in [`results/baseline1_summary.md`](results/baseline1_summary.md).
 
-| Dataset | Baseline 1 (`Vanilla DP`, Epoch 100, 50-Ep Closed-Loop) |
-| :--- | :---: |
-| **`Can-PH`** | **98.0%** (`0.980`) |
-| **`Square-PH`** | **82.0%** (`0.820`) |
-| **`Can-MH` / `Square-MH`** | *Currently training (running to Epoch 1500)* |
+![Baseline 1 Learning Curves](results/baseline1_learning_curves.png)
+
+| Benchmark | Progress | Max Success Rate (50-Ep) | Last-5 Eval Avg | Status |
+| :--- | :---: | :---: | :---: | :--- |
+| **`Can-MH`** | 1500 / 1500 ep | **100.0%** | **98.8%** | Completed |
+| **`Can-PH`** | 1500 / 1500 ep | **98.0%** | **97.2%** | Completed |
+| **`Square-PH`** | 1300 / 1500 ep | **88.0%** (Ep 1100) | **82.8%** | Converged (6h walltime) |
+| **`Square-MH`** | 300 / 1500 ep | **84.0%** (Ep 200) | — | Partial (6h on TITAN RTX; resumable) |
