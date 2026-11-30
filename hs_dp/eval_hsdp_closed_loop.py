@@ -37,9 +37,10 @@ class OracleStagePredictor:
         self.task = task
 
     def predict(self, raw_obs_seq: np.ndarray, completed_mask: np.ndarray):
-        eef_pos = raw_obs_seq[:, 14:17]
-        grip_qpos = raw_obs_seq[:, 21:23]
-        obj_state = raw_obs_seq[:, :14]
+        obj_dim = raw_obs_seq.shape[-1] - 9
+        obj_state = raw_obs_seq[:, :obj_dim]
+        eef_pos = raw_obs_seq[:, obj_dim : obj_dim + 3]
+        grip_qpos = raw_obs_seq[:, obj_dim + 7 : obj_dim + 9]
         s_id, s_prog = segment_trajectory(eef_pos, grip_qpos, obj_state, self.task)
         curr_s = int(s_id[-1, 0])
         probs = np.zeros(5, dtype=np.float32)
@@ -58,7 +59,7 @@ def load_low_level_policy(ckpt_path: str, ds_path: str, device: torch.device) ->
         set_alpha_to_one=True, steps_offset=0, prediction_type="epsilon",
     )
     policy = StageDiffusionUnetLowdimPolicy(
-        model=model, noise_scheduler=scheduler, horizon=16, obs_dim=23,
+        model=model, noise_scheduler=scheduler, horizon=16, obs_dim=obs_dim,
         action_dim=7, n_action_steps=8, n_obs_steps=2, num_inference_steps=16,
     )
     ckpt = torch.load(ckpt_path, map_location=device)
@@ -72,7 +73,7 @@ def load_low_level_policy(ckpt_path: str, ds_path: str, device: torch.device) ->
 def load_high_level_net(ckpt_path: str, device: torch.device) -> HighLevelStageProgressNet:
     ckpt = torch.load(ckpt_path, map_location=device)
     use_memory = ckpt.get("use_memory", True)
-    net = HighLevelStageProgressNet(obs_dim=23, num_stages=5, hidden_dim=128, num_layers=2, use_memory=use_memory)
+    net = HighLevelStageProgressNet(obs_dim=obs_dim, num_stages=5, hidden_dim=128, num_layers=2, use_memory=use_memory)
     net.load_state_dict(ckpt["model_state_dict"])
     net.to(device)
     net.eval()
@@ -81,7 +82,7 @@ def load_high_level_net(ckpt_path: str, device: torch.device) -> HighLevelStageP
 
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument("--task", choices=["square", "can"], default="square")
+    parser.add_argument("--task", choices=["square", "can", "tool_hang"], default="square")
     parser.add_argument("--dtype", choices=["ph", "mh"], default="ph")
     parser.add_argument("--variant", choices=[
         "full_hsdp", "ablation1_single_frame", "ablation2_no_cfsg", "ablation3_no_rollback", "oracle_stage"

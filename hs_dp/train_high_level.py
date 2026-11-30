@@ -66,7 +66,8 @@ def train_one_variant(
     train_loader = DataLoader(train_ds, batch_size=batch_size, shuffle=True, num_workers=2)
     val_loader = DataLoader(val_ds, batch_size=batch_size, shuffle=False, num_workers=1)
 
-    model = HighLevelStageProgressNet(obs_dim=23, num_stages=5, hidden_dim=128, num_layers=2, use_memory=use_memory)
+    obs_dim = int(train_ds.obs_mean.shape[0])
+    model = HighLevelStageProgressNet(obs_dim=obs_dim, num_stages=5, hidden_dim=128, num_layers=2, use_memory=use_memory)
     model.set_norm_stats(train_ds.obs_mean, train_ds.obs_std)
     model.to(device)
 
@@ -102,6 +103,7 @@ def train_one_variant(
                 torch.save({
                     "model_state_dict": model.state_dict(),
                     "use_memory": use_memory,
+                    "obs_dim": obs_dim,
                     "metrics": best_metrics,
                 }, ckpt_path)
             print(
@@ -114,8 +116,13 @@ def train_one_variant(
 
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument("--task", choices=["square", "can"], default="square")
+    parser.add_argument("--benchmark", choices=["robomimic", "libero"], default="robomimic")
+    parser.add_argument("--task", choices=["square", "can", "tool_hang"], default="square")
     parser.add_argument("--dtype", choices=["ph", "mh"], default="ph")
+    parser.add_argument("--libero_suite", default="libero_10")
+    parser.add_argument("--libero_task_id", type=int, default=0)
+    parser.add_argument("--dataset_path", default=None)
+    parser.add_argument("--output_dir", default=None)
     parser.add_argument("--epochs", type=int, default=40)
     parser.add_argument("--batch_size", type=int, default=256)
     parser.add_argument("--lr", type=float, default=1e-3)
@@ -123,12 +130,20 @@ def main():
     args = parser.parse_args()
 
     root = os.environ.get("HSDP_ROOT", str(Path(__file__).resolve().parents[1]))
-    ds_path = f"{root}/data/robomimic/datasets/{args.task}/{args.dtype}/low_dim.hdf5"
-    out_dir = f"{root}/checkpoints/high_level_{args.task}_{args.dtype}"
+    if args.benchmark == "libero":
+        from hs_dp.env.libero_adapter import get_libero_task_info
+        tinfo = get_libero_task_info(suite_name=args.libero_suite, task_id=args.libero_task_id)
+        ds_path = args.dataset_path or tinfo["hdf5_path"]
+        out_dir = args.output_dir or f"{root}/checkpoints/high_level_{args.libero_suite}_task{args.libero_task_id}"
+        run_tag = f"{args.libero_suite}_task{args.libero_task_id} ({tinfo['task_name']})"
+    else:
+        ds_path = args.dataset_path or f"{root}/data/robomimic/datasets/{args.task}/{args.dtype}/low_dim.hdf5"
+        out_dir = args.output_dir or f"{root}/checkpoints/high_level_{args.task}_{args.dtype}"
+        run_tag = f"{args.task}_{args.dtype}"
     os.makedirs(out_dir, exist_ok=True)
     device = torch.device(args.device)
 
-    print(f"=== Training High-Level Models on {args.task}_{args.dtype} (Device: {device}) ===")
+    print(f"=== Training High-Level Models on {run_tag} (Device: {device}) ===")
     m_single = train_one_variant(
         ds_path, out_dir, "ablation1_single_frame", use_memory=False,
         epochs=args.epochs, batch_size=args.batch_size, lr=args.lr, device=device

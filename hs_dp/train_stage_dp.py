@@ -25,8 +25,11 @@ from hs_dp.policy.stage_dp_lowdim_policy import StageDiffusionUnetLowdimPolicy
 
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument("--task", choices=["square", "can"], default="square")
+    parser.add_argument("--benchmark", choices=["robomimic", "libero"], default="robomimic")
+    parser.add_argument("--task", choices=["square", "can", "tool_hang"], default="square")
     parser.add_argument("--dtype", choices=["ph", "mh"], default="ph")
+    parser.add_argument("--libero_suite", default="libero_10")
+    parser.add_argument("--libero_task_id", type=int, default=0)
     parser.add_argument("--dataset_path", default=None)
     parser.add_argument("--output_dir", default=None)
     parser.add_argument("--num_epochs", type=int, default=1000)
@@ -41,32 +44,46 @@ def main():
 
     torch.manual_seed(args.seed)
     root = os.environ.get("HSDP_ROOT", str(Path(__file__).resolve().parents[1]))
-    ds_path = args.dataset_path or f"{root}/data/robomimic/datasets/{args.task}/{args.dtype}/low_dim.hdf5"
-    out_dir = args.output_dir or f"{root}/checkpoints/stage_dp_{args.task}_{args.dtype}"
-    os.makedirs(out_dir, exist_ok=True)
 
-    obs_keys = ["object", "robot0_eef_pos", "robot0_eef_quat", "robot0_gripper_qpos", "stage_id"]
-    dataset = RobomimicReplayLowdimDataset(
-        dataset_path=ds_path,
-        horizon=16,
-        pad_before=1,
-        pad_after=7,
-        obs_keys=obs_keys,
-        abs_action=False,
-        seed=args.seed,
-        val_ratio=0.02,
-    )
-    val_dataset = dataset.get_validation_dataset()
-
-    # Build normalizer strictly over the 23D physical observation + 7D action (excluding discrete stage_id at index 23)
-    full_normalizer = dataset.get_normalizer()
-    raw_obs_all = dataset.replay_buffer["obs"][:, :23]
-    obs_norm = SingleFieldLinearNormalizer.create_fit(raw_obs_all)
-    full_normalizer["obs"] = obs_norm
+    if args.benchmark == "libero":
+        from hs_dp.env.libero_adapter import LiberoStageLowdimDataset, get_libero_task_info
+        tinfo = get_libero_task_info(suite_name=args.libero_suite, task_id=args.libero_task_id)
+        ds_path = args.dataset_path or tinfo["hdf5_path"]
+        out_dir = args.output_dir or f"{root}/checkpoints/stage_dp_{args.libero_suite}_task{args.libero_task_id}"
+        os.makedirs(out_dir, exist_ok=True)
+        dataset = LiberoStageLowdimDataset(
+            hdf5_path=ds_path, horizon=16, pad_before=1, pad_after=7, split="train", val_ratio=0.1, seed=args.seed
+        )
+        val_dataset = LiberoStageLowdimDataset(
+            hdf5_path=ds_path, horizon=16, pad_before=1, pad_after=7, split="val", val_ratio=0.1, seed=args.seed
+        )
+        obs_dim = dataset.obs_dim
+        full_normalizer = dataset.get_normalizer()
+    else:
+        ds_path = args.dataset_path or f"{root}/data/robomimic/datasets/{args.task}/{args.dtype}/low_dim.hdf5"
+        out_dir = args.output_dir or f"{root}/checkpoints/stage_dp_{args.task}_{args.dtype}"
+        os.makedirs(out_dir, exist_ok=True)
+        obs_keys = ["object", "robot0_eef_pos", "robot0_eef_quat", "robot0_gripper_qpos", "stage_id"]
+        dataset = RobomimicReplayLowdimDataset(
+            dataset_path=ds_path,
+            horizon=16,
+            pad_before=1,
+            pad_after=7,
+            obs_keys=obs_keys,
+            abs_action=False,
+            seed=args.seed,
+            val_ratio=0.02,
+        )
+        val_dataset = dataset.get_validation_dataset()
+        obs_dim = int(dataset.replay_buffer["obs"].shape[-1]) - 1
+        full_normalizer = dataset.get_normalizer()
+        raw_obs_all = dataset.replay_buffer["obs"][:, :obs_dim]
+        obs_norm = SingleFieldLinearNormalizer.create_fit(raw_obs_all)
+        full_normalizer["obs"] = obs_norm
 
     model = StageConditionedUnet1D(
         input_dim=7,
-        obs_cond_dim=23 * 2,
+        obs_cond_dim=obs_dim * 2,
         num_stages=5,
         stage_emb_dim=64,
         diffusion_step_embed_dim=256,
@@ -89,7 +106,7 @@ def main():
         model=model,
         noise_scheduler=scheduler,
         horizon=16,
-        obs_dim=23,
+        obs_dim=obs_dim,
         action_dim=7,
         n_action_steps=8,
         n_obs_steps=2,
@@ -156,6 +173,7 @@ def main():
         if epoch % args.save_every == 0 or epoch == args.num_epochs:
             ckpt = {
                 "epoch": epoch,
+                "obs_dim": obs_dim,
                 "args": vars(args),
                 "policy_state_dict": policy.state_dict(),
                 "ema_policy_state_dict": ema_policy.state_dict(),

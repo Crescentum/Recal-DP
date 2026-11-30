@@ -21,6 +21,76 @@ def segment_trajectory(eef_pos: np.ndarray, grip_qpos: np.ndarray, obj_state: np
       Stage 4: Release & Finish   (gripper opening / object seated at goal)
     """
     T = eef_pos.shape[0]
+    if task == "tool_hang":
+        # Robosuite ToolHang 44D object obs:
+        #   [0:7] base, [14:21] frame, [28:35] tool, [42] frame_is_assembled, [43] tool_on_frame
+        frame_pos = obj_state[:, 14:17]
+        tool_pos = obj_state[:, 28:31]
+        frame_assembled = obj_state[:, 42] > 0.5
+        tool_on_frame = obj_state[:, 43] > 0.5
+
+        grip_width = np.abs(grip_qpos[:, 0] - grip_qpos[:, 1]) if grip_qpos.shape[-1] >= 2 else grip_qpos[:, 0]
+        grip_mid = 0.5 * (float(np.max(grip_width)) + float(np.min(grip_width)))
+        frame_z0 = float(np.median(frame_pos[:5, 2]))
+        tool_z0 = float(np.median(tool_pos[:5, 2]))
+
+        # t2: persistent frame_is_assembled
+        tr_fa = np.where((~frame_assembled[:-1]) & frame_assembled[1:])[0] + 1
+        if len(tr_fa) > 0:
+            t2 = int(tr_fa[-1])
+        else:
+            fa_idx = np.where(frame_assembled)[0]
+            t2 = int(fa_idx[0]) if len(fa_idx) > 0 else int(0.55 * T)
+
+        # t4: persistent tool_on_frame (after t2)
+        tr_tf = np.where((~tool_on_frame[:-1]) & tool_on_frame[1:])[0] + 1
+        tr_tf_post = tr_tf[tr_tf > t2]
+        if len(tr_tf_post) > 0:
+            t4 = int(tr_tf_post[-1])
+        else:
+            tf_idx = np.where(tool_on_frame & (np.arange(T) > t2))[0]
+            t4 = int(tf_idx[0]) if len(tf_idx) > 0 else max(t2 + 4, T - max(8, int(0.05 * T)))
+
+        # t1: grasp/lift frame before t2
+        closed_before_t2 = np.where((np.arange(T) >= 10) & (np.arange(T) < t2) & (grip_width < grip_mid))[0]
+        lifted_frame = np.where((np.arange(T) >= 10) & (np.arange(T) < t2) & (frame_pos[:, 2] > frame_z0 + 0.015))[0]
+        if len(closed_before_t2) > 0:
+            t1 = int(closed_before_t2[0])
+        elif len(lifted_frame) > 0:
+            t1 = int(lifted_frame[0])
+        else:
+            t1 = int(0.18 * t2)
+
+        # t3: grasp/lift tool between t2 and t4 (after gripper reopens from frame release)
+        reopen = np.where((np.arange(T) >= t2) & (np.arange(T) < t4) & (grip_width > grip_mid))[0]
+        search_start = int(reopen[0]) if len(reopen) > 0 else t2 + 5
+        closed_tool = np.where((np.arange(T) > search_start) & (np.arange(T) < t4) & (grip_width < grip_mid))[0]
+        lifted_tool = np.where((np.arange(T) > t2) & (np.arange(T) < t4) & (tool_pos[:, 2] > tool_z0 + 0.015))[0]
+        if len(closed_tool) > 0:
+            t3 = int(closed_tool[0])
+        elif len(lifted_tool) > 0:
+            t3 = int(lifted_tool[0])
+        else:
+            t3 = t2 + max(5, int(0.35 * (t4 - t2)))
+
+        t1 = int(np.clip(t1, 2, max(2, t2 - 4)))
+        t2 = int(np.clip(max(t2, t1 + 4), 6, max(6, T - 8)))
+        t4 = int(np.clip(max(t4, t2 + 6), 12, max(12, T - 2)))
+        t3 = int(np.clip(t3, t2 + 2, max(t2 + 2, t4 - 2)))
+
+        bounds = [0, t1, t2, t3, t4, T]
+        stage_id = np.zeros((T, 1), dtype=np.int64)
+        stage_progress = np.zeros((T, 1), dtype=np.float32)
+        for s in range(5):
+            s_start, s_end = bounds[s], bounds[s + 1]
+            if s_end > s_start:
+                stage_id[s_start:s_end, 0] = s
+                denom = max(1, s_end - s_start - 1)
+                stage_progress[s_start:s_end, 0] = (
+                    np.linspace(0.0, 1.0, s_end - s_start, dtype=np.float32) if denom > 0 else 1.0
+                )
+        return stage_id, stage_progress
+
     obj_pos = obj_state[:, :3]  # first 3 dims of robomimic 'object' obs are object xyz
     z_init = float(np.median(obj_pos[:5, 2]))
     goal_xy = obj_pos[-1, :2]   # expert demo ends at target peg/bin xy
@@ -92,6 +162,6 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("--input", required=True, help="Input HDF5 path")
     parser.add_argument("--output", default=None, help="Output HDF5 path (in-place if omitted)")
-    parser.add_argument("--task", choices=["square", "can"], required=True)
+    parser.add_argument("--task", choices=["square", "can", "tool_hang"], required=True)
     args = parser.parse_args()
     annotate_hdf5(args.input, args.output or args.input, args.task)

@@ -52,12 +52,15 @@ class StageProgressDataset(Dataset):
             for d_idx in selected:
                 ep = demos[d_idx]
                 obs_grp = f["data"][ep]["obs"]
-                obs_vec = np.concatenate([
-                    obs_grp["object"][:],
-                    obs_grp["robot0_eef_pos"][:],
-                    obs_grp["robot0_eef_quat"][:],
-                    obs_grp["robot0_gripper_qpos"][:],
-                ], axis=-1).astype(np.float32)  # (T, 23)
+                if "lowdim_obs" in obs_grp:
+                    obs_vec = obs_grp["lowdim_obs"][:].astype(np.float32)
+                else:
+                    obs_vec = np.concatenate([
+                        obs_grp["object"][:],
+                        obs_grp["robot0_eef_pos"][:],
+                        obs_grp["robot0_eef_quat"][:],
+                        obs_grp["robot0_gripper_qpos"][:],
+                    ], axis=-1).astype(np.float32)  # (T, 23)
                 stage_id = obs_grp["stage_id"][:].reshape(-1).astype(np.int64)
                 stage_prog = obs_grp["stage_progress"][:].reshape(-1).astype(np.float32)
 

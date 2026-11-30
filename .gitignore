@@ -6,7 +6,7 @@ __pycache__/
 .pytest_cache/
 
 # Local Environments, Caches & Runtime Artifacts
-env/
+/env/
 .cache/
 .runtime_cache/
 .p3d_tmp/
@@ -39,3 +39,6 @@ wandb/
 
 # Exclude large legacy PPTX decks
 *.pptx
+
+# Additional third-party benchmark repos (LIBERO)
+third_party/

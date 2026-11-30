@@ -36,3 +36,16 @@ if [ -f "/opt/apps/lmod/lmod/init/bash" ]; then
 fi
 
 echo "[HS-DP] Environment activated: $(which python) | HSDP_ROOT=$HSDP_ROOT | MUJOCO_GL=$MUJOCO_GL"
+
+# Self-contained LIBERO config (avoids writing to ~/.libero or interactive prompt)
+export LIBERO_CONFIG_PATH="$HSDP_ROOT/.runtime_cache/libero"
+mkdir -p "$LIBERO_CONFIG_PATH"
+if [ ! -f "$LIBERO_CONFIG_PATH/config.yaml" ] && [ -d "$HSDP_ROOT/third_party/LIBERO/libero/libero" ]; then
+cat << EOF_LCFG > "$LIBERO_CONFIG_PATH/config.yaml"
+benchmark_root: $HSDP_ROOT/third_party/LIBERO/libero/libero
+bddl_files: $HSDP_ROOT/third_party/LIBERO/libero/libero/bddl_files
+init_states: $HSDP_ROOT/third_party/LIBERO/libero/libero/init_files
+datasets: $HSDP_ROOT/data/libero
+assets: $HSDP_ROOT/third_party/LIBERO/libero/libero/assets
+EOF_LCFG
+fi

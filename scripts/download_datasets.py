@@ -61,7 +61,7 @@ def render_image_hdf5(task: str, dtype: str):
 
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument("--tasks", nargs="+", default=["square", "can"])
+    parser.add_argument("--tasks", nargs="+", default=["square", "can", "tool_hang"])
     parser.add_argument("--dtypes", nargs="+", default=["ph", "mh"])
     parser.add_argument("--render-image", action="store_true",
                         help="Render 84x84 image.hdf5 from states on a GPU node")
