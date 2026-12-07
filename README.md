@@ -7,7 +7,13 @@ CS290U Final Project — A hierarchical diffusion imitation learning framework s
 3. **Low-Level Stage-Conditioned Diffusion Policy with Classifier-Free Stage Guidance (CFSG)** (`hs_dp/models/stage_conditioned_unet1d.py`, `hs_dp/policy/stage_dp_lowdim_policy.py`, `hs_dp/policy/stage_dp_visual_policy.py`): Learnable stage embedding (with null token $\varnothing$) + FiLM 1D Temporal U-Net + stage dropout (`p=0.1`) + single-pass $2B$-batched 16-step DDIM CFSG extrapolation.
 4. **Closed-Loop Progress-Triggered Dynamic Action-Chunk Abort & Stage Rollback** (`hs_dp/controller/hierarchical_controller.py`, `hs_dp/env/perturbation_wrapper.py`, `hs_dp/env/libero_adapter.py`): Constrained transition neighborhood $\{s-1, s, s+1\}$ + 3-step debounced progress-drop / stall detection flushing open-loop action chunks ($T_a=8$) and rolling back $s \to s-1$.
 
+### Figure 1: Problem Motivation, Closed-Loop Recovery & Speed Gains
+![HS-DP Teaser](docs/HS-DP_Teaser_Fig1.png)
+> Editable / publication sources: [`HS-DP_Teaser_Fig1.pdf`](docs/HS-DP_Teaser_Fig1.pdf) | [`HS-DP_Teaser_Fig1.pptx`](docs/HS-DP_Teaser_Fig1.pptx) | [`HS-DP_Teaser_Fig1.svg`](docs/HS-DP_Teaser_Fig1.svg)
+
+### Figure 2: HS-DP Hierarchical Architecture & Closed-Loop FSM
 ![HS-DP Architecture](docs/HS-DP_Architecture_Diagram.png)
+> Editable / publication sources: [`HS-DP_Architecture_Diagram.pdf`](docs/HS-DP_Architecture_Diagram.pdf) | [`HS-DP_Architecture_Diagram.pptx`](docs/HS-DP_Architecture_Diagram.pptx) | [`HS-DP_Architecture_Diagram.svg`](docs/HS-DP_Architecture_Diagram.svg)
 
 ---
 
@@ -69,7 +75,10 @@ CS290U Final Project — A hierarchical diffusion imitation learning framework s
 │   ├── libero_10_stage_stats.json            # 5-stage frame distributions across all 10 LIBERO-Long tasks
 │   ├── eval_libero/                          # Per-episode LIBERO-10 closed-loop JSON & diagnosis logs
 │   └── figures/                              # 300-DPI publication figures (fig1..fig5, fig6a..fig6d)
-└── docs/                                     # Paper-ready HS-DP architecture diagram and project blueprint
+└── docs/
+    ├── HS-DP_Teaser_Fig1.{png,pdf,pptx,svg}          # Paper Fig. 1 (Teaser) — raster, PDF, editable PPTX & SVG
+    ├── HS-DP_Architecture_Diagram.{png,pdf,pptx,svg} # Paper Fig. 2 (Architecture) — raster, PDF, editable PPTX & SVG
+    └── HS-DP_长时程机器人分层阶段扩散策略_项目总体方案与4人分工清单.docx  # Project blueprint & team plan
 ```
 
 ---

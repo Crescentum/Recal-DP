@@ -37,8 +37,10 @@ wandb/
 .idea/
 ~$*
 
-# Exclude large legacy PPTX decks
+# Exclude large legacy PPTX decks (keep lightweight editable paper figure PPTX files)
 *.pptx
+!docs/HS-DP_Teaser_Fig1.pptx
+!docs/HS-DP_Architecture_Diagram.pptx
 
 # Additional third-party benchmark repos (LIBERO)
 third_party/
