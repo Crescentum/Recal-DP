@@ -1,0 +1,11 @@
+{
+  "benchmark": "libero",
+  "tag": "libero_10_task8_visual",
+  "method": "temporal_ensembling",
+  "perturbation": "slip",
+  "n_episodes": 50,
+  "overall_success_rate": 0.66,
+  "perturbation_recovery_rate": 0.66,
+  "avg_completion_steps": 421.7,
+  "avg_ms_per_step": 144.29
+}

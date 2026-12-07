@@ -100,19 +100,34 @@ class StageProgressDataset(Dataset):
         target_stage = int(s_all[t])
         target_prog = float(p_all[t])
 
-        # Semantic task-progress memory mask M_t: 1 for all completed prior stages < target_stage
+        # Causal lagged stage mask M_{t-H}: uses the stage prior to the H-step window
+        # so transitions s -> s+1 inside the window NEVER leak target_stage via completed_mask!
+        prior_stage = int(s_all[max(0, t - H)])
         completed_mask = np.zeros(self.num_stages, dtype=np.float32)
-        if target_stage > 0:
-            completed_mask[:target_stage] = 1.0
+        if prior_stage > 0:
+            completed_mask[:prior_stage] = 1.0
 
+        # Stochastic Mask Dropout / Extra-Lag during training (prevents shortcut reliance on M_t)
+        if self.neg_aug_prob > 0.0:
+            u = np.random.rand()
+            if u < 0.35:
+                completed_mask[:] = 0.0
+            elif u < 0.55 and prior_stage >= 1:
+                completed_mask[prior_stage - 1 :] = 0.0
+
+        is_neg = 0.0
         # Synthetic Slip / Failure Negative Sample Augmentation (15% during training on stages 1, 2, 3)
         if self.neg_aug_prob > 0.0 and target_stage in (1, 2, 3) and np.random.rand() < self.neg_aug_prob:
-            # Simulate sudden object drop to initial table height + open gripper on latest 2 frames
-            init_obj_pos = obs_all[0, :3]
-            init_grip = obs_all[0, -2:]
-            window[-2:, :3] = init_obj_pos + np.random.normal(0, 0.005, size=(2, 3)).astype(np.float32)
-            window[-2:, -2:] = init_grip
-            target_prog = 0.0  # Progress drops to 0 upon slip!
+            completed_mask[:] = 0.0
+            completed_mask[:target_stage] = 1.0
+            earlier = np.where(s_all[: max(1, t)] == 0)[0]
+            slip_idx = int(np.random.choice(earlier)) if len(earlier) > 0 else 0
+            n_corrupt = min(H // 2, 3)
+            window[-n_corrupt:] = obs_all[slip_idx] + np.random.normal(
+                0, 0.003, size=(n_corrupt, obs_all.shape[-1])
+            ).astype(np.float32)
+            target_prog = 0.0  # Progress drops sharply to 0 upon slip!
+            is_neg = 1.0
 
         norm_window = (window - self.obs_mean[None, :]) / self.obs_std[None, :]
         return {
@@ -120,6 +135,7 @@ class StageProgressDataset(Dataset):
             "completed_mask": torch.from_numpy(completed_mask),
             "stage_id": torch.tensor(target_stage, dtype=torch.long),
             "stage_progress": torch.tensor(target_prog, dtype=torch.float32),
+            "is_neg": torch.tensor(is_neg, dtype=torch.float32),
         }
 
 
@@ -220,7 +236,12 @@ class HighLevelStageProgressNet(nn.Module):
         lambda_prog: float = 2.0,
     ) -> Tuple[torch.Tensor, dict]:
         stage_logits, pred_prog = self.forward(batch["obs_seq"], batch["completed_mask"])
-        loss_ce = F.cross_entropy(stage_logits, batch["stage_id"])
+        if "is_neg" in batch:
+            is_pos = (1.0 - batch["is_neg"]).clamp(min=0.0)
+            ce_per = F.cross_entropy(stage_logits, batch["stage_id"], reduction="none")
+            loss_ce = (ce_per * is_pos).sum() / is_pos.sum().clamp(min=1.0)
+        else:
+            loss_ce = F.cross_entropy(stage_logits, batch["stage_id"])
         loss_prog = F.mse_loss(pred_prog, batch["stage_progress"])
         total_loss = loss_ce + lambda_prog * loss_prog
         acc = (stage_logits.argmax(dim=-1) == batch["stage_id"]).float().mean()

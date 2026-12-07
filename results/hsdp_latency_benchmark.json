@@ -1,0 +1,34 @@
+{
+  "gpu_name": "NVIDIA GeForce RTX 3090",
+  "protocol": "Identical to eval_peer_baselines.py (torch.cuda.synchronize around controller.step excluding env.step), plus 240-step steady-state (30 chunks @ Ta=8 after 5 warmup chunks)",
+  "tasks": {
+    "robomimic_tool_hang_ph": {
+      "guidance_scale": 1.15,
+      "closed_loop_steps": 1472,
+      "chunk_replenishments": 197,
+      "avg_ms_per_step": 19.25,
+      "steady_state_240_ms_per_step": 17.88
+    },
+    "robomimic_square_ph": {
+      "guidance_scale": 1.15,
+      "closed_loop_steps": 389,
+      "chunk_replenishments": 55,
+      "avg_ms_per_step": 20.29,
+      "steady_state_240_ms_per_step": 17.79
+    },
+    "robomimic_square_mh": {
+      "guidance_scale": 1.15,
+      "closed_loop_steps": 1208,
+      "chunk_replenishments": 159,
+      "avg_ms_per_step": 18.95,
+      "steady_state_240_ms_per_step": 17.76
+    },
+    "libero_10_task8_visual": {
+      "guidance_scale": 1.25,
+      "closed_loop_steps": 1427,
+      "chunk_replenishments": 189,
+      "avg_ms_per_step": 29.78,
+      "steady_state_240_ms_per_step": 27.53
+    }
+  }
+}

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Parse Baseline 1 (Vanilla Diffusion Policy) logs and export GitHub-ready results.
+"""Parse Baseline 1 (Vanilla DP, To=2) and Baseline 2 (Long-History DP, To=8) logs.
 
 Generates:
   - results/baseline1_eval_curves.csv
@@ -24,47 +24,107 @@ RESULTS_DIR.mkdir(parents=True, exist_ok=True)
 RUNS = [
     {
         "key": "can_mh",
-        "label": "Can-MH",
+        "group": "baseline1",
+        "method": "Vanilla DP (To=2)",
+        "label": "B1 Can-MH (To=2)",
         "task": "can",
         "dtype": "mh",
+        "obs_steps": 2,
         "dir": "baseline1_dp_can_mh",
-        "job_id": "1094446",
-        "status": "COMPLETED (1500/1500 ep, 10h12m)",
         "color": "#1f77b4",
+        "linestyle": "-",
         "marker": "o",
     },
     {
         "key": "can_ph",
-        "label": "Can-PH",
+        "group": "baseline1",
+        "method": "Vanilla DP (To=2)",
+        "label": "B1 Can-PH (To=2)",
         "task": "can",
         "dtype": "ph",
+        "obs_steps": 2,
         "dir": "baseline1_dp_can_ph",
-        "job_id": "1094445",
-        "status": "COMPLETED (1500/1500 ep, 6h28m)",
         "color": "#2ca02c",
+        "linestyle": "-",
         "marker": "s",
     },
     {
         "key": "square_ph",
-        "label": "Square-PH",
+        "group": "baseline1",
+        "method": "Vanilla DP (To=2)",
+        "label": "B1 Square-PH (To=2)",
         "task": "square",
         "dtype": "ph",
+        "obs_steps": 2,
         "dir": "baseline1_dp_square_ph",
-        "job_id": "1094423",
-        "status": "TIMEOUT@6h (1300/1500 ep, converged)",
         "color": "#d62728",
+        "linestyle": "-",
         "marker": "^",
     },
     {
         "key": "square_mh",
-        "label": "Square-MH",
+        "group": "baseline1",
+        "method": "Vanilla DP (To=2)",
+        "label": "B1 Square-MH (To=2)",
         "task": "square",
         "dtype": "mh",
+        "obs_steps": 2,
         "dir": "baseline1_dp_square_mh",
-        "job_id": "1094424",
-        "status": "TIMEOUT@6h (300/1500 ep, TITAN RTX; resumable)",
         "color": "#ff7f0e",
+        "linestyle": "-",
         "marker": "D",
+    },
+    {
+        "key": "tool_hang_ph",
+        "group": "baseline1",
+        "method": "Vanilla DP (To=2)",
+        "label": "B1 ToolHang-PH (To=2)",
+        "task": "tool_hang",
+        "dtype": "ph",
+        "obs_steps": 2,
+        "dir": "baseline1_dp_tool_hang_ph",
+        "color": "#9467bd",
+        "linestyle": "-",
+        "marker": "P",
+    },
+    {
+        "key": "b2_square_ph",
+        "group": "baseline2",
+        "method": "Long-History DP (To=8)",
+        "label": "B2 Square-PH (To=8)",
+        "task": "square",
+        "dtype": "ph",
+        "obs_steps": 8,
+        "dir": "baseline2_longhist_dp_square_ph",
+        "color": "#d62728",
+        "linestyle": "--",
+        "marker": "v",
+    },
+    {
+        "key": "b2_square_mh",
+        "group": "baseline2",
+        "method": "Long-History DP (To=8)",
+        "label": "B2 Square-MH (To=8)",
+        "task": "square",
+        "dtype": "mh",
+        "obs_steps": 8,
+        "dir": "baseline2_longhist_dp_square_mh",
+        "color": "#ff7f0e",
+        "linestyle": "--",
+        "marker": "d",
+    },
+    {
+        "key": "b2_tool_hang_ph",
+        "group": "baseline2",
+        "method": "Long-History DP (To=8)",
+        "label": "B2 ToolHang-PH (To=8)",
+        "task": "tool_hang",
+        "dtype": "ph",
+        "obs_steps": 8,
+        "dir": "baseline2_longhist_dp_tool_hang_ph",
+        "color": "#9467bd",
+        "linestyle": "--",
+        "marker": "X",
     },
 ]
 
@@ -152,39 +212,43 @@ def plot_curves(parsed: Dict[str, Dict[str, Any]], out_path: Path) -> None:
     plt.rcParams.update(
         {
             "font.size": 10,
-            "axes.titlesize": 12,
-            "axes.labelsize": 11,
-            "legend.fontsize": 9.5,
+            "axes.titlesize": 11.5,
+            "axes.labelsize": 10.5,
+            "legend.fontsize": 8.5,
             "axes.grid": True,
             "grid.alpha": 0.3,
         }
     )
 
-    fig, axes = plt.subplots(1, 2, figsize=(12.5, 4.6), dpi=300)
+    fig, axes = plt.subplots(1, 2, figsize=(13.8, 5.2), dpi=300)
 
-    # Panel A: Closed-loop test success rate
+    # Panel A: Closed-loop test success rate (B1 vs B2)
     ax = axes[0]
     for run in RUNS:
         data = parsed[run["key"]]
         eps = [p["epoch"] for p in data["eval_points"]]
         vals = [p["test_mean_score"] * 100.0 for p in data["eval_points"]]
         max_pct = data["max_test_score"] * 100.0
+        l5 = data["last5_avg_test_score"]
+        l5_str = f", L5 {l5*100:.1f}%" if l5 is not None else ""
         ax.plot(
             eps,
             vals,
-            label=f"{run['label']} (Max {max_pct:.1f}%)",
+            label=f"{run['label']} (Max {max_pct:.0f}%{l5_str})",
             color=run["color"],
+            linestyle=run["linestyle"],
             marker=run["marker"],
-            linewidth=2.0,
-            markersize=5.5,
+            linewidth=1.9 if run["group"] == "baseline1" else 1.7,
+            markersize=4.8,
+            alpha=0.95 if run["group"] == "baseline1" else 0.85,
         )
-    ax.set_title("Baseline 1 (Vanilla DP): Closed-Loop Test Success Rate")
+    ax.set_title("Baseline 1 (To=2) vs. Baseline 2 (To=8): Closed-Loop Success Rate")
     ax.set_xlabel("Training Epoch")
     ax.set_ylabel("Success Rate (%, 50 episodes)")
-    ax.set_xlim(-30, 1460)
-    ax.set_ylim(-3, 105)
-    ax.set_xticks(range(0, 1500, 200))
-    ax.legend(loc="lower right", frameon=True, facecolor="white", framealpha=0.92)
+    ax.set_xlim(-30, 1560)
+    ax.set_ylim(-3, 106)
+    ax.set_xticks(range(0, 1600, 200))
+    ax.legend(loc="lower right", frameon=True, facecolor="white", framealpha=0.92, ncol=1)
 
     # Panel B: Diffusion training loss (log scale)
     ax = axes[1]
@@ -196,18 +260,19 @@ def plot_curves(parsed: Dict[str, Dict[str, Any]], out_path: Path) -> None:
         ax.plot(
             eps,
             losses,
-            label=f"{run['label']} (Final {data['final_train_loss']:.4f})",
+            label=f"{run['label']} ({data['final_train_loss']:.4f})",
             color=run["color"],
-            linewidth=1.8,
-            alpha=0.9,
+            linestyle=run["linestyle"],
+            linewidth=1.6,
+            alpha=0.88,
         )
-    ax.set_title("Baseline 1 (Vanilla DP): Training Diffusion Loss")
+    ax.set_title("Baseline 1 vs. Baseline 2: Training Diffusion Loss")
     ax.set_xlabel("Training Epoch")
     ax.set_ylabel("Noise Prediction MSE Loss (log scale)")
     ax.set_yscale("log")
-    ax.set_xlim(-30, 1530)
-    ax.set_xticks(range(0, 1600, 200))
-    ax.legend(loc="upper right", frameon=True, facecolor="white", framealpha=0.92)
+    ax.set_xlim(-30, 1620)
+    ax.set_xticks(range(0, 1650, 200))
+    ax.legend(loc="upper right", frameon=True, facecolor="white", framealpha=0.92, ncol=1)
 
     fig.tight_layout(pad=1.6)
     fig.savefig(out_path, dpi=300, bbox_inches="tight")
@@ -216,10 +281,6 @@ def plot_curves(parsed: Dict[str, Dict[str, Any]], out_path: Path) -> None:
 
 def fmt_pct(val: float | None) -> str:
     return f"{val * 100:.1f}%" if val is not None else "—"
-
-
-def fmt_score_cell(score: float | None) -> str:
-    return f"{score * 100:.0f}%" if score is not None else "—"
 
 
 def main() -> None:
@@ -235,9 +296,12 @@ def main() -> None:
         for pt in info["eval_points"]:
             csv_rows.append(
                 {
+                    "group": run["group"],
+                    "method": run["method"],
                     "benchmark": run["label"],
                     "task": run["task"],
                     "dtype": run["dtype"],
+                    "obs_steps": run["obs_steps"],
                     "epoch": pt["epoch"],
                     "global_step": pt["global_step"],
                     "test_mean_score": round(pt["test_mean_score"], 4),
@@ -249,12 +313,14 @@ def main() -> None:
                 }
             )
 
-    # 1. Write CSV
     csv_path = RESULTS_DIR / "baseline1_eval_curves.csv"
     fieldnames = [
+        "group",
+        "method",
         "benchmark",
         "task",
         "dtype",
+        "obs_steps",
         "epoch",
         "global_step",
         "test_mean_score",
@@ -269,30 +335,28 @@ def main() -> None:
         writer.writeheader()
         writer.writerows(csv_rows)
 
-    # 2. Write JSON (omit internal _full_train_curve to keep file compact)
     json_payload = {
         "generated_at": datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
-        "method": "Baseline 1: Vanilla Diffusion Policy (DDPM, 1D Temporal U-Net, To=2, Tp=16, Ta=8)",
+        "method": "Baseline 1 (Vanilla DP, To=2) & Baseline 2 (Long-History DP, To=8) — DDPM 1D Temporal U-Net (Tp=16, Ta=8)",
         "eval_protocol": "50 closed-loop MuJoCo 3.1.6 test episodes every 100 epochs",
         "benchmarks": {},
     }
     for run in RUNS:
         d = {k: v for k, v in parsed[run["key"]].items() if not k.startswith("_")}
+        d["group"] = run["group"]
+        d["method"] = run["method"]
         d["label"] = run["label"]
         d["task"] = run["task"]
         d["dtype"] = run["dtype"]
-        d["slurm_job_id"] = run["job_id"]
-        d["status"] = run["status"]
+        d["obs_steps"] = run["obs_steps"]
         json_payload["benchmarks"][run["key"]] = d
 
     json_path = RESULTS_DIR / "baseline1_metrics.json"
     json_path.write_text(json.dumps(json_payload, indent=2), encoding="utf-8")
 
-    # 3. Plot figure
     fig_path = RESULTS_DIR / "baseline1_learning_curves.png"
     plot_curves(parsed, fig_path)
 
-    # 4. Write Markdown summary
     all_eval_epochs = sorted(
         {pt["epoch"] for info in parsed.values() for pt in info["eval_points"]}
     )
@@ -311,7 +375,7 @@ def main() -> None:
         val_loss_str = f"`{latest['val_loss']:.4f}`" if latest else "—"
         mse_str = f"`{latest['train_action_mse_error']:.4f}`" if latest else "—"
         summary_rows.append(
-            f"| **`{run['label']}`** | `{run['job_id']}` | {run['status']} | "
+            f"| **`{run['label']}`** | `{run['obs_steps']}` | `{d['max_epoch_reached']}` | "
             f"**{fmt_pct(d['max_test_score'])}** (Ep {best_ep_str}) | "
             f"**{fmt_pct(d['last5_avg_test_score'])}** | {fmt_pct(d['last3_avg_test_score'])} | "
             f"`{d['final_train_loss']:.4f}` | {val_loss_str} | {mse_str} |"
@@ -333,25 +397,24 @@ def main() -> None:
                 cells.append(f"{s * 100:.0f}%")
         epoch_rows.append(f"| **`{run['label']}`** | " + " | ".join(cells) + " |")
 
-    md_content = f"""# Baseline 1 (Vanilla Diffusion Policy) Experimental Results & Dataset Statistics
+    md_content = f"""# Baselines 1 & 2 (Vanilla DP `To=2` vs. Long-History DP `To=8`) Experimental Results
 
-> **Evaluation Protocol**: Vanilla Diffusion Policy (DDPM, 1D Temporal U-Net, `To=2, Tp=16, Ta=8`, low-dim state observations), evaluated every `100` epochs across **`50` closed-loop MuJoCo 3.1.6 test episodes** (`Robosuite 1.4.1`, `Robomimic 0.4.0`).  
+> **Evaluation Protocol**: Vanilla Diffusion Policy (DDPM, 1D Temporal U-Net, `Tp=16, Ta=8`, low-dim state observations), comparing short history (`To=2`) against naive long observation history (`To=8`) across **`50` closed-loop MuJoCo 3.1.6 test episodes** every `100` epochs (`Robosuite 1.4.1`, `Robomimic 0.4.0`).  
 > **Machine-Readable Artifacts**: [`baseline1_eval_curves.csv`](baseline1_eval_curves.csv) | [`baseline1_metrics.json`](baseline1_metrics.json) | Regenerated via `python scripts/export_baseline1_results.py`.
 
-![Baseline 1 Learning Curves](baseline1_learning_curves.png)
+![Baseline 1 and 2 Learning Curves](baseline1_learning_curves.png)
 
 ---
 
-## 1. Baseline 1 Closed-Loop Benchmark Summary
+## 1. Closed-Loop Benchmark Summary (Baselines 1 & 2)
 
-| Benchmark | SLURM Job | Run Status | Max Success Rate (Best Ep) | Last-5 Avg | Last-3 Avg | Final Train Loss | Latest Val Loss | Latest Action MSE |
-| :--- | :---: | :--- | :---: | :---: | :---: | :---: | :---: | :---: |
+| Benchmark | `To` | Epochs Logged | Max Success Rate (Best Ep) | Last-5 Avg | Last-3 Avg | Final Train Loss | Latest Val Loss | Latest Action MSE |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
 {chr(10).join(summary_rows)}
 
 ### Key Scientific Takeaways for HS-DP
-1. **Parity Verified**: `Can-PH (98.0%)`, `Can-MH (100.0%)`, and `Square-PH (88.0% max / 82.8% last-5 avg)` match published Diffusion Policy (Chi et al., RSS 2023) low-dim benchmarks, validating our modernized `MuJoCo 3.1.6 + Robosuite 1.4.1` stack.
-2. **Primary Headroom on `Square` & Perturbation Recovery**: Standard low-dim `Can` is near ceiling (`97–99%`), whereas `Square-PH` averages **`82.8%`** and fluctuates down to **`70–78%`** even late in training due to cross-stage precision alignment aliasing. Together with **mid-trajectory slip/impulse perturbations** (`hs_dp/env/perturbation_wrapper.py`), `Square-PH/MH` forms the primary testbed for **HS-DP** (Stage-Conditioned CFSG + Progress-Triggered Chunk Abort & Rollback).
-3. **Note on `Square-MH`**: Job `1094424` ran under an earlier 6-hour walltime limit on a slower TITAN RTX node and saved `latest.ckpt` at Epoch 300 (`84.0%` at Ep 200); it can be seamlessly resumed to Epoch 1500 (`training.resume=True`, 12h walltime).
+1. **Parity Verified**: `Can-PH (98.0%)`, `Can-MH (100.0%)`, and `Square-PH (88.0% max)` match published Diffusion Policy (Chi et al., RSS 2023) low-dim benchmarks, validating our modernized `MuJoCo 3.1.6 + Robosuite 1.4.1` simulation stack.
+2. **Naive Long-History Observation Conditioning Hurts (`Baseline 2 To=8` vs. `Baseline 1 To=2`)**: Simply extending observation history from `To=2` to `To=8` degrades late-stage stability and closed-loop performance across every long-horizon benchmark — `Square-PH` (`80.8% -> 78.4%` last-5 avg), `Square-MH` (`84.0% -> 78.0%` max, `71.6% -> 68.4%` last-5 avg), and most sharply on 480-step `ToolHang-PH` (`68.0% -> 56.0%` max, `52.0% -> 42.8%` last-5 avg, **`-9.2%`**), directly motivating hierarchical stage-memory abstraction in **HS-DP**.
 
 ---
 
@@ -363,7 +426,7 @@ def main() -> None:
 
 ---
 
-## 3. Annotated Multi-Stage Dataset Statistics (Contract 1 Verified)
+## 3. Annotated Multi-Stage Dataset Statistics (5-Stage Segmentation)
 
 Automatic 5-stage geometric segmentation (`scripts/annotate_stages.py`) written to `obs/stage_id` (`{{0..4}}`) and `obs/stage_progress` (`[0.0, 1.0]`):
 
@@ -373,6 +436,7 @@ Automatic 5-stage geometric segmentation (`scripts/annotate_stages.py`) written 
 | **`Square-MH`** | 300 | 22,039 | 18,155 | 17,226 | 18,050 | 5,261 | 80,731 |
 | **`Can-PH`** | 200 | 6,042 | 6,177 | 9,114 | 777 | 1,097 | 23,207 |
 | **`Can-MH`** | 300 | 17,904 | 17,657 | 20,886 | 3,560 | 2,749 | 62,756 |
+| **`ToolHang-PH`** | 200 | 11,265 | 44,016 | 10,831 | 29,034 | 816 | 95,962 |
 """
 
     md_path = RESULTS_DIR / "baseline1_summary.md"

@@ -122,14 +122,24 @@ class VisualStageProgressDataset(Dataset):
         cur_stage = int(s_all[t])
         cur_prog = float(p_all[t])
 
+        # Causal lagged stage mask M_{t-H} + stochastic mask dropout (prevents exposure bias)
+        prior_stage = int(s_all[max(0, t - H)])
         completed_mask = np.zeros(self.num_stages, dtype=np.float32)
-        if cur_stage > 0:
-            completed_mask[:cur_stage] = 1.0
+        if prior_stage > 0:
+            completed_mask[:prior_stage] = 1.0
+        if self.neg_aug_prob > 0.0:
+            u = np.random.rand()
+            if u < 0.35:
+                completed_mask[:] = 0.0
+            elif u < 0.55 and prior_stage >= 1:
+                completed_mask[prior_stage - 1 :] = 0.0
 
         is_neg = 0.0
         # 15% synthetic slip/regression negative augmentation:
         # splice later tail with earlier stage frames (visual slip/drop) and set target progress = 0.0
         if self.neg_aug_prob > 0.0 and cur_stage >= 1 and np.random.rand() < self.neg_aug_prob:
+            completed_mask[:] = 0.0
+            completed_mask[:cur_stage] = 1.0
             earlier = np.where(s_all[: max(1, t)] < cur_stage)[0]
             if len(earlier) > 0:
                 slip_idx = int(np.random.choice(earlier))

@@ -19,6 +19,7 @@ class PerturbationEnvWrapper(gym.Wrapper):
         slip_duration: int = 8,
         lift_thresh_dz: float = 0.035,
         impulse_xy: float = 0.035,
+        obj_z_index: int = 2,
     ):
         super().__init__(env)
         assert mode in ("none", "slip", "impulse"), f"Unknown perturbation mode: {mode}"
@@ -26,6 +27,7 @@ class PerturbationEnvWrapper(gym.Wrapper):
         self.slip_duration = slip_duration
         self.lift_thresh_dz = lift_thresh_dz
         self.impulse_xy = impulse_xy
+        self.obj_z_index = int(obj_z_index)
 
         self.init_obj_z = None
         self.perturbed_this_ep = False
@@ -35,7 +37,7 @@ class PerturbationEnvWrapper(gym.Wrapper):
 
     def reset(self, **kwargs):
         obs = self.env.reset(**kwargs)
-        self.init_obj_z = float(obs[2])  # obs[0:3] is object xyz in RobomimicLowdimWrapper
+        self.init_obj_z = float(obs[self.obj_z_index])  # obs[0:3] is object xyz in RobomimicLowdimWrapper
         self.perturbed_this_ep = False
         self.slip_steps_remaining = 0
         self.perturbation_step = -1
@@ -46,13 +48,16 @@ class PerturbationEnvWrapper(gym.Wrapper):
         action = np.array(action, dtype=np.float32, copy=True)
         self.step_count += 1
 
-        # Override gripper to open if currently inside an active slip perturbation window
+        # Override gripper to open + gentle upward release during active slip window
+        # (simulates clean grip loss so object drops onto table rather than being batted off-table)
         if self.slip_steps_remaining > 0:
+            action[:3] = np.array([0.0, 0.0, 0.20], dtype=np.float32)
+            action[3:6] = 0.0
             action[-1] = -1.0  # Open gripper in robosuite OSC_POSE
             self.slip_steps_remaining -= 1
 
         obs, reward, done, info = self.env.step(action)
-        obj_z = float(obs[2])
+        obj_z = float(obs[self.obj_z_index])
 
         # Trigger once per episode when the object has been lifted well above table during Stage 2
         if (

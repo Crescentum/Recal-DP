@@ -10,7 +10,7 @@
 #SBATCH --error=logs/%x_%j.err
 
 set -e
-TASK_NAME=${1:?Need task name: square or can}
+TASK_NAME=${1:?Need task name: square, can, or tool_hang}
 DTYPE=${2:?Need dtype: ph or mh}
 HSDP_ROOT="${SLURM_SUBMIT_DIR:-$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)}"
 
@@ -34,7 +34,7 @@ python train.py \
     training.num_epochs=1500 \
     training.rollout_every=100 \
     training.checkpoint_every=100 \
-    checkpoint.topk.k=3 \
+    checkpoint.topk.k=1 \
     dataloader.num_workers=4 \
     val_dataloader.num_workers=2 \
     task.env_runner.n_envs=10 \

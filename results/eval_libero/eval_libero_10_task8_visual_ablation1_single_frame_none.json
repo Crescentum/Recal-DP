@@ -1,0 +1,729 @@
+{
+  "suite": "libero_10",
+  "task_id": 8,
+  "task_name": "KITCHEN_SCENE8_put_both_moka_pots_on_the_stove",
+  "language": "put both moka pots on the stove",
+  "modality": "visual",
+  "variant": "ablation1_single_frame",
+  "perturbation": "none",
+  "guidance_scale": 1.25,
+  "num_episodes": 50,
+  "success_rate": 0.6,
+  "perturbation_recovery_rate": null,
+  "bddl_subgoal_completion_rates": [
+    0.7,
+    0.92,
+    1.0
+  ],
+  "stage_cumulative_reach_rates": {
+    "stage_0": 1.0,
+    "stage_1": 1.0,
+    "stage_2": 0.96,
+    "stage_3": 0.64,
+    "stage_4": 0.26
+  },
+  "avg_steps_success": 409.23,
+  "avg_rollbacks_per_ep": 1.44,
+  "episodes": [
+    {
+      "episode": 0,
+      "success": true,
+      "steps": 420,
+      "max_stage_reached": 4,
+      "retries": 2,
+      "rollbacks": 2,
+      "perturbed": false,
+      "subgoals_reached": [
+        1,
+        1,
+        1
+      ]
+    },
+    {
+      "episode": 1,
+      "success": false,
+      "steps": 520,
+      "max_stage_reached": 2,
+      "retries": 1,
+      "rollbacks": 1,
+      "perturbed": false,
+      "subgoals_reached": [
+        0,
+        1,
+        1
+      ]
+    },
+    {
+      "episode": 2,
+      "success": false,
+      "steps": 520,
+      "max_stage_reached": 4,
+      "retries": 3,
+      "rollbacks": 3,
+      "perturbed": false,
+      "subgoals_reached": [
+        1,
+        1,
+        1
+      ]
+    },
+    {
+      "episode": 3,
+      "success": true,
+      "steps": 395,
+      "max_stage_reached": 3,
+      "retries": 1,
+      "rollbacks": 1,
+      "perturbed": false,
+      "subgoals_reached": [
+        1,
+        1,
+        1
+      ]
+    },
+    {
+      "episode": 4,
+      "success": true,
+      "steps": 395,
+      "max_stage_reached": 2,
+      "retries": 1,
+      "rollbacks": 1,
+      "perturbed": false,
+      "subgoals_reached": [
+        1,
+        1,
+        1
+      ]
+    },
+    {
+      "episode": 5,
+      "success": false,
+      "steps": 520,
+      "max_stage_reached": 2,
+      "retries": 3,
+      "rollbacks": 3,
+      "perturbed": false,
+      "subgoals_reached": [
+        0,
+        1,
+        1
+      ]
+    },
+    {
+      "episode": 6,
+      "success": false,
+      "steps": 520,
+      "max_stage_reached": 2,
+      "retries": 1,
+      "rollbacks": 1,
+      "perturbed": false,
+      "subgoals_reached": [
+        0,
+        1,
+        1
+      ]
+    },
+    {
+      "episode": 7,
+      "success": true,
+      "steps": 474,
+      "max_stage_reached": 3,
+      "retries": 1,
+      "rollbacks": 1,
+      "perturbed": false,
+      "subgoals_reached": [
+        1,
+        1,
+        1
+      ]
+    },
+    {
+      "episode": 8,
+      "success": false,
+      "steps": 520,
+      "max_stage_reached": 4,
+      "retries": 2,
+      "rollbacks": 2,
+      "perturbed": false,
+      "subgoals_reached": [
+        0,
+        1,
+        1
+      ]
+    },
+    {
+      "episode": 9,
+      "success": true,
+      "steps": 415,
+      "max_stage_reached": 4,
+      "retries": 2,
+      "rollbacks": 2,
+      "perturbed": false,
+      "subgoals_reached": [
+        1,
+        1,
+        1
+      ]
+    },
+    {
+      "episode": 10,
+      "success": false,
+      "steps": 520,
+      "max_stage_reached": 2,
+      "retries": 3,
+      "rollbacks": 3,
+      "perturbed": false,
+      "subgoals_reached": [
+        0,
+        1,
+        1
+      ]
+    },
+    {
+      "episode": 11,
+      "success": false,
+      "steps": 520,
+      "max_stage_reached": 3,
+      "retries": 3,
+      "rollbacks": 3,
+      "perturbed": false,
+      "subgoals_reached": [
+        0,
+        1,
+        1
+      ]
+    },
+    {
+      "episode": 12,
+      "success": false,
+      "steps": 520,
+      "max_stage_reached": 2,
+      "retries": 2,
+      "rollbacks": 2,
+      "perturbed": false,
+      "subgoals_reached": [
+        0,
+        1,
+        1
+      ]
+    },
+    {
+      "episode": 13,
+      "success": true,
+      "steps": 459,
+      "max_stage_reached": 3,
+      "retries": 1,
+      "rollbacks": 1,
+      "perturbed": false,
+      "subgoals_reached": [
+        1,
+        1,
+        1
+      ]
+    },
+    {
+      "episode": 14,
+      "success": true,
+      "steps": 378,
+      "max_stage_reached": 4,
+      "retries": 1,
+      "rollbacks": 1,
+      "perturbed": false,
+      "subgoals_reached": [
+        1,
+        1,
+        1
+      ]
+    },
+    {
+      "episode": 15,
+      "success": true,
+      "steps": 378,
+      "max_stage_reached": 4,
+      "retries": 1,
+      "rollbacks": 1,
+      "perturbed": false,
+      "subgoals_reached": [
+        1,
+        1,
+        1
+      ]
+    },
+    {
+      "episode": 16,
+      "success": true,
+      "steps": 431,
+      "max_stage_reached": 3,
+      "retries": 1,
+      "rollbacks": 1,
+      "perturbed": false,
+      "subgoals_reached": [
+        1,
+        1,
+        1
+      ]
+    },
+    {
+      "episode": 17,
+      "success": false,
+      "steps": 520,
+      "max_stage_reached": 3,
+      "retries": 2,
+      "rollbacks": 2,
+      "perturbed": false,
+      "subgoals_reached": [
+        1,
+        0,
+        1
+      ]
+    },
+    {
+      "episode": 18,
+      "success": true,
+      "steps": 517,
+      "max_stage_reached": 4,
+      "retries": 2,
+      "rollbacks": 2,
+      "perturbed": false,
+      "subgoals_reached": [
+        1,
+        1,
+        1
+      ]
+    },
+    {
+      "episode": 19,
+      "success": true,
+      "steps": 414,
+      "max_stage_reached": 4,
+      "retries": 1,
+      "rollbacks": 1,
+      "perturbed": false,
+      "subgoals_reached": [
+        1,
+        1,
+        1
+      ]
+    },
+    {
+      "episode": 20,
+      "success": true,
+      "steps": 390,
+      "max_stage_reached": 3,
+      "retries": 1,
+      "rollbacks": 1,
+      "perturbed": false,
+      "subgoals_reached": [
+        1,
+        1,
+        1
+      ]
+    },
+    {
+      "episode": 21,
+      "success": true,
+      "steps": 394,
+      "max_stage_reached": 3,
+      "retries": 0,
+      "rollbacks": 0,
+      "perturbed": false,
+      "subgoals_reached": [
+        1,
+        1,
+        1
+      ]
+    },
+    {
+      "episode": 22,
+      "success": true,
+      "steps": 407,
+      "max_stage_reached": 2,
+      "retries": 1,
+      "rollbacks": 1,
+      "perturbed": false,
+      "subgoals_reached": [
+        1,
+        1,
+        1
+      ]
+    },
+    {
+      "episode": 23,
+      "success": true,
+      "steps": 409,
+      "max_stage_reached": 3,
+      "retries": 1,
+      "rollbacks": 1,
+      "perturbed": false,
+      "subgoals_reached": [
+        1,
+        1,
+        1
+      ]
+    },
+    {
+      "episode": 24,
+      "success": false,
+      "steps": 520,
+      "max_stage_reached": 4,
+      "retries": 1,
+      "rollbacks": 1,
+      "perturbed": false,
+      "subgoals_reached": [
+        1,
+        0,
+        1
+      ]
+    },
+    {
+      "episode": 25,
+      "success": true,
+      "steps": 386,
+      "max_stage_reached": 3,
+      "retries": 0,
+      "rollbacks": 0,
+      "perturbed": false,
+      "subgoals_reached": [
+        1,
+        1,
+        1
+      ]
+    },
+    {
+      "episode": 26,
+      "success": true,
+      "steps": 412,
+      "max_stage_reached": 1,
+      "retries": 2,
+      "rollbacks": 2,
+      "perturbed": false,
+      "subgoals_reached": [
+        1,
+        1,
+        1
+      ]
+    },
+    {
+      "episode": 27,
+      "success": true,
+      "steps": 408,
+      "max_stage_reached": 2,
+      "retries": 1,
+      "rollbacks": 1,
+      "perturbed": false,
+      "subgoals_reached": [
+        1,
+        1,
+        1
+      ]
+    },
+    {
+      "episode": 28,
+      "success": true,
+      "steps": 404,
+      "max_stage_reached": 4,
+      "retries": 1,
+      "rollbacks": 1,
+      "perturbed": false,
+      "subgoals_reached": [
+        1,
+        1,
+        1
+      ]
+    },
+    {
+      "episode": 29,
+      "success": true,
+      "steps": 419,
+      "max_stage_reached": 4,
+      "retries": 1,
+      "rollbacks": 1,
+      "perturbed": false,
+      "subgoals_reached": [
+        1,
+        1,
+        1
+      ]
+    },
+    {
+      "episode": 30,
+      "success": false,
+      "steps": 520,
+      "max_stage_reached": 2,
+      "retries": 3,
+      "rollbacks": 3,
+      "perturbed": false,
+      "subgoals_reached": [
+        1,
+        1,
+        1
+      ]
+    },
+    {
+      "episode": 31,
+      "success": false,
+      "steps": 520,
+      "max_stage_reached": 4,
+      "retries": 2,
+      "rollbacks": 2,
+      "perturbed": false,
+      "subgoals_reached": [
+        0,
+        1,
+        1
+      ]
+    },
+    {
+      "episode": 32,
+      "success": true,
+      "steps": 408,
+      "max_stage_reached": 3,
+      "retries": 1,
+      "rollbacks": 1,
+      "perturbed": false,
+      "subgoals_reached": [
+        1,
+        1,
+        1
+      ]
+    },
+    {
+      "episode": 33,
+      "success": false,
+      "steps": 520,
+      "max_stage_reached": 2,
+      "retries": 3,
+      "rollbacks": 3,
+      "perturbed": false,
+      "subgoals_reached": [
+        0,
+        1,
+        1
+      ]
+    },
+    {
+      "episode": 34,
+      "success": false,
+      "steps": 520,
+      "max_stage_reached": 2,
+      "retries": 2,
+      "rollbacks": 2,
+      "perturbed": false,
+      "subgoals_reached": [
+        0,
+        1,
+        1
+      ]
+    },
+    {
+      "episode": 35,
+      "success": true,
+      "steps": 439,
+      "max_stage_reached": 3,
+      "retries": 1,
+      "rollbacks": 1,
+      "perturbed": false,
+      "subgoals_reached": [
+        1,
+        1,
+        1
+      ]
+    },
+    {
+      "episode": 36,
+      "success": false,
+      "steps": 520,
+      "max_stage_reached": 3,
+      "retries": 2,
+      "rollbacks": 2,
+      "perturbed": false,
+      "subgoals_reached": [
+        0,
+        1,
+        1
+      ]
+    },
+    {
+      "episode": 37,
+      "success": true,
+      "steps": 409,
+      "max_stage_reached": 2,
+      "retries": 1,
+      "rollbacks": 1,
+      "perturbed": false,
+      "subgoals_reached": [
+        1,
+        1,
+        1
+      ]
+    },
+    {
+      "episode": 38,
+      "success": false,
+      "steps": 520,
+      "max_stage_reached": 2,
+      "retries": 2,
+      "rollbacks": 2,
+      "perturbed": false,
+      "subgoals_reached": [
+        0,
+        0,
+        1
+      ]
+    },
+    {
+      "episode": 39,
+      "success": false,
+      "steps": 520,
+      "max_stage_reached": 2,
+      "retries": 2,
+      "rollbacks": 2,
+      "perturbed": false,
+      "subgoals_reached": [
+        1,
+        1,
+        1
+      ]
+    },
+    {
+      "episode": 40,
+      "success": true,
+      "steps": 404,
+      "max_stage_reached": 3,
+      "retries": 1,
+      "rollbacks": 1,
+      "perturbed": false,
+      "subgoals_reached": [
+        1,
+        1,
+        1
+      ]
+    },
+    {
+      "episode": 41,
+      "success": true,
+      "steps": 386,
+      "max_stage_reached": 3,
+      "retries": 0,
+      "rollbacks": 0,
+      "perturbed": false,
+      "subgoals_reached": [
+        1,
+        1,
+        1
+      ]
+    },
+    {
+      "episode": 42,
+      "success": true,
+      "steps": 394,
+      "max_stage_reached": 3,
+      "retries": 0,
+      "rollbacks": 0,
+      "perturbed": false,
+      "subgoals_reached": [
+        1,
+        1,
+        1
+      ]
+    },
+    {
+      "episode": 43,
+      "success": false,
+      "steps": 520,
+      "max_stage_reached": 1,
+      "retries": 3,
+      "rollbacks": 3,
+      "perturbed": false,
+      "subgoals_reached": [
+        0,
+        0,
+        1
+      ]
+    },
+    {
+      "episode": 44,
+      "success": false,
+      "steps": 520,
+      "max_stage_reached": 4,
+      "retries": 1,
+      "rollbacks": 1,
+      "perturbed": false,
+      "subgoals_reached": [
+        0,
+        1,
+        1
+      ]
+    },
+    {
+      "episode": 45,
+      "success": true,
+      "steps": 390,
+      "max_stage_reached": 2,
+      "retries": 1,
+      "rollbacks": 1,
+      "perturbed": false,
+      "subgoals_reached": [
+        1,
+        1,
+        1
+      ]
+    },
+    {
+      "episode": 46,
+      "success": true,
+      "steps": 374,
+      "max_stage_reached": 3,
+      "retries": 1,
+      "rollbacks": 1,
+      "perturbed": false,
+      "subgoals_reached": [
+        1,
+        1,
+        1
+      ]
+    },
+    {
+      "episode": 47,
+      "success": false,
+      "steps": 520,
+      "max_stage_reached": 2,
+      "retries": 2,
+      "rollbacks": 2,
+      "perturbed": false,
+      "subgoals_reached": [
+        0,
+        1,
+        1
+      ]
+    },
+    {
+      "episode": 48,
+      "success": true,
+      "steps": 389,
+      "max_stage_reached": 3,
+      "retries": 1,
+      "rollbacks": 1,
+      "perturbed": false,
+      "subgoals_reached": [
+        1,
+        1,
+        1
+      ]
+    },
+    {
+      "episode": 49,
+      "success": true,
+      "steps": 379,
+      "max_stage_reached": 3,
+      "retries": 0,
+      "rollbacks": 0,
+      "perturbed": false,
+      "subgoals_reached": [
+        1,
+        1,
+        1
+      ]
+    }
+  ]
+}

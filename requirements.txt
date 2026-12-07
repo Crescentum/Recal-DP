@@ -41,3 +41,7 @@ termcolor
 psutil
 click
 threadpoolctl
+easydict
+future
+thop
+bddl

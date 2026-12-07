@@ -401,8 +401,11 @@ def evaluate_loaded_models(hl_net, policy, args, tinfo: Optional[Dict] = None) -
         "avg_rollbacks_per_ep": round(float(np.mean([r["rollbacks"] for r in ep_records])), 3),
         "episodes": ep_records,
     }
-    out_json = out_dir / f"eval_{args.suite}_task{args.task_id}_{args.modality}_{args.variant}_{args.perturbation}.json"
+    out_json = out_dir / f"eval_{args.suite}_task{args.task_id}_{args.modality}_{args.variant}_{args.perturbation}_w{guidance_scale}.json"
     out_json.write_text(json.dumps(summary, indent=2), encoding="utf-8")
+    if abs(guidance_scale - 1.25) < 1e-6 or args.variant == "ablation2_no_cfsg":
+        canon = out_dir / f"eval_{args.suite}_task{args.task_id}_{args.modality}_{args.variant}_{args.perturbation}.json"
+        canon.write_text(json.dumps(summary, indent=2), encoding="utf-8")
     print(f"[LIBERO Eval] Success Rate = {success_rate*100:.1f}% | Subgoals = {subgoal_rates} | Saved -> {out_json}")
     return summary
 
@@ -424,9 +427,9 @@ def build_argparser() -> argparse.ArgumentParser:
     parser.add_argument("--perturb_step", type=int, default=90)
     parser.add_argument("--perturb_duration", type=int, default=6)
     parser.add_argument("--guidance_scale", type=float, default=1.5)
-    parser.add_argument("--tau_done", type=float, default=0.82)
-    parser.add_argument("--delta_drop", type=float, default=0.25)
-    parser.add_argument("--t_stall", type=int, default=95)
+    parser.add_argument("--tau_done", type=float, default=0.80)
+    parser.add_argument("--delta_drop", type=float, default=0.35)
+    parser.add_argument("--t_stall", type=int, default=110)
     parser.add_argument("--num_episodes", type=int, default=50)
     parser.add_argument("--max_steps", type=int, default=520)
     parser.add_argument("--save_video_episodes", type=int, default=0)
