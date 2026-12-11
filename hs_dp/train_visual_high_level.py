@@ -96,7 +96,8 @@ def train_variant(
     optimizer = torch.optim.AdamW(model.parameters(), lr=args.lr, weight_decay=1e-4)
     scheduler = torch.optim.lr_scheduler.CosineAnnealingLR(optimizer, T_max=args.epochs)
     use_amp = device.type == "cuda"
-    scaler = torch.amp.GradScaler("cuda", enabled=use_amp)
+    amp_dtype = torch.bfloat16 if (use_amp and torch.cuda.is_bf16_supported()) else torch.float16
+    scaler = torch.amp.GradScaler("cuda", enabled=(use_amp and amp_dtype == torch.float16))
 
     best_acc = -1.0
     best_metrics = {}
@@ -107,8 +108,9 @@ def train_variant(
         for batch in train_loader:
             batch = {k: v.to(device, non_blocking=True) for k, v in batch.items()}
             optimizer.zero_grad(set_to_none=True)
-            with torch.amp.autocast("cuda", enabled=use_amp, dtype=torch.bfloat16):
-                loss, _ = model.compute_loss(batch, lambda_prog=2.0 if use_memory else 0.0)
+            with torch.amp.autocast("cuda", enabled=use_amp, dtype=amp_dtype):
+                # Fairly train BOTH stage and progress heads (lambda_prog=2.0) for all variants
+                loss, _ = model.compute_loss(batch, lambda_prog=2.0)
             scaler.scale(loss).backward()
             scaler.step(optimizer)
             scaler.update()

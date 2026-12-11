@@ -25,7 +25,7 @@
     <text id="text-19" x="937.00" y="469.00" font-family="'DejaVu Serif', Georgia, 'Noto Serif CJK SC', serif" font-size="21.00" fill="#000000" text-anchor="middle" dominant-baseline="central" font-weight="700">3. Dynamic Chunk Abort</text>
     <text id="text-20" x="592.00" y="482.00" font-family="'DejaVu Serif', Georgia, 'Noto Serif CJK SC', serif" font-size="19.00" fill="#8c2649" text-anchor="middle" dominant-baseline="central">Active Stage</text>
     <text id="text-21" x="516.50" y="528.50" font-family="'DejaVu Serif', Georgia, 'Noto Serif CJK SC', serif" font-size="20.00" fill="#000000" text-anchor="middle" dominant-baseline="central" font-weight="700">Low-Level Stage-DP</text>
-    <text id="text-22" x="516.50" y="555.00" font-family="'DejaVu Serif', Georgia, 'Noto Serif CJK SC', serif" font-size="19.00" fill="#010101" text-anchor="middle" dominant-baseline="central">(CFSG)</text>
+    <text id="text-22" x="528.00" y="553.00" font-family="'DejaVu Serif', Georgia, 'Noto Serif CJK SC', serif" font-size="17.00" fill="#010101" text-anchor="middle" dominant-baseline="central">(w = 1.0)</text>
     <text id="text-23" x="1224.00" y="553.00" font-family="'DejaVu Serif', Georgia, 'Noto Serif CJK SC', serif" font-size="21.00" fill="#010101" text-anchor="middle" dominant-baseline="central" font-weight="700">3. Slip Recovery Trace</text>
     <text id="text-24" x="429.00" y="570.50" font-family="'DejaVu Serif', Georgia, 'Noto Serif CJK SC', serif" font-size="17.00" fill="#26121a" text-anchor="middle" dominant-baseline="central">Stage</text>
     <text id="text-25" x="919.50" y="572.50" font-family="'DejaVu Serif', Georgia, 'Noto Serif CJK SC', serif" font-size="15.00" fill="#8c2649" text-anchor="middle" dominant-baseline="central">Abort</text>

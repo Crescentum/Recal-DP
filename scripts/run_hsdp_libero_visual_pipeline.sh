@@ -1,11 +1,9 @@
 #!/bin/bash
-#SBATCH --account=mayuexin-critical
 #SBATCH --partition=critical
 #SBATCH --nodes=1
 #SBATCH --ntasks=1
 #SBATCH --cpus-per-task=8
 #SBATCH --gres=gpu:1
-#SBATCH --exclude=ai_gpu28,ai_gpu29,ai_gpu30,ai_gpu31,ai_gpu32,ai_gpu33
 #SBATCH --time=12:00:00
 #SBATCH --output=logs/%x_%j.out
 #SBATCH --error=logs/%x_%j.err
@@ -23,7 +21,8 @@ nvidia-smi --query-gpu=name,memory.total,compute_cap --format=csv
 HL_DIR="$HSDP_ROOT/checkpoints/visual_high_level_libero_10_task${TASK_ID}"
 LL_DIR="$HSDP_ROOT/checkpoints/visual_stage_dp_libero_10_task${TASK_ID}"
 OUT_DIR="$HSDP_ROOT/results/eval_libero"
-PERTURB_STEP=$([ "$TASK_ID" -eq 8 ] && echo "120" || echo "90")
+export MUJOCO_GL="egl"
+export PYOPENGL_PLATFORM="egl"
 
 # 1. Train Leak-Free Visual High-Level Dual-Head Network (+ Ablation 1 Single-Frame)
 echo ">>> [Stage 1/4] Training Visual High-Level Net (ResNet-18 + SpatialSoftmax + GRU)..."
@@ -85,7 +84,7 @@ for VARIANT in full_hsdp ablation3_no_rollback; do
         --modality visual --variant "$VARIANT" \
         --high_level_ckpt "$HL_DIR/visual_full_memory_dual_head_best.pt" \
         --low_level_ckpt "$LL_DIR/latest.pt" \
-        --perturbation slip --perturb_step "$PERTURB_STEP" --perturb_duration 6 \
+        --perturbation slip --perturb_duration 8 \
         --guidance_scale "$DEF_W" --num_episodes 50 \
         --save_video_episodes 2 --out_dir "$OUT_DIR"
 done
@@ -95,7 +94,7 @@ python "$HSDP_ROOT/hs_dp/eval_libero_closed_loop.py" \
     --modality visual --variant ablation1_single_frame \
     --high_level_ckpt "$HL_DIR/visual_ablation1_single_frame_best.pt" \
     --low_level_ckpt "$LL_DIR/latest.pt" \
-    --perturbation slip --perturb_step "$PERTURB_STEP" --perturb_duration 6 \
+    --perturbation slip --perturb_duration 8 \
     --guidance_scale "$DEF_W" --num_episodes 50 \
     --out_dir "$OUT_DIR"
 

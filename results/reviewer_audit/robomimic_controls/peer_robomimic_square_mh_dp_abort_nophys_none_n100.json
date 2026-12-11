@@ -1,0 +1,924 @@
+{
+  "benchmark": "robomimic",
+  "tag": "robomimic_square_mh",
+  "method": "dp_abort",
+  "exec_horizon": 8,
+  "perturbation": "none",
+  "seed_offset": 100000,
+  "n_episodes": 100,
+  "successes": 81,
+  "perturbed_episodes": 0,
+  "recovered_episodes": 0,
+  "overall_success_rate": 0.81,
+  "perturbation_recovery_rate": null,
+  "avg_completion_steps": 240.1,
+  "avg_ms_per_step": 33.91,
+  "trigger_counts": {
+    "rollback_cliff": 21,
+    "rollback_early_reg": 14,
+    "rollback_phys_drop": 0,
+    "rollback_stall": 8
+  },
+  "episodes": [
+    {
+      "episode": 0,
+      "seed": 100000,
+      "success": false,
+      "perturbed": false,
+      "perturbation_step": -1,
+      "steps": 500,
+      "aborts": 0
+    },
+    {
+      "episode": 1,
+      "seed": 100001,
+      "success": true,
+      "perturbed": false,
+      "perturbation_step": -1,
+      "steps": 157,
+      "aborts": 0
+    },
+    {
+      "episode": 2,
+      "seed": 100002,
+      "success": false,
+      "perturbed": false,
+      "perturbation_step": -1,
+      "steps": 500,
+      "aborts": 1
+    },
+    {
+      "episode": 3,
+      "seed": 100003,
+      "success": true,
+      "perturbed": false,
+      "perturbation_step": -1,
+      "steps": 144,
+      "aborts": 1
+    },
+    {
+      "episode": 4,
+      "seed": 100004,
+      "success": true,
+      "perturbed": false,
+      "perturbation_step": -1,
+      "steps": 131,
+      "aborts": 0
+    },
+    {
+      "episode": 5,
+      "seed": 100005,
+      "success": false,
+      "perturbed": false,
+      "perturbation_step": -1,
+      "steps": 500,
+      "aborts": 2
+    },
+    {
+      "episode": 6,
+      "seed": 100006,
+      "success": false,
+      "perturbed": false,
+      "perturbation_step": -1,
+      "steps": 500,
+      "aborts": 1
+    },
+    {
+      "episode": 7,
+      "seed": 100007,
+      "success": true,
+      "perturbed": false,
+      "perturbation_step": -1,
+      "steps": 161,
+      "aborts": 0
+    },
+    {
+      "episode": 8,
+      "seed": 100008,
+      "success": true,
+      "perturbed": false,
+      "perturbation_step": -1,
+      "steps": 260,
+      "aborts": 0
+    },
+    {
+      "episode": 9,
+      "seed": 100009,
+      "success": true,
+      "perturbed": false,
+      "perturbation_step": -1,
+      "steps": 268,
+      "aborts": 0
+    },
+    {
+      "episode": 10,
+      "seed": 100010,
+      "success": true,
+      "perturbed": false,
+      "perturbation_step": -1,
+      "steps": 221,
+      "aborts": 1
+    },
+    {
+      "episode": 11,
+      "seed": 100011,
+      "success": true,
+      "perturbed": false,
+      "perturbation_step": -1,
+      "steps": 270,
+      "aborts": 0
+    },
+    {
+      "episode": 12,
+      "seed": 100012,
+      "success": true,
+      "perturbed": false,
+      "perturbation_step": -1,
+      "steps": 259,
+      "aborts": 1
+    },
+    {
+      "episode": 13,
+      "seed": 100013,
+      "success": true,
+      "perturbed": false,
+      "perturbation_step": -1,
+      "steps": 267,
+      "aborts": 0
+    },
+    {
+      "episode": 14,
+      "seed": 100014,
+      "success": true,
+      "perturbed": false,
+      "perturbation_step": -1,
+      "steps": 312,
+      "aborts": 2
+    },
+    {
+      "episode": 15,
+      "seed": 100015,
+      "success": false,
+      "perturbed": false,
+      "perturbation_step": -1,
+      "steps": 500,
+      "aborts": 2
+    },
+    {
+      "episode": 16,
+      "seed": 100016,
+      "success": false,
+      "perturbed": false,
+      "perturbation_step": -1,
+      "steps": 500,
+      "aborts": 2
+    },
+    {
+      "episode": 17,
+      "seed": 100017,
+      "success": true,
+      "perturbed": false,
+      "perturbation_step": -1,
+      "steps": 186,
+      "aborts": 1
+    },
+    {
+      "episode": 18,
+      "seed": 100018,
+      "success": true,
+      "perturbed": false,
+      "perturbation_step": -1,
+      "steps": 303,
+      "aborts": 1
+    },
+    {
+      "episode": 19,
+      "seed": 100019,
+      "success": false,
+      "perturbed": false,
+      "perturbation_step": -1,
+      "steps": 500,
+      "aborts": 1
+    },
+    {
+      "episode": 20,
+      "seed": 100020,
+      "success": true,
+      "perturbed": false,
+      "perturbation_step": -1,
+      "steps": 238,
+      "aborts": 1
+    },
+    {
+      "episode": 21,
+      "seed": 100021,
+      "success": true,
+      "perturbed": false,
+      "perturbation_step": -1,
+      "steps": 192,
+      "aborts": 1
+    },
+    {
+      "episode": 22,
+      "seed": 100022,
+      "success": true,
+      "perturbed": false,
+      "perturbation_step": -1,
+      "steps": 374,
+      "aborts": 0
+    },
+    {
+      "episode": 23,
+      "seed": 100023,
+      "success": true,
+      "perturbed": false,
+      "perturbation_step": -1,
+      "steps": 284,
+      "aborts": 0
+    },
+    {
+      "episode": 24,
+      "seed": 100024,
+      "success": true,
+      "perturbed": false,
+      "perturbation_step": -1,
+      "steps": 206,
+      "aborts": 0
+    },
+    {
+      "episode": 25,
+      "seed": 100025,
+      "success": true,
+      "perturbed": false,
+      "perturbation_step": -1,
+      "steps": 344,
+      "aborts": 0
+    },
+    {
+      "episode": 26,
+      "seed": 100026,
+      "success": true,
+      "perturbed": false,
+      "perturbation_step": -1,
+      "steps": 177,
+      "aborts": 0
+    },
+    {
+      "episode": 27,
+      "seed": 100027,
+      "success": true,
+      "perturbed": false,
+      "perturbation_step": -1,
+      "steps": 367,
+      "aborts": 0
+    },
+    {
+      "episode": 28,
+      "seed": 100028,
+      "success": true,
+      "perturbed": false,
+      "perturbation_step": -1,
+      "steps": 135,
+      "aborts": 0
+    },
+    {
+      "episode": 29,
+      "seed": 100029,
+      "success": true,
+      "perturbed": false,
+      "perturbation_step": -1,
+      "steps": 324,
+      "aborts": 0
+    },
+    {
+      "episode": 30,
+      "seed": 100030,
+      "success": true,
+      "perturbed": false,
+      "perturbation_step": -1,
+      "steps": 224,
+      "aborts": 0
+    },
+    {
+      "episode": 31,
+      "seed": 100031,
+      "success": true,
+      "perturbed": false,
+      "perturbation_step": -1,
+      "steps": 165,
+      "aborts": 1
+    },
+    {
+      "episode": 32,
+      "seed": 100032,
+      "success": true,
+      "perturbed": false,
+      "perturbation_step": -1,
+      "steps": 314,
+      "aborts": 0
+    },
+    {
+      "episode": 33,
+      "seed": 100033,
+      "success": true,
+      "perturbed": false,
+      "perturbation_step": -1,
+      "steps": 306,
+      "aborts": 0
+    },
+    {
+      "episode": 34,
+      "seed": 100034,
+      "success": true,
+      "perturbed": false,
+      "perturbation_step": -1,
+      "steps": 285,
+      "aborts": 0
+    },
+    {
+      "episode": 35,
+      "seed": 100035,
+      "success": true,
+      "perturbed": false,
+      "perturbation_step": -1,
+      "steps": 464,
+      "aborts": 0
+    },
+    {
+      "episode": 36,
+      "seed": 100036,
+      "success": true,
+      "perturbed": false,
+      "perturbation_step": -1,
+      "steps": 285,
+      "aborts": 0
+    },
+    {
+      "episode": 37,
+      "seed": 100037,
+      "success": false,
+      "perturbed": false,
+      "perturbation_step": -1,
+      "steps": 500,
+      "aborts": 2
+    },
+    {
+      "episode": 38,
+      "seed": 100038,
+      "success": false,
+      "perturbed": false,
+      "perturbation_step": -1,
+      "steps": 500,
+      "aborts": 4
+    },
+    {
+      "episode": 39,
+      "seed": 100039,
+      "success": false,
+      "perturbed": false,
+      "perturbation_step": -1,
+      "steps": 500,
+      "aborts": 2
+    },
+    {
+      "episode": 40,
+      "seed": 100040,
+      "success": false,
+      "perturbed": false,
+      "perturbation_step": -1,
+      "steps": 500,
+      "aborts": 1
+    },
+    {
+      "episode": 41,
+      "seed": 100041,
+      "success": true,
+      "perturbed": false,
+      "perturbation_step": -1,
+      "steps": 276,
+      "aborts": 0
+    },
+    {
+      "episode": 42,
+      "seed": 100042,
+      "success": true,
+      "perturbed": false,
+      "perturbation_step": -1,
+      "steps": 167,
+      "aborts": 0
+    },
+    {
+      "episode": 43,
+      "seed": 100043,
+      "success": true,
+      "perturbed": false,
+      "perturbation_step": -1,
+      "steps": 142,
+      "aborts": 0
+    },
+    {
+      "episode": 44,
+      "seed": 100044,
+      "success": false,
+      "perturbed": false,
+      "perturbation_step": -1,
+      "steps": 500,
+      "aborts": 1
+    },
+    {
+      "episode": 45,
+      "seed": 100045,
+      "success": true,
+      "perturbed": false,
+      "perturbation_step": -1,
+      "steps": 202,
+      "aborts": 1
+    },
+    {
+      "episode": 46,
+      "seed": 100046,
+      "success": true,
+      "perturbed": false,
+      "perturbation_step": -1,
+      "steps": 175,
+      "aborts": 0
+    },
+    {
+      "episode": 47,
+      "seed": 100047,
+      "success": true,
+      "perturbed": false,
+      "perturbation_step": -1,
+      "steps": 133,
+      "aborts": 0
+    },
+    {
+      "episode": 48,
+      "seed": 100048,
+      "success": true,
+      "perturbed": false,
+      "perturbation_step": -1,
+      "steps": 194,
+      "aborts": 0
+    },
+    {
+      "episode": 49,
+      "seed": 100049,
+      "success": true,
+      "perturbed": false,
+      "perturbation_step": -1,
+      "steps": 222,
+      "aborts": 0
+    },
+    {
+      "episode": 50,
+      "seed": 100050,
+      "success": true,
+      "perturbed": false,
+      "perturbation_step": -1,
+      "steps": 365,
+      "aborts": 0
+    },
+    {
+      "episode": 51,
+      "seed": 100051,
+      "success": true,
+      "perturbed": false,
+      "perturbation_step": -1,
+      "steps": 200,
+      "aborts": 0
+    },
+    {
+      "episode": 52,
+      "seed": 100052,
+      "success": true,
+      "perturbed": false,
+      "perturbation_step": -1,
+      "steps": 276,
+      "aborts": 1
+    },
+    {
+      "episode": 53,
+      "seed": 100053,
+      "success": true,
+      "perturbed": false,
+      "perturbation_step": -1,
+      "steps": 148,
+      "aborts": 1
+    },
+    {
+      "episode": 54,
+      "seed": 100054,
+      "success": true,
+      "perturbed": false,
+      "perturbation_step": -1,
+      "steps": 237,
+      "aborts": 1
+    },
+    {
+      "episode": 55,
+      "seed": 100055,
+      "success": true,
+      "perturbed": false,
+      "perturbation_step": -1,
+      "steps": 344,
+      "aborts": 0
+    },
+    {
+      "episode": 56,
+      "seed": 100056,
+      "success": false,
+      "perturbed": false,
+      "perturbation_step": -1,
+      "steps": 500,
+      "aborts": 2
+    },
+    {
+      "episode": 57,
+      "seed": 100057,
+      "success": true,
+      "perturbed": false,
+      "perturbation_step": -1,
+      "steps": 253,
+      "aborts": 0
+    },
+    {
+      "episode": 58,
+      "seed": 100058,
+      "success": true,
+      "perturbed": false,
+      "perturbation_step": -1,
+      "steps": 154,
+      "aborts": 0
+    },
+    {
+      "episode": 59,
+      "seed": 100059,
+      "success": true,
+      "perturbed": false,
+      "perturbation_step": -1,
+      "steps": 329,
+      "aborts": 0
+    },
+    {
+      "episode": 60,
+      "seed": 100060,
+      "success": true,
+      "perturbed": false,
+      "perturbation_step": -1,
+      "steps": 129,
+      "aborts": 0
+    },
+    {
+      "episode": 61,
+      "seed": 100061,
+      "success": true,
+      "perturbed": false,
+      "perturbation_step": -1,
+      "steps": 213,
+      "aborts": 0
+    },
+    {
+      "episode": 62,
+      "seed": 100062,
+      "success": true,
+      "perturbed": false,
+      "perturbation_step": -1,
+      "steps": 244,
+      "aborts": 1
+    },
+    {
+      "episode": 63,
+      "seed": 100063,
+      "success": true,
+      "perturbed": false,
+      "perturbation_step": -1,
+      "steps": 231,
+      "aborts": 0
+    },
+    {
+      "episode": 64,
+      "seed": 100064,
+      "success": true,
+      "perturbed": false,
+      "perturbation_step": -1,
+      "steps": 257,
+      "aborts": 0
+    },
+    {
+      "episode": 65,
+      "seed": 100065,
+      "success": true,
+      "perturbed": false,
+      "perturbation_step": -1,
+      "steps": 240,
+      "aborts": 0
+    },
+    {
+      "episode": 66,
+      "seed": 100066,
+      "success": true,
+      "perturbed": false,
+      "perturbation_step": -1,
+      "steps": 154,
+      "aborts": 0
+    },
+    {
+      "episode": 67,
+      "seed": 100067,
+      "success": true,
+      "perturbed": false,
+      "perturbation_step": -1,
+      "steps": 205,
+      "aborts": 0
+    },
+    {
+      "episode": 68,
+      "seed": 100068,
+      "success": true,
+      "perturbed": false,
+      "perturbation_step": -1,
+      "steps": 270,
+      "aborts": 0
+    },
+    {
+      "episode": 69,
+      "seed": 100069,
+      "success": true,
+      "perturbed": false,
+      "perturbation_step": -1,
+      "steps": 152,
+      "aborts": 0
+    },
+    {
+      "episode": 70,
+      "seed": 100070,
+      "success": true,
+      "perturbed": false,
+      "perturbation_step": -1,
+      "steps": 225,
+      "aborts": 0
+    },
+    {
+      "episode": 71,
+      "seed": 100071,
+      "success": true,
+      "perturbed": false,
+      "perturbation_step": -1,
+      "steps": 190,
+      "aborts": 0
+    },
+    {
+      "episode": 72,
+      "seed": 100072,
+      "success": true,
+      "perturbed": false,
+      "perturbation_step": -1,
+      "steps": 317,
+      "aborts": 0
+    },
+    {
+      "episode": 73,
+      "seed": 100073,
+      "success": true,
+      "perturbed": false,
+      "perturbation_step": -1,
+      "steps": 333,
+      "aborts": 0
+    },
+    {
+      "episode": 74,
+      "seed": 100074,
+      "success": true,
+      "perturbed": false,
+      "perturbation_step": -1,
+      "steps": 186,
+      "aborts": 0
+    },
+    {
+      "episode": 75,
+      "seed": 100075,
+      "success": false,
+      "perturbed": false,
+      "perturbation_step": -1,
+      "steps": 500,
+      "aborts": 1
+    },
+    {
+      "episode": 76,
+      "seed": 100076,
+      "success": true,
+      "perturbed": false,
+      "perturbation_step": -1,
+      "steps": 186,
+      "aborts": 0
+    },
+    {
+      "episode": 77,
+      "seed": 100077,
+      "success": false,
+      "perturbed": false,
+      "perturbation_step": -1,
+      "steps": 500,
+      "aborts": 0
+    },
+    {
+      "episode": 78,
+      "seed": 100078,
+      "success": true,
+      "perturbed": false,
+      "perturbation_step": -1,
+      "steps": 224,
+      "aborts": 0
+    },
+    {
+      "episode": 79,
+      "seed": 100079,
+      "success": true,
+      "perturbed": false,
+      "perturbation_step": -1,
+      "steps": 284,
+      "aborts": 0
+    },
+    {
+      "episode": 80,
+      "seed": 100080,
+      "success": false,
+      "perturbed": false,
+      "perturbation_step": -1,
+      "steps": 500,
+      "aborts": 2
+    },
+    {
+      "episode": 81,
+      "seed": 100081,
+      "success": true,
+      "perturbed": false,
+      "perturbation_step": -1,
+      "steps": 263,
+      "aborts": 0
+    },
+    {
+      "episode": 82,
+      "seed": 100082,
+      "success": true,
+      "perturbed": false,
+      "perturbation_step": -1,
+      "steps": 247,
+      "aborts": 0
+    },
+    {
+      "episode": 83,
+      "seed": 100083,
+      "success": true,
+      "perturbed": false,
+      "perturbation_step": -1,
+      "steps": 265,
+      "aborts": 0
+    },
+    {
+      "episode": 84,
+      "seed": 100084,
+      "success": true,
+      "perturbed": false,
+      "perturbation_step": -1,
+      "steps": 279,
+      "aborts": 0
+    },
+    {
+      "episode": 85,
+      "seed": 100085,
+      "success": true,
+      "perturbed": false,
+      "perturbation_step": -1,
+      "steps": 268,
+      "aborts": 0
+    },
+    {
+      "episode": 86,
+      "seed": 100086,
+      "success": true,
+      "perturbed": false,
+      "perturbation_step": -1,
+      "steps": 222,
+      "aborts": 0
+    },
+    {
+      "episode": 87,
+      "seed": 100087,
+      "success": true,
+      "perturbed": false,
+      "perturbation_step": -1,
+      "steps": 272,
+      "aborts": 0
+    },
+    {
+      "episode": 88,
+      "seed": 100088,
+      "success": true,
+      "perturbed": false,
+      "perturbation_step": -1,
+      "steps": 132,
+      "aborts": 0
+    },
+    {
+      "episode": 89,
+      "seed": 100089,
+      "success": true,
+      "perturbed": false,
+      "perturbation_step": -1,
+      "steps": 186,
+      "aborts": 1
+    },
+    {
+      "episode": 90,
+      "seed": 100090,
+      "success": true,
+      "perturbed": false,
+      "perturbation_step": -1,
+      "steps": 198,
+      "aborts": 0
+    },
+    {
+      "episode": 91,
+      "seed": 100091,
+      "success": false,
+      "perturbed": false,
+      "perturbation_step": -1,
+      "steps": 500,
+      "aborts": 2
+    },
+    {
+      "episode": 92,
+      "seed": 100092,
+      "success": false,
+      "perturbed": false,
+      "perturbation_step": -1,
+      "steps": 500,
+      "aborts": 1
+    },
+    {
+      "episode": 93,
+      "seed": 100093,
+      "success": true,
+      "perturbed": false,
+      "perturbation_step": -1,
+      "steps": 286,
+      "aborts": 0
+    },
+    {
+      "episode": 94,
+      "seed": 100094,
+      "success": true,
+      "perturbed": false,
+      "perturbation_step": -1,
+      "steps": 447,
+      "aborts": 0
+    },
+    {
+      "episode": 95,
+      "seed": 100095,
+      "success": true,
+      "perturbed": false,
+      "perturbation_step": -1,
+      "steps": 194,
+      "aborts": 0
+    },
+    {
+      "episode": 96,
+      "seed": 100096,
+      "success": false,
+      "perturbed": false,
+      "perturbation_step": -1,
+      "steps": 500,
+      "aborts": 0
+    },
+    {
+      "episode": 97,
+      "seed": 100097,
+      "success": true,
+      "perturbed": false,
+      "perturbation_step": -1,
+      "steps": 235,
+      "aborts": 0
+    },
+    {
+      "episode": 98,
+      "seed": 100098,
+      "success": true,
+      "perturbed": false,
+      "perturbation_step": -1,
+      "steps": 317,
+      "aborts": 0
+    },
+    {
+      "episode": 99,
+      "seed": 100099,
+      "success": true,
+      "perturbed": false,
+      "perturbation_step": -1,
+      "steps": 160,
+      "aborts": 0
+    }
+  ]
+}

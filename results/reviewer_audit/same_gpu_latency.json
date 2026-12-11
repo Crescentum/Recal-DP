@@ -1,0 +1,185 @@
+{
+  "gpu_name": "NVIDIA GeForce RTX 2080 Ti",
+  "standalone_high_level_monitor": {
+    "lowdim_tool_hang_ph": {
+      "mean_ms": 1.052,
+      "std_ms": 0.004,
+      "p50_ms": 1.051,
+      "p99_ms": 1.067,
+      "n_steps": 200
+    },
+    "lowdim_square_ph": {
+      "mean_ms": 1.042,
+      "std_ms": 0.003,
+      "p50_ms": 1.042,
+      "p99_ms": 1.057,
+      "n_steps": 200
+    },
+    "visual_rgb_dual_resnet18": {
+      "mean_ms": 8.776,
+      "std_ms": 0.33,
+      "p50_ms": 8.612,
+      "p99_ms": 10.244,
+      "n_steps": 100
+    }
+  },
+  "tool_hang_ph": {
+    "vanilla_dp_ta8": {
+      "mean_ms": 16.91,
+      "p50_ms": 0.01,
+      "p99_ms": 134.34
+    },
+    "vanilla_dp_ta4": {
+      "mean_ms": 33.02,
+      "p50_ms": 0.01,
+      "p99_ms": 133.45
+    },
+    "vanilla_dp_ta2": {
+      "mean_ms": 65.95,
+      "p50_ms": 65.1,
+      "p99_ms": 134.45
+    },
+    "vanilla_dp_ta1": {
+      "mean_ms": 133.19,
+      "p50_ms": 132.32,
+      "p99_ms": 136.95
+    },
+    "dp_abort": {
+      "mean_ms": 18.72,
+      "p50_ms": 1.25,
+      "p99_ms": 138.78
+    },
+    "temporal_ensembling": {
+      "mean_ms": 137.25,
+      "p50_ms": 137.12,
+      "p99_ms": 139.72
+    },
+    "bid": {
+      "mean_ms": 37.7,
+      "p50_ms": 0.01,
+      "p99_ms": 152.56
+    },
+    "hs_dp_w1.0_none": {
+      "mean_ms": 17.95,
+      "std_ms": 43.14,
+      "p50_ms": 1.208,
+      "p99_ms": 130.542,
+      "n_steps": 1200
+    },
+    "hs_dp_w1.0_slip": {
+      "mean_ms": 18.174,
+      "std_ms": 43.418,
+      "p50_ms": 1.201,
+      "p99_ms": 130.165,
+      "n_steps": 1200
+    },
+    "hs_dp_w1.15_none": {
+      "mean_ms": 18.13,
+      "std_ms": 43.757,
+      "p50_ms": 1.213,
+      "p99_ms": 132.523,
+      "n_steps": 1200
+    }
+  },
+  "square_ph": {
+    "vanilla_dp_ta8": {
+      "mean_ms": 16.43,
+      "p50_ms": 0.01,
+      "p99_ms": 127.07
+    },
+    "vanilla_dp_ta4": {
+      "mean_ms": 32.02,
+      "p50_ms": 0.01,
+      "p99_ms": 129.77
+    },
+    "vanilla_dp_ta2": {
+      "mean_ms": 64.86,
+      "p50_ms": 127.61,
+      "p99_ms": 131.45
+    },
+    "vanilla_dp_ta1": {
+      "mean_ms": 126.29,
+      "p50_ms": 125.83,
+      "p99_ms": 129.19
+    },
+    "dp_abort": {
+      "mean_ms": 19.01,
+      "p50_ms": 1.23,
+      "p99_ms": 127.9
+    },
+    "temporal_ensembling": {
+      "mean_ms": 127.56,
+      "p50_ms": 127.15,
+      "p99_ms": 131.23
+    },
+    "bid": {
+      "mean_ms": 37.76,
+      "p50_ms": 0.01,
+      "p99_ms": 148.38
+    },
+    "hs_dp_w1.0_none": {
+      "mean_ms": 18.639,
+      "std_ms": 43.792,
+      "p50_ms": 1.215,
+      "p99_ms": 130.155,
+      "n_steps": 534
+    },
+    "hs_dp_w1.0_slip": {
+      "mean_ms": 18.42,
+      "std_ms": 43.561,
+      "p50_ms": 1.213,
+      "p99_ms": 129.882,
+      "n_steps": 1200
+    },
+    "hs_dp_w1.15_none": {
+      "mean_ms": 19.363,
+      "std_ms": 45.165,
+      "p50_ms": 1.222,
+      "p99_ms": 133.659,
+      "n_steps": 518
+    }
+  },
+  "libero_task8_visual": {
+    "vanilla_dp_ta8": {
+      "mean_ms": 17.24,
+      "p50_ms": 0.01,
+      "p99_ms": 138.8
+    },
+    "dp_abort": {
+      "mean_ms": 27.73,
+      "p50_ms": 9.91,
+      "p99_ms": 147.12
+    },
+    "temporal_ensembling": {
+      "mean_ms": 131.47,
+      "p50_ms": 131.12,
+      "p99_ms": 134.39
+    },
+    "bid": {
+      "mean_ms": 40.6,
+      "p50_ms": 0.01,
+      "p99_ms": 161.91
+    },
+    "hs_dp_w1.0_none": {
+      "mean_ms": 28.596,
+      "std_ms": 46.961,
+      "p50_ms": 10.084,
+      "p99_ms": 149.623,
+      "n_steps": 750
+    },
+    "hs_dp_w1.0_slip": {
+      "mean_ms": 28.417,
+      "std_ms": 46.979,
+      "p50_ms": 10.095,
+      "p99_ms": 151.078,
+      "n_steps": 750
+    },
+    "hs_dp_w1.25_none": {
+      "mean_ms": 28.358,
+      "std_ms": 47.251,
+      "p50_ms": 9.911,
+      "p99_ms": 150.834,
+      "n_steps": 750
+    }
+  }
+}

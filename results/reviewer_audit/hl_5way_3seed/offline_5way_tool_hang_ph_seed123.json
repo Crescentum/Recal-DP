@@ -1,0 +1,245 @@
+{
+  "task": "tool_hang",
+  "dtype": "ph",
+  "seed": 123,
+  "single_frame": {
+    "variant": "ablation1_single_frame",
+    "use_memory": false,
+    "use_gru": false,
+    "use_mask": false,
+    "mask_mode": "none",
+    "seed": 123,
+    "best_epoch": 5,
+    "val_stage_accuracy": 0.9972,
+    "val_progress_mse": 0.01187,
+    "confusion_matrix": [
+      [
+        1061,
+        8,
+        0,
+        0,
+        0
+      ],
+      [
+        1,
+        4258,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        1237,
+        5,
+        0
+      ],
+      [
+        0,
+        0,
+        3,
+        2826,
+        10
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        81
+      ]
+    ]
+  },
+  "ablation_gru_only": {
+    "variant": "ablation_gru_only",
+    "use_memory": false,
+    "use_gru": true,
+    "use_mask": false,
+    "mask_mode": "none",
+    "seed": 123,
+    "best_epoch": 10,
+    "val_stage_accuracy": 0.998,
+    "val_progress_mse": 0.00861,
+    "confusion_matrix": [
+      [
+        1066,
+        3,
+        0,
+        0,
+        0
+      ],
+      [
+        1,
+        4258,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        1238,
+        4,
+        0
+      ],
+      [
+        0,
+        0,
+        2,
+        2828,
+        9
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        81
+      ]
+    ]
+  },
+  "ablation_mask_only": {
+    "variant": "ablation_mask_only",
+    "use_memory": false,
+    "use_gru": false,
+    "use_mask": true,
+    "mask_mode": "lagged_1",
+    "seed": 123,
+    "best_epoch": 5,
+    "val_stage_accuracy": 0.9976,
+    "val_progress_mse": 0.01221,
+    "confusion_matrix": [
+      [
+        1064,
+        5,
+        0,
+        0,
+        0
+      ],
+      [
+        1,
+        4258,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        1239,
+        3,
+        0
+      ],
+      [
+        0,
+        0,
+        4,
+        2825,
+        10
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        81
+      ]
+    ]
+  },
+  "ablation_leaky_unlagged": {
+    "variant": "ablation_leaky_unlagged",
+    "use_memory": true,
+    "use_gru": true,
+    "use_mask": true,
+    "mask_mode": "leaky_unlagged",
+    "seed": 123,
+    "best_epoch": 5,
+    "val_stage_accuracy": 1.0,
+    "val_progress_mse": 0.00812,
+    "confusion_matrix": [
+      [
+        1069,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        4259,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        1242,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        2839,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        81
+      ]
+    ]
+  },
+  "full_memory_dual_head": {
+    "variant": "full_memory_dual_head",
+    "use_memory": true,
+    "use_gru": true,
+    "use_mask": true,
+    "mask_mode": "causal_lagged",
+    "seed": 123,
+    "best_epoch": 15,
+    "val_stage_accuracy": 0.9976,
+    "val_progress_mse": 0.00944,
+    "confusion_matrix": [
+      [
+        1065,
+        4,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        4259,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        1235,
+        7,
+        0
+      ],
+      [
+        0,
+        0,
+        1,
+        2827,
+        11
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        81
+      ]
+    ]
+  }
+}

@@ -325,3 +325,43 @@ class VisualHighLevelStageProgressNet(nn.Module):
         logits, prog = self.forward(ag_t, ey_t, pr_t, mk_t)
         probs = F.softmax(logits, dim=-1).squeeze(0).cpu().numpy()
         return probs, float(prog.item())
+
+    @torch.no_grad()
+    def predict_with_floor(
+        self,
+        agentview_seq: np.ndarray,
+        eye_seq: np.ndarray,
+        proprio_seq: np.ndarray,
+        completed_mask: np.ndarray,
+        floor_mask: np.ndarray,
+    ) -> Tuple[np.ndarray, float, np.ndarray]:
+        """Single-ResNet-pass dual-mask query returning (probs_active, raw_prog, probs_floor)."""
+        self.eval()
+        device = next(self.parameters()).device
+        ag_t = torch.from_numpy(agentview_seq).unsqueeze(0).to(device=device, dtype=torch.float32)
+        ey_t = torch.from_numpy(eye_seq).unsqueeze(0).to(device=device, dtype=torch.float32)
+        pr_t = torch.from_numpy(proprio_seq).unsqueeze(0).to(device=device, dtype=torch.float32)
+        p_norm = (pr_t - self.proprio_mean) / self.proprio_std
+
+        if self.use_memory:
+            z_seq = self.obs_encoder(
+                {"agentview_rgb": ag_t, "eye_in_hand_rgb": ey_t, "proprio": p_norm}
+            )  # (1, H, D) — ResNet-18 runs only ONCE!
+            _, H, D = z_seq.shape
+            masks = torch.from_numpy(
+                np.stack([completed_mask, floor_mask], axis=0).astype(np.float32)
+            ).to(device)
+            mask_seq = masks.unsqueeze(1).expand(2, H, self.num_stages)
+            gru_in = torch.cat([z_seq.expand(2, H, D), mask_seq], dim=-1)
+            out, _ = self.temporal_backbone(gru_in)
+            h_t = out[:, -1, :]
+        else:
+            z_last = self.obs_encoder(
+                {"agentview_rgb": ag_t[:, -1], "eye_in_hand_rgb": ey_t[:, -1], "proprio": p_norm[:, -1]}
+            )
+            h_t = self.single_frame_mlp(z_last).expand(2, -1)
+
+        logits = self.stage_head(h_t)
+        prog = self.progress_head(h_t[:1]).squeeze(-1)
+        probs = F.softmax(logits, dim=-1).cpu().numpy()
+        return probs[0], float(prog.item()), probs[1]

@@ -134,8 +134,13 @@ def load_low_level_policy(ckpt_path: str, ds_path: str, device: torch.device) ->
 def load_high_level_net(ckpt_path: str, device: torch.device) -> HighLevelStageProgressNet:
     ckpt = torch.load(ckpt_path, map_location=device, weights_only=False)
     use_memory = ckpt.get("use_memory", True)
+    use_gru = ckpt.get("use_gru", use_memory)
+    use_mask = ckpt.get("use_mask", use_memory)
     obs_dim = int(ckpt.get("obs_dim", ckpt["model_state_dict"]["obs_mean"].shape[0]))
-    net = HighLevelStageProgressNet(obs_dim=obs_dim, num_stages=5, hidden_dim=128, num_layers=2, use_memory=use_memory)
+    net = HighLevelStageProgressNet(
+        obs_dim=obs_dim, num_stages=5, hidden_dim=128, num_layers=2,
+        use_memory=use_memory, use_gru=use_gru, use_mask=use_mask,
+    )
     net.load_state_dict(ckpt["model_state_dict"])
     net.to(device)
     net.eval()
@@ -147,13 +152,26 @@ def main():
     parser.add_argument("--task", choices=["square", "can", "tool_hang"], default="square")
     parser.add_argument("--dtype", choices=["ph", "mh"], default="ph")
     parser.add_argument("--variant", choices=[
-        "full_hsdp", "ablation1_single_frame", "ablation2_no_cfsg", "ablation3_no_rollback", "oracle_stage"
+        "full_hsdp",
+        "ablation1_single_frame",
+        "ablation_gru_only",
+        "ablation_mask_only",
+        "ablation_leaky_unlagged",
+        "ablation2_no_cfsg",
+        "ablation3_no_rollback",
+        "oracle_stage",
     ], default="full_hsdp")
-    parser.add_argument("--perturbation", choices=["none", "slip", "impulse"], default="none")
-    parser.add_argument("--guidance_scale", type=float, default=1.5)
+    parser.add_argument("--perturbation", choices=["none", "slip", "late_slip", "multi_slip", "impulse"], default="none")
+    parser.add_argument("--guidance_scale", type=float, default=1.0)
     parser.add_argument("--n_episodes", type=int, default=50)
+    parser.add_argument("--seed_offset", type=int, default=100000)
+    parser.add_argument("--disable_phys_drop", action="store_true", help="Disable low-dim phys_drop heuristic (privileged-free triggers).")
+    parser.add_argument("--online_lagged_mask", action="store_true", help="Lag FSM completed_mask by H steps at inference.")
+    parser.add_argument("--stage_override", choices=["none", "null", "random"], default="none", help="Counterfactual stage-token override (null or random in 0..4).")
     parser.add_argument("--low_ckpt", default=None)
     parser.add_argument("--high_ckpt", default=None)
+    parser.add_argument("--out_dir", default=None)
+    parser.add_argument("--tag_suffix", default="")
     parser.add_argument("--device", default="cuda:0" if torch.cuda.is_available() else "cpu")
     args = parser.parse_args()
 
@@ -161,10 +179,13 @@ def main():
     ds_path = f"{root}/data/robomimic/datasets/{args.task}/{args.dtype}/low_dim.hdf5"
     low_ckpt = args.low_ckpt or f"{root}/checkpoints/stage_dp_{args.task}_{args.dtype}/latest.pt"
     hl_dir = f"{root}/checkpoints/high_level_{args.task}_{args.dtype}"
-    if args.variant == "ablation1_single_frame":
-        high_ckpt = args.high_ckpt or f"{hl_dir}/ablation1_single_frame_best.pt"
-    else:
-        high_ckpt = args.high_ckpt or f"{hl_dir}/full_memory_dual_head_best.pt"
+    ckpt_map = {
+        "ablation1_single_frame": f"{hl_dir}/ablation1_single_frame_best.pt",
+        "ablation_gru_only": f"{hl_dir}/ablation_gru_only_best.pt",
+        "ablation_mask_only": f"{hl_dir}/ablation_mask_only_best.pt",
+        "ablation_leaky_unlagged": f"{hl_dir}/ablation_leaky_unlagged_best.pt",
+    }
+    high_ckpt = args.high_ckpt or ckpt_map.get(args.variant, f"{hl_dir}/full_memory_dual_head_best.pt")
 
     device = torch.device(args.device)
     low_policy = load_low_level_policy(low_ckpt, ds_path, device)
@@ -174,15 +195,23 @@ def main():
         high_net = load_high_level_net(high_ckpt, device)
 
     w = 1.0 if args.variant == "ablation2_no_cfsg" else args.guidance_scale
-    enable_rb = args.variant not in ("ablation3_no_rollback", "ablation1_single_frame")
+    enable_rb = args.variant not in ("ablation3_no_rollback",)
+    use_phys = (args.task in ("square", "can")) and (not args.disable_phys_drop)
+
+    nominal_max_steps = 700 if args.task == "tool_hang" else (500 if args.dtype == "mh" else 400)
+    adaptive_t_stall = int(0.45 * nominal_max_steps)
 
     controller = HierarchicalController(
         high_level_net=high_net,
         low_level_policy=low_policy,
         guidance_scale=w,
+        t_stall=adaptive_t_stall,
         enable_rollback=enable_rb,
         enable_chunk_abort=enable_rb,
-        enable_robomimic_drop_heuristic=(args.task in ("square", "can")),
+        enable_robomimic_drop_heuristic=use_phys,
+        two_subgoal_task=(args.task == "tool_hang"),
+        online_lagged_mask=args.online_lagged_mask,
+        stage_override=args.stage_override,
     )
 
     obs_keys = ["object", "robot0_eef_pos", "robot0_eef_quat", "robot0_gripper_qpos"]
@@ -198,7 +227,9 @@ def main():
         max_steps = 700
     else:
         max_steps = 500 if args.dtype == "mh" else 400
-    if args.perturbation != "none":
+    if args.perturbation == "multi_slip":
+        max_steps += 250
+    elif args.perturbation != "none":
         max_steps += 150  # Extra recovery budget after forced object drop
     if hasattr(base_env, "horizon"):
         base_env.horizon = max(int(base_env.horizon), max_steps)
@@ -210,21 +241,25 @@ def main():
     recovered_eps = 0
     saved_rollback_plot = False
 
-    out_dir = f"{root}/checkpoints/eval_results"
+    out_dir = args.out_dir or f"{root}/checkpoints/eval_results"
     os.makedirs(out_dir, exist_ok=True)
+    ep_records = []
+    agg_triggers = {"rollback_cliff": 0, "rollback_early_reg": 0, "rollback_phys_drop": 0, "rollback_stall": 0}
 
     for ep in range(args.n_episodes):
-        seed = 100000 + ep
+        seed = int(args.seed_offset) + ep
         env.seed(seed)
         obs = env.reset()
-        controller.reset()
+        controller.reset(rng_seed=seed)
         if hasattr(high_net, 'reset_episode'):
             high_net.reset_episode()
 
         ep_success = False
+        steps_taken = 0
         for t in range(max_steps):
             action, c_info = controller.step(obs, t)
             obs, reward, done, env_info = env.step(action)
+            steps_taken = t + 1
             if reward >= 1.0 or done:
                 if reward >= 1.0:
                     ep_success = True
@@ -241,33 +276,78 @@ def main():
             if ep_success:
                 recovered_eps += 1
                 if not saved_rollback_plot and any(d["event"].startswith("rollback") for d in controller.episode_log):
-                    plot_png = f"{out_dir}/rollback_trace_{args.task}_{args.dtype}_{args.variant}_{args.perturbation}.png"
+                    plot_png = f"{out_dir}/rollback_trace_{args.task}_{args.dtype}_{args.variant}_{args.perturbation}{args.tag_suffix}.png"
                     plot_episode_trace(controller.episode_log, plot_png)
                     saved_rollback_plot = True
 
+        for tk, tv in controller.trigger_counts.items():
+            agg_triggers[tk] = agg_triggers.get(tk, 0) + int(tv)
+        rb_steps = [int(d["step"]) for d in controller.episode_log if str(d.get("event", "")).startswith("rollback")]
+        p_step = int(env.perturbation_step)
+        if env.perturbed_this_ep and p_step >= 0:
+            false_rb = sum(1 for st in rb_steps if st < p_step)
+            true_rb = sum(1 for st in rb_steps if st >= p_step)
+        else:
+            false_rb = len(rb_steps)
+            true_rb = 0
+        ep_records.append({
+            "episode": ep,
+            "seed": seed,
+            "success": bool(ep_success),
+            "perturbed": bool(env.perturbed_this_ep),
+            "perturbation_step": p_step,
+            "perturbation_steps": list(getattr(env, "perturbation_steps", [])),
+            "steps": int(steps_taken),
+            "max_stage_reached": int(controller.max_stage_reached),
+            "retries": int(controller.retry_count),
+            "pre_slip_false_rollbacks": int(false_rb),
+            "post_slip_true_rollbacks": int(true_rb),
+            "trigger_counts": dict(controller.trigger_counts),
+        })
+
         print(
-            f"[{args.variant} | {args.perturbation}] Ep {ep+1:2d}/{args.n_episodes} | "
+            f"[{args.variant} | {args.perturbation}] Ep {ep+1:3d}/{args.n_episodes} | "
             f"Succ: {ep_success} | MaxStage: {controller.max_stage_reached} | Retries: {controller.retry_count}",
             flush=True,
         )
 
+    total_rb = sum(agg_triggers.values())
+    tot_false_rb = sum(r["pre_slip_false_rollbacks"] for r in ep_records)
+    tot_true_rb = sum(r["post_slip_true_rollbacks"] for r in ep_records)
+    eps_false_rb = sum(1 for r in ep_records if r["pre_slip_false_rollbacks"] > 0)
     result = {
         "task": args.task,
         "dtype": args.dtype,
         "variant": args.variant,
         "perturbation": args.perturbation,
         "guidance_scale": w,
+        "seed_offset": int(args.seed_offset),
+        "disable_phys_drop": bool(args.disable_phys_drop),
+        "online_lagged_mask": bool(args.online_lagged_mask),
+        "stage_override": args.stage_override,
         "n_episodes": args.n_episodes,
+        "successes": int(successes),
+        "perturbed_episodes": int(perturbed_eps),
+        "recovered_episodes": int(recovered_eps),
         "overall_success_rate": round(successes / max(1, args.n_episodes), 4),
         "per_stage_success_rate": [round(float(c) / max(1, args.n_episodes), 4) for c in stage_reached_counts],
         "perturbation_recovery_rate": round(recovered_eps / max(1, perturbed_eps), 4) if perturbed_eps > 0 else None,
         "avg_completion_steps": round(float(np.mean(completion_steps)), 1) if completion_steps else None,
+        "avg_rollbacks_per_ep": round(total_rb / max(1, args.n_episodes), 3),
+        "pre_slip_false_rollbacks": int(tot_false_rb),
+        "post_slip_true_rollbacks": int(tot_true_rb),
+        "episodes_with_false_rollback": int(eps_false_rb),
+        "trigger_counts": agg_triggers,
+        "episodes": ep_records,
     }
-    res_path = f"{out_dir}/eval_{args.task}_{args.dtype}_{args.variant}_{args.perturbation}_w{w}.json"
+    phys_tag = "_nophys" if args.disable_phys_drop else ""
+    lag_tag = "_lagm" if args.online_lagged_mask else ""
+    ovr_tag = f"_stg{args.stage_override}" if args.stage_override != "none" else ""
+    res_path = f"{out_dir}/eval_{args.task}_{args.dtype}_{args.variant}{phys_tag}{lag_tag}{ovr_tag}_{args.perturbation}_w{w}{args.tag_suffix}.json"
     with open(res_path, "w") as f:
         json.dump(result, f, indent=2)
     print("=== FINAL EVALUATION SUMMARY ===")
-    print(json.dumps(result, indent=2))
+    print(json.dumps({k: v for k, v in result.items() if k != "episodes"}, indent=2))
 
 
 if __name__ == "__main__":

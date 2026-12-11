@@ -1,0 +1,2112 @@
+{
+  "task": "tool_hang",
+  "dtype": "ph",
+  "variant": "ablation3_no_rollback",
+  "perturbation": "late_slip",
+  "guidance_scale": 1.0,
+  "seed_offset": 100000,
+  "disable_phys_drop": true,
+  "online_lagged_mask": false,
+  "n_episodes": 100,
+  "successes": 53,
+  "perturbed_episodes": 88,
+  "recovered_episodes": 53,
+  "overall_success_rate": 0.53,
+  "per_stage_success_rate": [
+    1.0,
+    1.0,
+    0.98,
+    0.88,
+    0.01
+  ],
+  "perturbation_recovery_rate": 0.6023,
+  "avg_completion_steps": 524.1,
+  "avg_rollbacks_per_ep": 0.0,
+  "pre_slip_false_rollbacks": 0,
+  "post_slip_true_rollbacks": 0,
+  "episodes_with_false_rollback": 0,
+  "trigger_counts": {
+    "rollback_cliff": 0,
+    "rollback_early_reg": 0,
+    "rollback_phys_drop": 0,
+    "rollback_stall": 0
+  },
+  "episodes": [
+    {
+      "episode": 0,
+      "seed": 100000,
+      "success": true,
+      "perturbed": true,
+      "perturbation_step": 280,
+      "perturbation_steps": [
+        280
+      ],
+      "steps": 474,
+      "max_stage_reached": 3,
+      "retries": 0,
+      "pre_slip_false_rollbacks": 0,
+      "post_slip_true_rollbacks": 0,
+      "trigger_counts": {
+        "rollback_cliff": 0,
+        "rollback_early_reg": 0,
+        "rollback_phys_drop": 0,
+        "rollback_stall": 0
+      }
+    },
+    {
+      "episode": 1,
+      "seed": 100001,
+      "success": true,
+      "perturbed": true,
+      "perturbation_step": 296,
+      "perturbation_steps": [
+        296
+      ],
+      "steps": 497,
+      "max_stage_reached": 3,
+      "retries": 0,
+      "pre_slip_false_rollbacks": 0,
+      "post_slip_true_rollbacks": 0,
+      "trigger_counts": {
+        "rollback_cliff": 0,
+        "rollback_early_reg": 0,
+        "rollback_phys_drop": 0,
+        "rollback_stall": 0
+      }
+    },
+    {
+      "episode": 2,
+      "seed": 100002,
+      "success": true,
+      "perturbed": true,
+      "perturbation_step": 308,
+      "perturbation_steps": [
+        308
+      ],
+      "steps": 456,
+      "max_stage_reached": 3,
+      "retries": 0,
+      "pre_slip_false_rollbacks": 0,
+      "post_slip_true_rollbacks": 0,
+      "trigger_counts": {
+        "rollback_cliff": 0,
+        "rollback_early_reg": 0,
+        "rollback_phys_drop": 0,
+        "rollback_stall": 0
+      }
+    },
+    {
+      "episode": 3,
+      "seed": 100003,
+      "success": false,
+      "perturbed": false,
+      "perturbation_step": -1,
+      "perturbation_steps": [],
+      "steps": 850,
+      "max_stage_reached": 2,
+      "retries": 0,
+      "pre_slip_false_rollbacks": 0,
+      "post_slip_true_rollbacks": 0,
+      "trigger_counts": {
+        "rollback_cliff": 0,
+        "rollback_early_reg": 0,
+        "rollback_phys_drop": 0,
+        "rollback_stall": 0
+      }
+    },
+    {
+      "episode": 4,
+      "seed": 100004,
+      "success": false,
+      "perturbed": false,
+      "perturbation_step": -1,
+      "perturbation_steps": [],
+      "steps": 850,
+      "max_stage_reached": 1,
+      "retries": 0,
+      "pre_slip_false_rollbacks": 0,
+      "post_slip_true_rollbacks": 0,
+      "trigger_counts": {
+        "rollback_cliff": 0,
+        "rollback_early_reg": 0,
+        "rollback_phys_drop": 0,
+        "rollback_stall": 0
+      }
+    },
+    {
+      "episode": 5,
+      "seed": 100005,
+      "success": false,
+      "perturbed": true,
+      "perturbation_step": 400,
+      "perturbation_steps": [
+        400
+      ],
+      "steps": 850,
+      "max_stage_reached": 3,
+      "retries": 0,
+      "pre_slip_false_rollbacks": 0,
+      "post_slip_true_rollbacks": 0,
+      "trigger_counts": {
+        "rollback_cliff": 0,
+        "rollback_early_reg": 0,
+        "rollback_phys_drop": 0,
+        "rollback_stall": 0
+      }
+    },
+    {
+      "episode": 6,
+      "seed": 100006,
+      "success": true,
+      "perturbed": true,
+      "perturbation_step": 365,
+      "perturbation_steps": [
+        365
+      ],
+      "steps": 593,
+      "max_stage_reached": 3,
+      "retries": 0,
+      "pre_slip_false_rollbacks": 0,
+      "post_slip_true_rollbacks": 0,
+      "trigger_counts": {
+        "rollback_cliff": 0,
+        "rollback_early_reg": 0,
+        "rollback_phys_drop": 0,
+        "rollback_stall": 0
+      }
+    },
+    {
+      "episode": 7,
+      "seed": 100007,
+      "success": false,
+      "perturbed": false,
+      "perturbation_step": -1,
+      "perturbation_steps": [],
+      "steps": 850,
+      "max_stage_reached": 2,
+      "retries": 0,
+      "pre_slip_false_rollbacks": 0,
+      "post_slip_true_rollbacks": 0,
+      "trigger_counts": {
+        "rollback_cliff": 0,
+        "rollback_early_reg": 0,
+        "rollback_phys_drop": 0,
+        "rollback_stall": 0
+      }
+    },
+    {
+      "episode": 8,
+      "seed": 100008,
+      "success": true,
+      "perturbed": true,
+      "perturbation_step": 263,
+      "perturbation_steps": [
+        263
+      ],
+      "steps": 420,
+      "max_stage_reached": 3,
+      "retries": 0,
+      "pre_slip_false_rollbacks": 0,
+      "post_slip_true_rollbacks": 0,
+      "trigger_counts": {
+        "rollback_cliff": 0,
+        "rollback_early_reg": 0,
+        "rollback_phys_drop": 0,
+        "rollback_stall": 0
+      }
+    },
+    {
+      "episode": 9,
+      "seed": 100009,
+      "success": true,
+      "perturbed": true,
+      "perturbation_step": 307,
+      "perturbation_steps": [
+        307
+      ],
+      "steps": 512,
+      "max_stage_reached": 3,
+      "retries": 0,
+      "pre_slip_false_rollbacks": 0,
+      "post_slip_true_rollbacks": 0,
+      "trigger_counts": {
+        "rollback_cliff": 0,
+        "rollback_early_reg": 0,
+        "rollback_phys_drop": 0,
+        "rollback_stall": 0
+      }
+    },
+    {
+      "episode": 10,
+      "seed": 100010,
+      "success": true,
+      "perturbed": true,
+      "perturbation_step": 442,
+      "perturbation_steps": [
+        442
+      ],
+      "steps": 603,
+      "max_stage_reached": 3,
+      "retries": 0,
+      "pre_slip_false_rollbacks": 0,
+      "post_slip_true_rollbacks": 0,
+      "trigger_counts": {
+        "rollback_cliff": 0,
+        "rollback_early_reg": 0,
+        "rollback_phys_drop": 0,
+        "rollback_stall": 0
+      }
+    },
+    {
+      "episode": 11,
+      "seed": 100011,
+      "success": false,
+      "perturbed": true,
+      "perturbation_step": 450,
+      "perturbation_steps": [
+        450
+      ],
+      "steps": 850,
+      "max_stage_reached": 3,
+      "retries": 0,
+      "pre_slip_false_rollbacks": 0,
+      "post_slip_true_rollbacks": 0,
+      "trigger_counts": {
+        "rollback_cliff": 0,
+        "rollback_early_reg": 0,
+        "rollback_phys_drop": 0,
+        "rollback_stall": 0
+      }
+    },
+    {
+      "episode": 12,
+      "seed": 100012,
+      "success": true,
+      "perturbed": true,
+      "perturbation_step": 252,
+      "perturbation_steps": [
+        252
+      ],
+      "steps": 463,
+      "max_stage_reached": 3,
+      "retries": 0,
+      "pre_slip_false_rollbacks": 0,
+      "post_slip_true_rollbacks": 0,
+      "trigger_counts": {
+        "rollback_cliff": 0,
+        "rollback_early_reg": 0,
+        "rollback_phys_drop": 0,
+        "rollback_stall": 0
+      }
+    },
+    {
+      "episode": 13,
+      "seed": 100013,
+      "success": true,
+      "perturbed": true,
+      "perturbation_step": 299,
+      "perturbation_steps": [
+        299
+      ],
+      "steps": 460,
+      "max_stage_reached": 3,
+      "retries": 0,
+      "pre_slip_false_rollbacks": 0,
+      "post_slip_true_rollbacks": 0,
+      "trigger_counts": {
+        "rollback_cliff": 0,
+        "rollback_early_reg": 0,
+        "rollback_phys_drop": 0,
+        "rollback_stall": 0
+      }
+    },
+    {
+      "episode": 14,
+      "seed": 100014,
+      "success": true,
+      "perturbed": true,
+      "perturbation_step": 338,
+      "perturbation_steps": [
+        338
+      ],
+      "steps": 521,
+      "max_stage_reached": 3,
+      "retries": 0,
+      "pre_slip_false_rollbacks": 0,
+      "post_slip_true_rollbacks": 0,
+      "trigger_counts": {
+        "rollback_cliff": 0,
+        "rollback_early_reg": 0,
+        "rollback_phys_drop": 0,
+        "rollback_stall": 0
+      }
+    },
+    {
+      "episode": 15,
+      "seed": 100015,
+      "success": true,
+      "perturbed": true,
+      "perturbation_step": 328,
+      "perturbation_steps": [
+        328
+      ],
+      "steps": 481,
+      "max_stage_reached": 3,
+      "retries": 0,
+      "pre_slip_false_rollbacks": 0,
+      "post_slip_true_rollbacks": 0,
+      "trigger_counts": {
+        "rollback_cliff": 0,
+        "rollback_early_reg": 0,
+        "rollback_phys_drop": 0,
+        "rollback_stall": 0
+      }
+    },
+    {
+      "episode": 16,
+      "seed": 100016,
+      "success": false,
+      "perturbed": true,
+      "perturbation_step": 356,
+      "perturbation_steps": [
+        356
+      ],
+      "steps": 850,
+      "max_stage_reached": 3,
+      "retries": 0,
+      "pre_slip_false_rollbacks": 0,
+      "post_slip_true_rollbacks": 0,
+      "trigger_counts": {
+        "rollback_cliff": 0,
+        "rollback_early_reg": 0,
+        "rollback_phys_drop": 0,
+        "rollback_stall": 0
+      }
+    },
+    {
+      "episode": 17,
+      "seed": 100017,
+      "success": true,
+      "perturbed": true,
+      "perturbation_step": 352,
+      "perturbation_steps": [
+        352
+      ],
+      "steps": 811,
+      "max_stage_reached": 3,
+      "retries": 0,
+      "pre_slip_false_rollbacks": 0,
+      "post_slip_true_rollbacks": 0,
+      "trigger_counts": {
+        "rollback_cliff": 0,
+        "rollback_early_reg": 0,
+        "rollback_phys_drop": 0,
+        "rollback_stall": 0
+      }
+    },
+    {
+      "episode": 18,
+      "seed": 100018,
+      "success": true,
+      "perturbed": true,
+      "perturbation_step": 331,
+      "perturbation_steps": [
+        331
+      ],
+      "steps": 493,
+      "max_stage_reached": 3,
+      "retries": 0,
+      "pre_slip_false_rollbacks": 0,
+      "post_slip_true_rollbacks": 0,
+      "trigger_counts": {
+        "rollback_cliff": 0,
+        "rollback_early_reg": 0,
+        "rollback_phys_drop": 0,
+        "rollback_stall": 0
+      }
+    },
+    {
+      "episode": 19,
+      "seed": 100019,
+      "success": false,
+      "perturbed": true,
+      "perturbation_step": 411,
+      "perturbation_steps": [
+        411
+      ],
+      "steps": 850,
+      "max_stage_reached": 3,
+      "retries": 0,
+      "pre_slip_false_rollbacks": 0,
+      "post_slip_true_rollbacks": 0,
+      "trigger_counts": {
+        "rollback_cliff": 0,
+        "rollback_early_reg": 0,
+        "rollback_phys_drop": 0,
+        "rollback_stall": 0
+      }
+    },
+    {
+      "episode": 20,
+      "seed": 100020,
+      "success": true,
+      "perturbed": true,
+      "perturbation_step": 281,
+      "perturbation_steps": [
+        281
+      ],
+      "steps": 526,
+      "max_stage_reached": 3,
+      "retries": 0,
+      "pre_slip_false_rollbacks": 0,
+      "post_slip_true_rollbacks": 0,
+      "trigger_counts": {
+        "rollback_cliff": 0,
+        "rollback_early_reg": 0,
+        "rollback_phys_drop": 0,
+        "rollback_stall": 0
+      }
+    },
+    {
+      "episode": 21,
+      "seed": 100021,
+      "success": false,
+      "perturbed": true,
+      "perturbation_step": 339,
+      "perturbation_steps": [
+        339
+      ],
+      "steps": 850,
+      "max_stage_reached": 3,
+      "retries": 0,
+      "pre_slip_false_rollbacks": 0,
+      "post_slip_true_rollbacks": 0,
+      "trigger_counts": {
+        "rollback_cliff": 0,
+        "rollback_early_reg": 0,
+        "rollback_phys_drop": 0,
+        "rollback_stall": 0
+      }
+    },
+    {
+      "episode": 22,
+      "seed": 100022,
+      "success": false,
+      "perturbed": true,
+      "perturbation_step": 267,
+      "perturbation_steps": [
+        267
+      ],
+      "steps": 850,
+      "max_stage_reached": 3,
+      "retries": 0,
+      "pre_slip_false_rollbacks": 0,
+      "post_slip_true_rollbacks": 0,
+      "trigger_counts": {
+        "rollback_cliff": 0,
+        "rollback_early_reg": 0,
+        "rollback_phys_drop": 0,
+        "rollback_stall": 0
+      }
+    },
+    {
+      "episode": 23,
+      "seed": 100023,
+      "success": true,
+      "perturbed": true,
+      "perturbation_step": 287,
+      "perturbation_steps": [
+        287
+      ],
+      "steps": 456,
+      "max_stage_reached": 3,
+      "retries": 0,
+      "pre_slip_false_rollbacks": 0,
+      "post_slip_true_rollbacks": 0,
+      "trigger_counts": {
+        "rollback_cliff": 0,
+        "rollback_early_reg": 0,
+        "rollback_phys_drop": 0,
+        "rollback_stall": 0
+      }
+    },
+    {
+      "episode": 24,
+      "seed": 100024,
+      "success": false,
+      "perturbed": false,
+      "perturbation_step": -1,
+      "perturbation_steps": [],
+      "steps": 850,
+      "max_stage_reached": 2,
+      "retries": 0,
+      "pre_slip_false_rollbacks": 0,
+      "post_slip_true_rollbacks": 0,
+      "trigger_counts": {
+        "rollback_cliff": 0,
+        "rollback_early_reg": 0,
+        "rollback_phys_drop": 0,
+        "rollback_stall": 0
+      }
+    },
+    {
+      "episode": 25,
+      "seed": 100025,
+      "success": false,
+      "perturbed": true,
+      "perturbation_step": 291,
+      "perturbation_steps": [
+        291
+      ],
+      "steps": 850,
+      "max_stage_reached": 3,
+      "retries": 0,
+      "pre_slip_false_rollbacks": 0,
+      "post_slip_true_rollbacks": 0,
+      "trigger_counts": {
+        "rollback_cliff": 0,
+        "rollback_early_reg": 0,
+        "rollback_phys_drop": 0,
+        "rollback_stall": 0
+      }
+    },
+    {
+      "episode": 26,
+      "seed": 100026,
+      "success": false,
+      "perturbed": false,
+      "perturbation_step": -1,
+      "perturbation_steps": [],
+      "steps": 850,
+      "max_stage_reached": 2,
+      "retries": 0,
+      "pre_slip_false_rollbacks": 0,
+      "post_slip_true_rollbacks": 0,
+      "trigger_counts": {
+        "rollback_cliff": 0,
+        "rollback_early_reg": 0,
+        "rollback_phys_drop": 0,
+        "rollback_stall": 0
+      }
+    },
+    {
+      "episode": 27,
+      "seed": 100027,
+      "success": true,
+      "perturbed": true,
+      "perturbation_step": 320,
+      "perturbation_steps": [
+        320
+      ],
+      "steps": 465,
+      "max_stage_reached": 3,
+      "retries": 0,
+      "pre_slip_false_rollbacks": 0,
+      "post_slip_true_rollbacks": 0,
+      "trigger_counts": {
+        "rollback_cliff": 0,
+        "rollback_early_reg": 0,
+        "rollback_phys_drop": 0,
+        "rollback_stall": 0
+      }
+    },
+    {
+      "episode": 28,
+      "seed": 100028,
+      "success": false,
+      "perturbed": true,
+      "perturbation_step": 472,
+      "perturbation_steps": [
+        472
+      ],
+      "steps": 850,
+      "max_stage_reached": 3,
+      "retries": 0,
+      "pre_slip_false_rollbacks": 0,
+      "post_slip_true_rollbacks": 0,
+      "trigger_counts": {
+        "rollback_cliff": 0,
+        "rollback_early_reg": 0,
+        "rollback_phys_drop": 0,
+        "rollback_stall": 0
+      }
+    },
+    {
+      "episode": 29,
+      "seed": 100029,
+      "success": true,
+      "perturbed": true,
+      "perturbation_step": 274,
+      "perturbation_steps": [
+        274
+      ],
+      "steps": 581,
+      "max_stage_reached": 3,
+      "retries": 0,
+      "pre_slip_false_rollbacks": 0,
+      "post_slip_true_rollbacks": 0,
+      "trigger_counts": {
+        "rollback_cliff": 0,
+        "rollback_early_reg": 0,
+        "rollback_phys_drop": 0,
+        "rollback_stall": 0
+      }
+    },
+    {
+      "episode": 30,
+      "seed": 100030,
+      "success": false,
+      "perturbed": true,
+      "perturbation_step": 736,
+      "perturbation_steps": [
+        736
+      ],
+      "steps": 850,
+      "max_stage_reached": 3,
+      "retries": 0,
+      "pre_slip_false_rollbacks": 0,
+      "post_slip_true_rollbacks": 0,
+      "trigger_counts": {
+        "rollback_cliff": 0,
+        "rollback_early_reg": 0,
+        "rollback_phys_drop": 0,
+        "rollback_stall": 0
+      }
+    },
+    {
+      "episode": 31,
+      "seed": 100031,
+      "success": false,
+      "perturbed": true,
+      "perturbation_step": 300,
+      "perturbation_steps": [
+        300
+      ],
+      "steps": 850,
+      "max_stage_reached": 3,
+      "retries": 0,
+      "pre_slip_false_rollbacks": 0,
+      "post_slip_true_rollbacks": 0,
+      "trigger_counts": {
+        "rollback_cliff": 0,
+        "rollback_early_reg": 0,
+        "rollback_phys_drop": 0,
+        "rollback_stall": 0
+      }
+    },
+    {
+      "episode": 32,
+      "seed": 100032,
+      "success": false,
+      "perturbed": true,
+      "perturbation_step": 410,
+      "perturbation_steps": [
+        410
+      ],
+      "steps": 850,
+      "max_stage_reached": 3,
+      "retries": 0,
+      "pre_slip_false_rollbacks": 0,
+      "post_slip_true_rollbacks": 0,
+      "trigger_counts": {
+        "rollback_cliff": 0,
+        "rollback_early_reg": 0,
+        "rollback_phys_drop": 0,
+        "rollback_stall": 0
+      }
+    },
+    {
+      "episode": 33,
+      "seed": 100033,
+      "success": false,
+      "perturbed": false,
+      "perturbation_step": -1,
+      "perturbation_steps": [],
+      "steps": 850,
+      "max_stage_reached": 1,
+      "retries": 0,
+      "pre_slip_false_rollbacks": 0,
+      "post_slip_true_rollbacks": 0,
+      "trigger_counts": {
+        "rollback_cliff": 0,
+        "rollback_early_reg": 0,
+        "rollback_phys_drop": 0,
+        "rollback_stall": 0
+      }
+    },
+    {
+      "episode": 34,
+      "seed": 100034,
+      "success": true,
+      "perturbed": true,
+      "perturbation_step": 370,
+      "perturbation_steps": [
+        370
+      ],
+      "steps": 764,
+      "max_stage_reached": 3,
+      "retries": 0,
+      "pre_slip_false_rollbacks": 0,
+      "post_slip_true_rollbacks": 0,
+      "trigger_counts": {
+        "rollback_cliff": 0,
+        "rollback_early_reg": 0,
+        "rollback_phys_drop": 0,
+        "rollback_stall": 0
+      }
+    },
+    {
+      "episode": 35,
+      "seed": 100035,
+      "success": false,
+      "perturbed": false,
+      "perturbation_step": -1,
+      "perturbation_steps": [],
+      "steps": 850,
+      "max_stage_reached": 2,
+      "retries": 0,
+      "pre_slip_false_rollbacks": 0,
+      "post_slip_true_rollbacks": 0,
+      "trigger_counts": {
+        "rollback_cliff": 0,
+        "rollback_early_reg": 0,
+        "rollback_phys_drop": 0,
+        "rollback_stall": 0
+      }
+    },
+    {
+      "episode": 36,
+      "seed": 100036,
+      "success": false,
+      "perturbed": true,
+      "perturbation_step": 270,
+      "perturbation_steps": [
+        270
+      ],
+      "steps": 850,
+      "max_stage_reached": 3,
+      "retries": 0,
+      "pre_slip_false_rollbacks": 0,
+      "post_slip_true_rollbacks": 0,
+      "trigger_counts": {
+        "rollback_cliff": 0,
+        "rollback_early_reg": 0,
+        "rollback_phys_drop": 0,
+        "rollback_stall": 0
+      }
+    },
+    {
+      "episode": 37,
+      "seed": 100037,
+      "success": false,
+      "perturbed": true,
+      "perturbation_step": 280,
+      "perturbation_steps": [
+        280
+      ],
+      "steps": 850,
+      "max_stage_reached": 4,
+      "retries": 0,
+      "pre_slip_false_rollbacks": 0,
+      "post_slip_true_rollbacks": 0,
+      "trigger_counts": {
+        "rollback_cliff": 0,
+        "rollback_early_reg": 0,
+        "rollback_phys_drop": 0,
+        "rollback_stall": 0
+      }
+    },
+    {
+      "episode": 38,
+      "seed": 100038,
+      "success": true,
+      "perturbed": true,
+      "perturbation_step": 435,
+      "perturbation_steps": [
+        435
+      ],
+      "steps": 683,
+      "max_stage_reached": 3,
+      "retries": 0,
+      "pre_slip_false_rollbacks": 0,
+      "post_slip_true_rollbacks": 0,
+      "trigger_counts": {
+        "rollback_cliff": 0,
+        "rollback_early_reg": 0,
+        "rollback_phys_drop": 0,
+        "rollback_stall": 0
+      }
+    },
+    {
+      "episode": 39,
+      "seed": 100039,
+      "success": true,
+      "perturbed": true,
+      "perturbation_step": 363,
+      "perturbation_steps": [
+        363
+      ],
+      "steps": 710,
+      "max_stage_reached": 3,
+      "retries": 0,
+      "pre_slip_false_rollbacks": 0,
+      "post_slip_true_rollbacks": 0,
+      "trigger_counts": {
+        "rollback_cliff": 0,
+        "rollback_early_reg": 0,
+        "rollback_phys_drop": 0,
+        "rollback_stall": 0
+      }
+    },
+    {
+      "episode": 40,
+      "seed": 100040,
+      "success": true,
+      "perturbed": true,
+      "perturbation_step": 275,
+      "perturbation_steps": [
+        275
+      ],
+      "steps": 519,
+      "max_stage_reached": 3,
+      "retries": 0,
+      "pre_slip_false_rollbacks": 0,
+      "post_slip_true_rollbacks": 0,
+      "trigger_counts": {
+        "rollback_cliff": 0,
+        "rollback_early_reg": 0,
+        "rollback_phys_drop": 0,
+        "rollback_stall": 0
+      }
+    },
+    {
+      "episode": 41,
+      "seed": 100041,
+      "success": false,
+      "perturbed": false,
+      "perturbation_step": -1,
+      "perturbation_steps": [],
+      "steps": 850,
+      "max_stage_reached": 2,
+      "retries": 0,
+      "pre_slip_false_rollbacks": 0,
+      "post_slip_true_rollbacks": 0,
+      "trigger_counts": {
+        "rollback_cliff": 0,
+        "rollback_early_reg": 0,
+        "rollback_phys_drop": 0,
+        "rollback_stall": 0
+      }
+    },
+    {
+      "episode": 42,
+      "seed": 100042,
+      "success": true,
+      "perturbed": true,
+      "perturbation_step": 283,
+      "perturbation_steps": [
+        283
+      ],
+      "steps": 473,
+      "max_stage_reached": 3,
+      "retries": 0,
+      "pre_slip_false_rollbacks": 0,
+      "post_slip_true_rollbacks": 0,
+      "trigger_counts": {
+        "rollback_cliff": 0,
+        "rollback_early_reg": 0,
+        "rollback_phys_drop": 0,
+        "rollback_stall": 0
+      }
+    },
+    {
+      "episode": 43,
+      "seed": 100043,
+      "success": false,
+      "perturbed": true,
+      "perturbation_step": 278,
+      "perturbation_steps": [
+        278
+      ],
+      "steps": 850,
+      "max_stage_reached": 3,
+      "retries": 0,
+      "pre_slip_false_rollbacks": 0,
+      "post_slip_true_rollbacks": 0,
+      "trigger_counts": {
+        "rollback_cliff": 0,
+        "rollback_early_reg": 0,
+        "rollback_phys_drop": 0,
+        "rollback_stall": 0
+      }
+    },
+    {
+      "episode": 44,
+      "seed": 100044,
+      "success": false,
+      "perturbed": true,
+      "perturbation_step": 306,
+      "perturbation_steps": [
+        306
+      ],
+      "steps": 850,
+      "max_stage_reached": 3,
+      "retries": 0,
+      "pre_slip_false_rollbacks": 0,
+      "post_slip_true_rollbacks": 0,
+      "trigger_counts": {
+        "rollback_cliff": 0,
+        "rollback_early_reg": 0,
+        "rollback_phys_drop": 0,
+        "rollback_stall": 0
+      }
+    },
+    {
+      "episode": 45,
+      "seed": 100045,
+      "success": true,
+      "perturbed": true,
+      "perturbation_step": 287,
+      "perturbation_steps": [
+        287
+      ],
+      "steps": 452,
+      "max_stage_reached": 3,
+      "retries": 0,
+      "pre_slip_false_rollbacks": 0,
+      "post_slip_true_rollbacks": 0,
+      "trigger_counts": {
+        "rollback_cliff": 0,
+        "rollback_early_reg": 0,
+        "rollback_phys_drop": 0,
+        "rollback_stall": 0
+      }
+    },
+    {
+      "episode": 46,
+      "seed": 100046,
+      "success": false,
+      "perturbed": true,
+      "perturbation_step": 530,
+      "perturbation_steps": [
+        530
+      ],
+      "steps": 850,
+      "max_stage_reached": 3,
+      "retries": 0,
+      "pre_slip_false_rollbacks": 0,
+      "post_slip_true_rollbacks": 0,
+      "trigger_counts": {
+        "rollback_cliff": 0,
+        "rollback_early_reg": 0,
+        "rollback_phys_drop": 0,
+        "rollback_stall": 0
+      }
+    },
+    {
+      "episode": 47,
+      "seed": 100047,
+      "success": true,
+      "perturbed": true,
+      "perturbation_step": 373,
+      "perturbation_steps": [
+        373
+      ],
+      "steps": 618,
+      "max_stage_reached": 3,
+      "retries": 0,
+      "pre_slip_false_rollbacks": 0,
+      "post_slip_true_rollbacks": 0,
+      "trigger_counts": {
+        "rollback_cliff": 0,
+        "rollback_early_reg": 0,
+        "rollback_phys_drop": 0,
+        "rollback_stall": 0
+      }
+    },
+    {
+      "episode": 48,
+      "seed": 100048,
+      "success": true,
+      "perturbed": true,
+      "perturbation_step": 290,
+      "perturbation_steps": [
+        290
+      ],
+      "steps": 479,
+      "max_stage_reached": 3,
+      "retries": 0,
+      "pre_slip_false_rollbacks": 0,
+      "post_slip_true_rollbacks": 0,
+      "trigger_counts": {
+        "rollback_cliff": 0,
+        "rollback_early_reg": 0,
+        "rollback_phys_drop": 0,
+        "rollback_stall": 0
+      }
+    },
+    {
+      "episode": 49,
+      "seed": 100049,
+      "success": true,
+      "perturbed": true,
+      "perturbation_step": 304,
+      "perturbation_steps": [
+        304
+      ],
+      "steps": 499,
+      "max_stage_reached": 3,
+      "retries": 0,
+      "pre_slip_false_rollbacks": 0,
+      "post_slip_true_rollbacks": 0,
+      "trigger_counts": {
+        "rollback_cliff": 0,
+        "rollback_early_reg": 0,
+        "rollback_phys_drop": 0,
+        "rollback_stall": 0
+      }
+    },
+    {
+      "episode": 50,
+      "seed": 100050,
+      "success": false,
+      "perturbed": true,
+      "perturbation_step": 331,
+      "perturbation_steps": [
+        331
+      ],
+      "steps": 850,
+      "max_stage_reached": 3,
+      "retries": 0,
+      "pre_slip_false_rollbacks": 0,
+      "post_slip_true_rollbacks": 0,
+      "trigger_counts": {
+        "rollback_cliff": 0,
+        "rollback_early_reg": 0,
+        "rollback_phys_drop": 0,
+        "rollback_stall": 0
+      }
+    },
+    {
+      "episode": 51,
+      "seed": 100051,
+      "success": true,
+      "perturbed": true,
+      "perturbation_step": 355,
+      "perturbation_steps": [
+        355
+      ],
+      "steps": 532,
+      "max_stage_reached": 3,
+      "retries": 0,
+      "pre_slip_false_rollbacks": 0,
+      "post_slip_true_rollbacks": 0,
+      "trigger_counts": {
+        "rollback_cliff": 0,
+        "rollback_early_reg": 0,
+        "rollback_phys_drop": 0,
+        "rollback_stall": 0
+      }
+    },
+    {
+      "episode": 52,
+      "seed": 100052,
+      "success": true,
+      "perturbed": true,
+      "perturbation_step": 358,
+      "perturbation_steps": [
+        358
+      ],
+      "steps": 510,
+      "max_stage_reached": 3,
+      "retries": 0,
+      "pre_slip_false_rollbacks": 0,
+      "post_slip_true_rollbacks": 0,
+      "trigger_counts": {
+        "rollback_cliff": 0,
+        "rollback_early_reg": 0,
+        "rollback_phys_drop": 0,
+        "rollback_stall": 0
+      }
+    },
+    {
+      "episode": 53,
+      "seed": 100053,
+      "success": false,
+      "perturbed": true,
+      "perturbation_step": 250,
+      "perturbation_steps": [
+        250
+      ],
+      "steps": 850,
+      "max_stage_reached": 3,
+      "retries": 0,
+      "pre_slip_false_rollbacks": 0,
+      "post_slip_true_rollbacks": 0,
+      "trigger_counts": {
+        "rollback_cliff": 0,
+        "rollback_early_reg": 0,
+        "rollback_phys_drop": 0,
+        "rollback_stall": 0
+      }
+    },
+    {
+      "episode": 54,
+      "seed": 100054,
+      "success": false,
+      "perturbed": true,
+      "perturbation_step": 324,
+      "perturbation_steps": [
+        324
+      ],
+      "steps": 850,
+      "max_stage_reached": 3,
+      "retries": 0,
+      "pre_slip_false_rollbacks": 0,
+      "post_slip_true_rollbacks": 0,
+      "trigger_counts": {
+        "rollback_cliff": 0,
+        "rollback_early_reg": 0,
+        "rollback_phys_drop": 0,
+        "rollback_stall": 0
+      }
+    },
+    {
+      "episode": 55,
+      "seed": 100055,
+      "success": false,
+      "perturbed": false,
+      "perturbation_step": -1,
+      "perturbation_steps": [],
+      "steps": 850,
+      "max_stage_reached": 2,
+      "retries": 0,
+      "pre_slip_false_rollbacks": 0,
+      "post_slip_true_rollbacks": 0,
+      "trigger_counts": {
+        "rollback_cliff": 0,
+        "rollback_early_reg": 0,
+        "rollback_phys_drop": 0,
+        "rollback_stall": 0
+      }
+    },
+    {
+      "episode": 56,
+      "seed": 100056,
+      "success": true,
+      "perturbed": true,
+      "perturbation_step": 288,
+      "perturbation_steps": [
+        288
+      ],
+      "steps": 440,
+      "max_stage_reached": 3,
+      "retries": 0,
+      "pre_slip_false_rollbacks": 0,
+      "post_slip_true_rollbacks": 0,
+      "trigger_counts": {
+        "rollback_cliff": 0,
+        "rollback_early_reg": 0,
+        "rollback_phys_drop": 0,
+        "rollback_stall": 0
+      }
+    },
+    {
+      "episode": 57,
+      "seed": 100057,
+      "success": true,
+      "perturbed": true,
+      "perturbation_step": 273,
+      "perturbation_steps": [
+        273
+      ],
+      "steps": 464,
+      "max_stage_reached": 3,
+      "retries": 0,
+      "pre_slip_false_rollbacks": 0,
+      "post_slip_true_rollbacks": 0,
+      "trigger_counts": {
+        "rollback_cliff": 0,
+        "rollback_early_reg": 0,
+        "rollback_phys_drop": 0,
+        "rollback_stall": 0
+      }
+    },
+    {
+      "episode": 58,
+      "seed": 100058,
+      "success": false,
+      "perturbed": true,
+      "perturbation_step": 271,
+      "perturbation_steps": [
+        271
+      ],
+      "steps": 850,
+      "max_stage_reached": 3,
+      "retries": 0,
+      "pre_slip_false_rollbacks": 0,
+      "post_slip_true_rollbacks": 0,
+      "trigger_counts": {
+        "rollback_cliff": 0,
+        "rollback_early_reg": 0,
+        "rollback_phys_drop": 0,
+        "rollback_stall": 0
+      }
+    },
+    {
+      "episode": 59,
+      "seed": 100059,
+      "success": false,
+      "perturbed": true,
+      "perturbation_step": 374,
+      "perturbation_steps": [
+        374
+      ],
+      "steps": 850,
+      "max_stage_reached": 3,
+      "retries": 0,
+      "pre_slip_false_rollbacks": 0,
+      "post_slip_true_rollbacks": 0,
+      "trigger_counts": {
+        "rollback_cliff": 0,
+        "rollback_early_reg": 0,
+        "rollback_phys_drop": 0,
+        "rollback_stall": 0
+      }
+    },
+    {
+      "episode": 60,
+      "seed": 100060,
+      "success": false,
+      "perturbed": true,
+      "perturbation_step": 292,
+      "perturbation_steps": [
+        292
+      ],
+      "steps": 850,
+      "max_stage_reached": 3,
+      "retries": 0,
+      "pre_slip_false_rollbacks": 0,
+      "post_slip_true_rollbacks": 0,
+      "trigger_counts": {
+        "rollback_cliff": 0,
+        "rollback_early_reg": 0,
+        "rollback_phys_drop": 0,
+        "rollback_stall": 0
+      }
+    },
+    {
+      "episode": 61,
+      "seed": 100061,
+      "success": false,
+      "perturbed": false,
+      "perturbation_step": -1,
+      "perturbation_steps": [],
+      "steps": 850,
+      "max_stage_reached": 2,
+      "retries": 0,
+      "pre_slip_false_rollbacks": 0,
+      "post_slip_true_rollbacks": 0,
+      "trigger_counts": {
+        "rollback_cliff": 0,
+        "rollback_early_reg": 0,
+        "rollback_phys_drop": 0,
+        "rollback_stall": 0
+      }
+    },
+    {
+      "episode": 62,
+      "seed": 100062,
+      "success": true,
+      "perturbed": true,
+      "perturbation_step": 236,
+      "perturbation_steps": [
+        236
+      ],
+      "steps": 402,
+      "max_stage_reached": 3,
+      "retries": 0,
+      "pre_slip_false_rollbacks": 0,
+      "post_slip_true_rollbacks": 0,
+      "trigger_counts": {
+        "rollback_cliff": 0,
+        "rollback_early_reg": 0,
+        "rollback_phys_drop": 0,
+        "rollback_stall": 0
+      }
+    },
+    {
+      "episode": 63,
+      "seed": 100063,
+      "success": true,
+      "perturbed": true,
+      "perturbation_step": 300,
+      "perturbation_steps": [
+        300
+      ],
+      "steps": 507,
+      "max_stage_reached": 3,
+      "retries": 0,
+      "pre_slip_false_rollbacks": 0,
+      "post_slip_true_rollbacks": 0,
+      "trigger_counts": {
+        "rollback_cliff": 0,
+        "rollback_early_reg": 0,
+        "rollback_phys_drop": 0,
+        "rollback_stall": 0
+      }
+    },
+    {
+      "episode": 64,
+      "seed": 100064,
+      "success": false,
+      "perturbed": true,
+      "perturbation_step": 480,
+      "perturbation_steps": [
+        480
+      ],
+      "steps": 850,
+      "max_stage_reached": 3,
+      "retries": 0,
+      "pre_slip_false_rollbacks": 0,
+      "post_slip_true_rollbacks": 0,
+      "trigger_counts": {
+        "rollback_cliff": 0,
+        "rollback_early_reg": 0,
+        "rollback_phys_drop": 0,
+        "rollback_stall": 0
+      }
+    },
+    {
+      "episode": 65,
+      "seed": 100065,
+      "success": true,
+      "perturbed": true,
+      "perturbation_step": 266,
+      "perturbation_steps": [
+        266
+      ],
+      "steps": 472,
+      "max_stage_reached": 3,
+      "retries": 0,
+      "pre_slip_false_rollbacks": 0,
+      "post_slip_true_rollbacks": 0,
+      "trigger_counts": {
+        "rollback_cliff": 0,
+        "rollback_early_reg": 0,
+        "rollback_phys_drop": 0,
+        "rollback_stall": 0
+      }
+    },
+    {
+      "episode": 66,
+      "seed": 100066,
+      "success": false,
+      "perturbed": true,
+      "perturbation_step": 598,
+      "perturbation_steps": [
+        598
+      ],
+      "steps": 850,
+      "max_stage_reached": 3,
+      "retries": 0,
+      "pre_slip_false_rollbacks": 0,
+      "post_slip_true_rollbacks": 0,
+      "trigger_counts": {
+        "rollback_cliff": 0,
+        "rollback_early_reg": 0,
+        "rollback_phys_drop": 0,
+        "rollback_stall": 0
+      }
+    },
+    {
+      "episode": 67,
+      "seed": 100067,
+      "success": false,
+      "perturbed": true,
+      "perturbation_step": 395,
+      "perturbation_steps": [
+        395
+      ],
+      "steps": 850,
+      "max_stage_reached": 3,
+      "retries": 0,
+      "pre_slip_false_rollbacks": 0,
+      "post_slip_true_rollbacks": 0,
+      "trigger_counts": {
+        "rollback_cliff": 0,
+        "rollback_early_reg": 0,
+        "rollback_phys_drop": 0,
+        "rollback_stall": 0
+      }
+    },
+    {
+      "episode": 68,
+      "seed": 100068,
+      "success": true,
+      "perturbed": true,
+      "perturbation_step": 448,
+      "perturbation_steps": [
+        448
+      ],
+      "steps": 677,
+      "max_stage_reached": 3,
+      "retries": 0,
+      "pre_slip_false_rollbacks": 0,
+      "post_slip_true_rollbacks": 0,
+      "trigger_counts": {
+        "rollback_cliff": 0,
+        "rollback_early_reg": 0,
+        "rollback_phys_drop": 0,
+        "rollback_stall": 0
+      }
+    },
+    {
+      "episode": 69,
+      "seed": 100069,
+      "success": true,
+      "perturbed": true,
+      "perturbation_step": 271,
+      "perturbation_steps": [
+        271
+      ],
+      "steps": 532,
+      "max_stage_reached": 3,
+      "retries": 0,
+      "pre_slip_false_rollbacks": 0,
+      "post_slip_true_rollbacks": 0,
+      "trigger_counts": {
+        "rollback_cliff": 0,
+        "rollback_early_reg": 0,
+        "rollback_phys_drop": 0,
+        "rollback_stall": 0
+      }
+    },
+    {
+      "episode": 70,
+      "seed": 100070,
+      "success": false,
+      "perturbed": true,
+      "perturbation_step": 350,
+      "perturbation_steps": [
+        350
+      ],
+      "steps": 850,
+      "max_stage_reached": 3,
+      "retries": 0,
+      "pre_slip_false_rollbacks": 0,
+      "post_slip_true_rollbacks": 0,
+      "trigger_counts": {
+        "rollback_cliff": 0,
+        "rollback_early_reg": 0,
+        "rollback_phys_drop": 0,
+        "rollback_stall": 0
+      }
+    },
+    {
+      "episode": 71,
+      "seed": 100071,
+      "success": true,
+      "perturbed": true,
+      "perturbation_step": 317,
+      "perturbation_steps": [
+        317
+      ],
+      "steps": 544,
+      "max_stage_reached": 3,
+      "retries": 0,
+      "pre_slip_false_rollbacks": 0,
+      "post_slip_true_rollbacks": 0,
+      "trigger_counts": {
+        "rollback_cliff": 0,
+        "rollback_early_reg": 0,
+        "rollback_phys_drop": 0,
+        "rollback_stall": 0
+      }
+    },
+    {
+      "episode": 72,
+      "seed": 100072,
+      "success": false,
+      "perturbed": true,
+      "perturbation_step": 254,
+      "perturbation_steps": [
+        254
+      ],
+      "steps": 850,
+      "max_stage_reached": 3,
+      "retries": 0,
+      "pre_slip_false_rollbacks": 0,
+      "post_slip_true_rollbacks": 0,
+      "trigger_counts": {
+        "rollback_cliff": 0,
+        "rollback_early_reg": 0,
+        "rollback_phys_drop": 0,
+        "rollback_stall": 0
+      }
+    },
+    {
+      "episode": 73,
+      "seed": 100073,
+      "success": true,
+      "perturbed": true,
+      "perturbation_step": 256,
+      "perturbation_steps": [
+        256
+      ],
+      "steps": 396,
+      "max_stage_reached": 3,
+      "retries": 0,
+      "pre_slip_false_rollbacks": 0,
+      "post_slip_true_rollbacks": 0,
+      "trigger_counts": {
+        "rollback_cliff": 0,
+        "rollback_early_reg": 0,
+        "rollback_phys_drop": 0,
+        "rollback_stall": 0
+      }
+    },
+    {
+      "episode": 74,
+      "seed": 100074,
+      "success": true,
+      "perturbed": true,
+      "perturbation_step": 386,
+      "perturbation_steps": [
+        386
+      ],
+      "steps": 597,
+      "max_stage_reached": 3,
+      "retries": 0,
+      "pre_slip_false_rollbacks": 0,
+      "post_slip_true_rollbacks": 0,
+      "trigger_counts": {
+        "rollback_cliff": 0,
+        "rollback_early_reg": 0,
+        "rollback_phys_drop": 0,
+        "rollback_stall": 0
+      }
+    },
+    {
+      "episode": 75,
+      "seed": 100075,
+      "success": false,
+      "perturbed": true,
+      "perturbation_step": 261,
+      "perturbation_steps": [
+        261
+      ],
+      "steps": 850,
+      "max_stage_reached": 3,
+      "retries": 0,
+      "pre_slip_false_rollbacks": 0,
+      "post_slip_true_rollbacks": 0,
+      "trigger_counts": {
+        "rollback_cliff": 0,
+        "rollback_early_reg": 0,
+        "rollback_phys_drop": 0,
+        "rollback_stall": 0
+      }
+    },
+    {
+      "episode": 76,
+      "seed": 100076,
+      "success": false,
+      "perturbed": true,
+      "perturbation_step": 329,
+      "perturbation_steps": [
+        329
+      ],
+      "steps": 850,
+      "max_stage_reached": 3,
+      "retries": 0,
+      "pre_slip_false_rollbacks": 0,
+      "post_slip_true_rollbacks": 0,
+      "trigger_counts": {
+        "rollback_cliff": 0,
+        "rollback_early_reg": 0,
+        "rollback_phys_drop": 0,
+        "rollback_stall": 0
+      }
+    },
+    {
+      "episode": 77,
+      "seed": 100077,
+      "success": false,
+      "perturbed": true,
+      "perturbation_step": 344,
+      "perturbation_steps": [
+        344
+      ],
+      "steps": 850,
+      "max_stage_reached": 3,
+      "retries": 0,
+      "pre_slip_false_rollbacks": 0,
+      "post_slip_true_rollbacks": 0,
+      "trigger_counts": {
+        "rollback_cliff": 0,
+        "rollback_early_reg": 0,
+        "rollback_phys_drop": 0,
+        "rollback_stall": 0
+      }
+    },
+    {
+      "episode": 78,
+      "seed": 100078,
+      "success": true,
+      "perturbed": true,
+      "perturbation_step": 303,
+      "perturbation_steps": [
+        303
+      ],
+      "steps": 435,
+      "max_stage_reached": 3,
+      "retries": 0,
+      "pre_slip_false_rollbacks": 0,
+      "post_slip_true_rollbacks": 0,
+      "trigger_counts": {
+        "rollback_cliff": 0,
+        "rollback_early_reg": 0,
+        "rollback_phys_drop": 0,
+        "rollback_stall": 0
+      }
+    },
+    {
+      "episode": 79,
+      "seed": 100079,
+      "success": true,
+      "perturbed": true,
+      "perturbation_step": 333,
+      "perturbation_steps": [
+        333
+      ],
+      "steps": 556,
+      "max_stage_reached": 3,
+      "retries": 0,
+      "pre_slip_false_rollbacks": 0,
+      "post_slip_true_rollbacks": 0,
+      "trigger_counts": {
+        "rollback_cliff": 0,
+        "rollback_early_reg": 0,
+        "rollback_phys_drop": 0,
+        "rollback_stall": 0
+      }
+    },
+    {
+      "episode": 80,
+      "seed": 100080,
+      "success": false,
+      "perturbed": false,
+      "perturbation_step": -1,
+      "perturbation_steps": [],
+      "steps": 850,
+      "max_stage_reached": 2,
+      "retries": 0,
+      "pre_slip_false_rollbacks": 0,
+      "post_slip_true_rollbacks": 0,
+      "trigger_counts": {
+        "rollback_cliff": 0,
+        "rollback_early_reg": 0,
+        "rollback_phys_drop": 0,
+        "rollback_stall": 0
+      }
+    },
+    {
+      "episode": 81,
+      "seed": 100081,
+      "success": true,
+      "perturbed": true,
+      "perturbation_step": 320,
+      "perturbation_steps": [
+        320
+      ],
+      "steps": 514,
+      "max_stage_reached": 3,
+      "retries": 0,
+      "pre_slip_false_rollbacks": 0,
+      "post_slip_true_rollbacks": 0,
+      "trigger_counts": {
+        "rollback_cliff": 0,
+        "rollback_early_reg": 0,
+        "rollback_phys_drop": 0,
+        "rollback_stall": 0
+      }
+    },
+    {
+      "episode": 82,
+      "seed": 100082,
+      "success": true,
+      "perturbed": true,
+      "perturbation_step": 325,
+      "perturbation_steps": [
+        325
+      ],
+      "steps": 487,
+      "max_stage_reached": 3,
+      "retries": 0,
+      "pre_slip_false_rollbacks": 0,
+      "post_slip_true_rollbacks": 0,
+      "trigger_counts": {
+        "rollback_cliff": 0,
+        "rollback_early_reg": 0,
+        "rollback_phys_drop": 0,
+        "rollback_stall": 0
+      }
+    },
+    {
+      "episode": 83,
+      "seed": 100083,
+      "success": true,
+      "perturbed": true,
+      "perturbation_step": 247,
+      "perturbation_steps": [
+        247
+      ],
+      "steps": 498,
+      "max_stage_reached": 3,
+      "retries": 0,
+      "pre_slip_false_rollbacks": 0,
+      "post_slip_true_rollbacks": 0,
+      "trigger_counts": {
+        "rollback_cliff": 0,
+        "rollback_early_reg": 0,
+        "rollback_phys_drop": 0,
+        "rollback_stall": 0
+      }
+    },
+    {
+      "episode": 84,
+      "seed": 100084,
+      "success": true,
+      "perturbed": true,
+      "perturbation_step": 328,
+      "perturbation_steps": [
+        328
+      ],
+      "steps": 492,
+      "max_stage_reached": 3,
+      "retries": 0,
+      "pre_slip_false_rollbacks": 0,
+      "post_slip_true_rollbacks": 0,
+      "trigger_counts": {
+        "rollback_cliff": 0,
+        "rollback_early_reg": 0,
+        "rollback_phys_drop": 0,
+        "rollback_stall": 0
+      }
+    },
+    {
+      "episode": 85,
+      "seed": 100085,
+      "success": false,
+      "perturbed": true,
+      "perturbation_step": 446,
+      "perturbation_steps": [
+        446
+      ],
+      "steps": 850,
+      "max_stage_reached": 3,
+      "retries": 0,
+      "pre_slip_false_rollbacks": 0,
+      "post_slip_true_rollbacks": 0,
+      "trigger_counts": {
+        "rollback_cliff": 0,
+        "rollback_early_reg": 0,
+        "rollback_phys_drop": 0,
+        "rollback_stall": 0
+      }
+    },
+    {
+      "episode": 86,
+      "seed": 100086,
+      "success": true,
+      "perturbed": true,
+      "perturbation_step": 311,
+      "perturbation_steps": [
+        311
+      ],
+      "steps": 440,
+      "max_stage_reached": 3,
+      "retries": 0,
+      "pre_slip_false_rollbacks": 0,
+      "post_slip_true_rollbacks": 0,
+      "trigger_counts": {
+        "rollback_cliff": 0,
+        "rollback_early_reg": 0,
+        "rollback_phys_drop": 0,
+        "rollback_stall": 0
+      }
+    },
+    {
+      "episode": 87,
+      "seed": 100087,
+      "success": true,
+      "perturbed": true,
+      "perturbation_step": 383,
+      "perturbation_steps": [
+        383
+      ],
+      "steps": 586,
+      "max_stage_reached": 3,
+      "retries": 0,
+      "pre_slip_false_rollbacks": 0,
+      "post_slip_true_rollbacks": 0,
+      "trigger_counts": {
+        "rollback_cliff": 0,
+        "rollback_early_reg": 0,
+        "rollback_phys_drop": 0,
+        "rollback_stall": 0
+      }
+    },
+    {
+      "episode": 88,
+      "seed": 100088,
+      "success": false,
+      "perturbed": true,
+      "perturbation_step": 311,
+      "perturbation_steps": [
+        311
+      ],
+      "steps": 850,
+      "max_stage_reached": 3,
+      "retries": 0,
+      "pre_slip_false_rollbacks": 0,
+      "post_slip_true_rollbacks": 0,
+      "trigger_counts": {
+        "rollback_cliff": 0,
+        "rollback_early_reg": 0,
+        "rollback_phys_drop": 0,
+        "rollback_stall": 0
+      }
+    },
+    {
+      "episode": 89,
+      "seed": 100089,
+      "success": false,
+      "perturbed": false,
+      "perturbation_step": -1,
+      "perturbation_steps": [],
+      "steps": 850,
+      "max_stage_reached": 2,
+      "retries": 0,
+      "pre_slip_false_rollbacks": 0,
+      "post_slip_true_rollbacks": 0,
+      "trigger_counts": {
+        "rollback_cliff": 0,
+        "rollback_early_reg": 0,
+        "rollback_phys_drop": 0,
+        "rollback_stall": 0
+      }
+    },
+    {
+      "episode": 90,
+      "seed": 100090,
+      "success": true,
+      "perturbed": true,
+      "perturbation_step": 522,
+      "perturbation_steps": [
+        522
+      ],
+      "steps": 729,
+      "max_stage_reached": 3,
+      "retries": 0,
+      "pre_slip_false_rollbacks": 0,
+      "post_slip_true_rollbacks": 0,
+      "trigger_counts": {
+        "rollback_cliff": 0,
+        "rollback_early_reg": 0,
+        "rollback_phys_drop": 0,
+        "rollback_stall": 0
+      }
+    },
+    {
+      "episode": 91,
+      "seed": 100091,
+      "success": true,
+      "perturbed": true,
+      "perturbation_step": 272,
+      "perturbation_steps": [
+        272
+      ],
+      "steps": 456,
+      "max_stage_reached": 3,
+      "retries": 0,
+      "pre_slip_false_rollbacks": 0,
+      "post_slip_true_rollbacks": 0,
+      "trigger_counts": {
+        "rollback_cliff": 0,
+        "rollback_early_reg": 0,
+        "rollback_phys_drop": 0,
+        "rollback_stall": 0
+      }
+    },
+    {
+      "episode": 92,
+      "seed": 100092,
+      "success": false,
+      "perturbed": true,
+      "perturbation_step": 526,
+      "perturbation_steps": [
+        526
+      ],
+      "steps": 850,
+      "max_stage_reached": 3,
+      "retries": 0,
+      "pre_slip_false_rollbacks": 0,
+      "post_slip_true_rollbacks": 0,
+      "trigger_counts": {
+        "rollback_cliff": 0,
+        "rollback_early_reg": 0,
+        "rollback_phys_drop": 0,
+        "rollback_stall": 0
+      }
+    },
+    {
+      "episode": 93,
+      "seed": 100093,
+      "success": false,
+      "perturbed": true,
+      "perturbation_step": 379,
+      "perturbation_steps": [
+        379
+      ],
+      "steps": 850,
+      "max_stage_reached": 3,
+      "retries": 0,
+      "pre_slip_false_rollbacks": 0,
+      "post_slip_true_rollbacks": 0,
+      "trigger_counts": {
+        "rollback_cliff": 0,
+        "rollback_early_reg": 0,
+        "rollback_phys_drop": 0,
+        "rollback_stall": 0
+      }
+    },
+    {
+      "episode": 94,
+      "seed": 100094,
+      "success": true,
+      "perturbed": true,
+      "perturbation_step": 247,
+      "perturbation_steps": [
+        247
+      ],
+      "steps": 388,
+      "max_stage_reached": 3,
+      "retries": 0,
+      "pre_slip_false_rollbacks": 0,
+      "post_slip_true_rollbacks": 0,
+      "trigger_counts": {
+        "rollback_cliff": 0,
+        "rollback_early_reg": 0,
+        "rollback_phys_drop": 0,
+        "rollback_stall": 0
+      }
+    },
+    {
+      "episode": 95,
+      "seed": 100095,
+      "success": true,
+      "perturbed": true,
+      "perturbation_step": 399,
+      "perturbation_steps": [
+        399
+      ],
+      "steps": 594,
+      "max_stage_reached": 3,
+      "retries": 0,
+      "pre_slip_false_rollbacks": 0,
+      "post_slip_true_rollbacks": 0,
+      "trigger_counts": {
+        "rollback_cliff": 0,
+        "rollback_early_reg": 0,
+        "rollback_phys_drop": 0,
+        "rollback_stall": 0
+      }
+    },
+    {
+      "episode": 96,
+      "seed": 100096,
+      "success": false,
+      "perturbed": true,
+      "perturbation_step": 636,
+      "perturbation_steps": [
+        636
+      ],
+      "steps": 850,
+      "max_stage_reached": 3,
+      "retries": 0,
+      "pre_slip_false_rollbacks": 0,
+      "post_slip_true_rollbacks": 0,
+      "trigger_counts": {
+        "rollback_cliff": 0,
+        "rollback_early_reg": 0,
+        "rollback_phys_drop": 0,
+        "rollback_stall": 0
+      }
+    },
+    {
+      "episode": 97,
+      "seed": 100097,
+      "success": true,
+      "perturbed": true,
+      "perturbation_step": 373,
+      "perturbation_steps": [
+        373
+      ],
+      "steps": 557,
+      "max_stage_reached": 3,
+      "retries": 0,
+      "pre_slip_false_rollbacks": 0,
+      "post_slip_true_rollbacks": 0,
+      "trigger_counts": {
+        "rollback_cliff": 0,
+        "rollback_early_reg": 0,
+        "rollback_phys_drop": 0,
+        "rollback_stall": 0
+      }
+    },
+    {
+      "episode": 98,
+      "seed": 100098,
+      "success": true,
+      "perturbed": true,
+      "perturbation_step": 295,
+      "perturbation_steps": [
+        295
+      ],
+      "steps": 499,
+      "max_stage_reached": 3,
+      "retries": 0,
+      "pre_slip_false_rollbacks": 0,
+      "post_slip_true_rollbacks": 0,
+      "trigger_counts": {
+        "rollback_cliff": 0,
+        "rollback_early_reg": 0,
+        "rollback_phys_drop": 0,
+        "rollback_stall": 0
+      }
+    },
+    {
+      "episode": 99,
+      "seed": 100099,
+      "success": true,
+      "perturbed": true,
+      "perturbation_step": 325,
+      "perturbation_steps": [
+        325
+      ],
+      "steps": 464,
+      "max_stage_reached": 3,
+      "retries": 0,
+      "pre_slip_false_rollbacks": 0,
+      "post_slip_true_rollbacks": 0,
+      "trigger_counts": {
+        "rollback_cliff": 0,
+        "rollback_early_reg": 0,
+        "rollback_phys_drop": 0,
+        "rollback_stall": 0
+      }
+    }
+  ]
+}

@@ -346,13 +346,14 @@ def main() -> None:
     )
 
     use_amp = device.type == "cuda"
-    scaler = torch.amp.GradScaler("cuda", enabled=use_amp)
+    amp_dtype = torch.bfloat16 if (use_amp and torch.cuda.is_bf16_supported()) else torch.float16
+    scaler = torch.amp.GradScaler("cuda", enabled=(use_amp and amp_dtype == torch.float16))
     log_path = out_dir / "logs.jsonl"
     best_score = -1.0
 
     print(
         f"[LIBERO Baseline DP] Task {args.task_id}: {tinfo['task_name']} | "
-        f"Modality={args.modality} | Epochs={args.num_epochs} | Device={device}",
+        f"Modality={args.modality} | Epochs={args.num_epochs} | Device={device} | AMP={amp_dtype}",
         flush=True,
     )
 
@@ -363,7 +364,7 @@ def main() -> None:
         for batch in train_loader:
             batch = {k: v.to(device, non_blocking=True) for k, v in batch.items()}
             optimizer.zero_grad(set_to_none=True)
-            with torch.amp.autocast("cuda", enabled=use_amp, dtype=torch.bfloat16):
+            with torch.amp.autocast("cuda", enabled=use_amp, dtype=amp_dtype):
                 loss = policy.compute_loss(batch)
             scaler.scale(loss).backward()
             scaler.step(optimizer)
@@ -382,7 +383,7 @@ def main() -> None:
             with torch.no_grad():
                 for batch in val_loader:
                     batch = {k: v.to(device, non_blocking=True) for k, v in batch.items()}
-                    with torch.amp.autocast("cuda", enabled=use_amp, dtype=torch.bfloat16):
+                    with torch.amp.autocast("cuda", enabled=use_amp, dtype=amp_dtype):
                         val_loss += float(ema_policy.compute_loss(batch).item())
             avg_val_loss = val_loss / max(1, len(val_loader))
             rec = {

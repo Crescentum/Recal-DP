@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""Trainer for Visual Low-Level Stage-Conditioned Diffusion Policy (ResNet-18 + Spatial Softmax + CFSG)."""
+"""Trainer for Visual Low-Level Stage-Conditioned Diffusion Policy (ResNet-18 + Spatial Softmax + Stage Conditioning)."""
 
 from __future__ import annotations
 
@@ -36,7 +36,7 @@ def main() -> None:
     parser.add_argument("--obs_feat_dim", type=int, default=256)
     parser.add_argument("--num_kp", type=int, default=32)
     parser.add_argument("--stage_drop_prob", type=float, default=0.1)
-    parser.add_argument("--guidance_scale", type=float, default=1.5)
+    parser.add_argument("--guidance_scale", type=float, default=1.0)
     parser.add_argument("--pretrained_vision", action="store_true")
     parser.add_argument("--share_rgb_backbone", action="store_true")
     parser.add_argument("--save_every", type=int, default=50)
@@ -122,9 +122,10 @@ def main() -> None:
     )
 
     use_amp = device.type == "cuda"
-    scaler = torch.amp.GradScaler("cuda", enabled=use_amp)
+    amp_dtype = torch.bfloat16 if (use_amp and torch.cuda.is_bf16_supported()) else torch.float16
+    scaler = torch.amp.GradScaler("cuda", enabled=(use_amp and amp_dtype == torch.float16))
     log_path = os.path.join(out_dir, "train_visual_stage_dp_log.jsonl")
-    print(f"[Visual Stage-DP] Training on {tinfo['task_name']} | Epochs={args.num_epochs} | Device={device}", flush=True)
+    print(f"[Visual Stage-DP] Training on {tinfo['task_name']} | Epochs={args.num_epochs} | Device={device} | AMP={amp_dtype}", flush=True)
 
     for epoch in range(1, args.num_epochs + 1):
         t0 = time.time()
@@ -133,7 +134,7 @@ def main() -> None:
         for batch in train_loader:
             batch = {k: v.to(device, non_blocking=True) for k, v in batch.items()}
             optimizer.zero_grad(set_to_none=True)
-            with torch.amp.autocast("cuda", enabled=use_amp, dtype=torch.bfloat16):
+            with torch.amp.autocast("cuda", enabled=use_amp, dtype=amp_dtype):
                 loss = policy.compute_loss(batch)
             scaler.scale(loss).backward()
             scaler.step(optimizer)
@@ -149,7 +150,7 @@ def main() -> None:
             with torch.no_grad():
                 for batch in val_loader:
                     batch = {k: v.to(device, non_blocking=True) for k, v in batch.items()}
-                    with torch.amp.autocast("cuda", enabled=use_amp, dtype=torch.bfloat16):
+                    with torch.amp.autocast("cuda", enabled=use_amp, dtype=amp_dtype):
                         val_loss += float(ema_policy.compute_loss(batch).item())
             avg_val_loss = val_loss / max(1, len(val_loader))
             rec = {

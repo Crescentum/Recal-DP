@@ -1,0 +1,1260 @@
+{
+  "suite": "libero_10",
+  "task_id": 3,
+  "task_name": "KITCHEN_SCENE4_put_the_black_bowl_in_the_bottom_drawer_of_the_cabinet_and_close_it",
+  "language": "put the black bowl in the bottom drawer of the cabinet and close it",
+  "modality": "visual",
+  "variant": "full_hsdp",
+  "perturbation": "none",
+  "guidance_scale": 1.0,
+  "post_slip_null_stage": false,
+  "disable_grip_lost": false,
+  "online_lagged_mask": false,
+  "init_offset": 0,
+  "num_episodes": 50,
+  "successes": 49,
+  "perturbed_episodes": 0,
+  "recovered_episodes": 0,
+  "success_rate": 0.98,
+  "perturbation_recovery_rate": null,
+  "bddl_subgoal_completion_rates": [
+    1.0,
+    0.98
+  ],
+  "stage_cumulative_reach_rates": {
+    "stage_0": 1.0,
+    "stage_1": 1.0,
+    "stage_2": 1.0,
+    "stage_3": 1.0,
+    "stage_4": 0.0
+  },
+  "avg_steps_success": 234.33,
+  "avg_rollbacks_per_ep": 0.5,
+  "pre_slip_false_rollbacks": 25,
+  "post_slip_true_rollbacks": 0,
+  "episodes_with_false_rollback": 25,
+  "trigger_counts": {
+    "rollback_cliff": 0,
+    "rollback_early_reg": 2,
+    "rollback_grip_lost": 22,
+    "rollback_stall": 1
+  },
+  "pot_stratified_success": {
+    "akita_black_bowl_1_pos": {
+      "total": 49,
+      "success": 49
+    },
+    "none_lifted": {
+      "total": 1,
+      "success": 0
+    }
+  },
+  "post_slip_confusion_matrix": null,
+  "post_slip_zero_mask_confusion_matrix": null,
+  "post_slip_oracle_mask_confusion_matrix": null,
+  "post_slip_episode_equal_pct_fsm": null,
+  "post_slip_episode_equal_pct_zero_mask": null,
+  "post_slip_episode_equal_pct_oracle_mask": null,
+  "episodes": [
+    {
+      "episode": 0,
+      "init_state_idx": 0,
+      "success": true,
+      "steps": 248,
+      "max_stage_reached": 3,
+      "retries": 1,
+      "rollbacks": 1,
+      "pre_slip_false_rollbacks": 1,
+      "post_slip_true_rollbacks": 0,
+      "perturbed": false,
+      "perturbation_step": -1,
+      "first_lifted_object": "akita_black_bowl_1_pos",
+      "trigger_counts": {
+        "rollback_cliff": 0,
+        "rollback_early_reg": 0,
+        "rollback_grip_lost": 1,
+        "rollback_stall": 0
+      },
+      "subgoals_reached": [
+        1,
+        1
+      ]
+    },
+    {
+      "episode": 1,
+      "init_state_idx": 1,
+      "success": true,
+      "steps": 221,
+      "max_stage_reached": 3,
+      "retries": 0,
+      "rollbacks": 0,
+      "pre_slip_false_rollbacks": 0,
+      "post_slip_true_rollbacks": 0,
+      "perturbed": false,
+      "perturbation_step": -1,
+      "first_lifted_object": "akita_black_bowl_1_pos",
+      "trigger_counts": {
+        "rollback_cliff": 0,
+        "rollback_early_reg": 0,
+        "rollback_grip_lost": 0,
+        "rollback_stall": 0
+      },
+      "subgoals_reached": [
+        1,
+        1
+      ]
+    },
+    {
+      "episode": 2,
+      "init_state_idx": 2,
+      "success": true,
+      "steps": 254,
+      "max_stage_reached": 3,
+      "retries": 1,
+      "rollbacks": 1,
+      "pre_slip_false_rollbacks": 1,
+      "post_slip_true_rollbacks": 0,
+      "perturbed": false,
+      "perturbation_step": -1,
+      "first_lifted_object": "akita_black_bowl_1_pos",
+      "trigger_counts": {
+        "rollback_cliff": 0,
+        "rollback_early_reg": 0,
+        "rollback_grip_lost": 1,
+        "rollback_stall": 0
+      },
+      "subgoals_reached": [
+        1,
+        1
+      ]
+    },
+    {
+      "episode": 3,
+      "init_state_idx": 3,
+      "success": true,
+      "steps": 232,
+      "max_stage_reached": 3,
+      "retries": 0,
+      "rollbacks": 0,
+      "pre_slip_false_rollbacks": 0,
+      "post_slip_true_rollbacks": 0,
+      "perturbed": false,
+      "perturbation_step": -1,
+      "first_lifted_object": "akita_black_bowl_1_pos",
+      "trigger_counts": {
+        "rollback_cliff": 0,
+        "rollback_early_reg": 0,
+        "rollback_grip_lost": 0,
+        "rollback_stall": 0
+      },
+      "subgoals_reached": [
+        1,
+        1
+      ]
+    },
+    {
+      "episode": 4,
+      "init_state_idx": 4,
+      "success": true,
+      "steps": 285,
+      "max_stage_reached": 3,
+      "retries": 0,
+      "rollbacks": 0,
+      "pre_slip_false_rollbacks": 0,
+      "post_slip_true_rollbacks": 0,
+      "perturbed": false,
+      "perturbation_step": -1,
+      "first_lifted_object": "akita_black_bowl_1_pos",
+      "trigger_counts": {
+        "rollback_cliff": 0,
+        "rollback_early_reg": 0,
+        "rollback_grip_lost": 0,
+        "rollback_stall": 0
+      },
+      "subgoals_reached": [
+        1,
+        1
+      ]
+    },
+    {
+      "episode": 5,
+      "init_state_idx": 5,
+      "success": true,
+      "steps": 221,
+      "max_stage_reached": 3,
+      "retries": 1,
+      "rollbacks": 1,
+      "pre_slip_false_rollbacks": 1,
+      "post_slip_true_rollbacks": 0,
+      "perturbed": false,
+      "perturbation_step": -1,
+      "first_lifted_object": "akita_black_bowl_1_pos",
+      "trigger_counts": {
+        "rollback_cliff": 0,
+        "rollback_early_reg": 0,
+        "rollback_grip_lost": 1,
+        "rollback_stall": 0
+      },
+      "subgoals_reached": [
+        1,
+        1
+      ]
+    },
+    {
+      "episode": 6,
+      "init_state_idx": 6,
+      "success": true,
+      "steps": 235,
+      "max_stage_reached": 3,
+      "retries": 0,
+      "rollbacks": 0,
+      "pre_slip_false_rollbacks": 0,
+      "post_slip_true_rollbacks": 0,
+      "perturbed": false,
+      "perturbation_step": -1,
+      "first_lifted_object": "akita_black_bowl_1_pos",
+      "trigger_counts": {
+        "rollback_cliff": 0,
+        "rollback_early_reg": 0,
+        "rollback_grip_lost": 0,
+        "rollback_stall": 0
+      },
+      "subgoals_reached": [
+        1,
+        1
+      ]
+    },
+    {
+      "episode": 7,
+      "init_state_idx": 7,
+      "success": true,
+      "steps": 214,
+      "max_stage_reached": 3,
+      "retries": 1,
+      "rollbacks": 1,
+      "pre_slip_false_rollbacks": 1,
+      "post_slip_true_rollbacks": 0,
+      "perturbed": false,
+      "perturbation_step": -1,
+      "first_lifted_object": "akita_black_bowl_1_pos",
+      "trigger_counts": {
+        "rollback_cliff": 0,
+        "rollback_early_reg": 1,
+        "rollback_grip_lost": 0,
+        "rollback_stall": 0
+      },
+      "subgoals_reached": [
+        1,
+        1
+      ]
+    },
+    {
+      "episode": 8,
+      "init_state_idx": 8,
+      "success": true,
+      "steps": 232,
+      "max_stage_reached": 3,
+      "retries": 0,
+      "rollbacks": 0,
+      "pre_slip_false_rollbacks": 0,
+      "post_slip_true_rollbacks": 0,
+      "perturbed": false,
+      "perturbation_step": -1,
+      "first_lifted_object": "akita_black_bowl_1_pos",
+      "trigger_counts": {
+        "rollback_cliff": 0,
+        "rollback_early_reg": 0,
+        "rollback_grip_lost": 0,
+        "rollback_stall": 0
+      },
+      "subgoals_reached": [
+        1,
+        1
+      ]
+    },
+    {
+      "episode": 9,
+      "init_state_idx": 9,
+      "success": true,
+      "steps": 218,
+      "max_stage_reached": 3,
+      "retries": 0,
+      "rollbacks": 0,
+      "pre_slip_false_rollbacks": 0,
+      "post_slip_true_rollbacks": 0,
+      "perturbed": false,
+      "perturbation_step": -1,
+      "first_lifted_object": "akita_black_bowl_1_pos",
+      "trigger_counts": {
+        "rollback_cliff": 0,
+        "rollback_early_reg": 0,
+        "rollback_grip_lost": 0,
+        "rollback_stall": 0
+      },
+      "subgoals_reached": [
+        1,
+        1
+      ]
+    },
+    {
+      "episode": 10,
+      "init_state_idx": 10,
+      "success": true,
+      "steps": 256,
+      "max_stage_reached": 3,
+      "retries": 0,
+      "rollbacks": 0,
+      "pre_slip_false_rollbacks": 0,
+      "post_slip_true_rollbacks": 0,
+      "perturbed": false,
+      "perturbation_step": -1,
+      "first_lifted_object": "akita_black_bowl_1_pos",
+      "trigger_counts": {
+        "rollback_cliff": 0,
+        "rollback_early_reg": 0,
+        "rollback_grip_lost": 0,
+        "rollback_stall": 0
+      },
+      "subgoals_reached": [
+        1,
+        1
+      ]
+    },
+    {
+      "episode": 11,
+      "init_state_idx": 11,
+      "success": true,
+      "steps": 231,
+      "max_stage_reached": 3,
+      "retries": 1,
+      "rollbacks": 1,
+      "pre_slip_false_rollbacks": 1,
+      "post_slip_true_rollbacks": 0,
+      "perturbed": false,
+      "perturbation_step": -1,
+      "first_lifted_object": "akita_black_bowl_1_pos",
+      "trigger_counts": {
+        "rollback_cliff": 0,
+        "rollback_early_reg": 1,
+        "rollback_grip_lost": 0,
+        "rollback_stall": 0
+      },
+      "subgoals_reached": [
+        1,
+        1
+      ]
+    },
+    {
+      "episode": 12,
+      "init_state_idx": 12,
+      "success": true,
+      "steps": 244,
+      "max_stage_reached": 3,
+      "retries": 1,
+      "rollbacks": 1,
+      "pre_slip_false_rollbacks": 1,
+      "post_slip_true_rollbacks": 0,
+      "perturbed": false,
+      "perturbation_step": -1,
+      "first_lifted_object": "akita_black_bowl_1_pos",
+      "trigger_counts": {
+        "rollback_cliff": 0,
+        "rollback_early_reg": 0,
+        "rollback_grip_lost": 1,
+        "rollback_stall": 0
+      },
+      "subgoals_reached": [
+        1,
+        1
+      ]
+    },
+    {
+      "episode": 13,
+      "init_state_idx": 13,
+      "success": true,
+      "steps": 228,
+      "max_stage_reached": 3,
+      "retries": 0,
+      "rollbacks": 0,
+      "pre_slip_false_rollbacks": 0,
+      "post_slip_true_rollbacks": 0,
+      "perturbed": false,
+      "perturbation_step": -1,
+      "first_lifted_object": "akita_black_bowl_1_pos",
+      "trigger_counts": {
+        "rollback_cliff": 0,
+        "rollback_early_reg": 0,
+        "rollback_grip_lost": 0,
+        "rollback_stall": 0
+      },
+      "subgoals_reached": [
+        1,
+        1
+      ]
+    },
+    {
+      "episode": 14,
+      "init_state_idx": 14,
+      "success": true,
+      "steps": 235,
+      "max_stage_reached": 3,
+      "retries": 0,
+      "rollbacks": 0,
+      "pre_slip_false_rollbacks": 0,
+      "post_slip_true_rollbacks": 0,
+      "perturbed": false,
+      "perturbation_step": -1,
+      "first_lifted_object": "akita_black_bowl_1_pos",
+      "trigger_counts": {
+        "rollback_cliff": 0,
+        "rollback_early_reg": 0,
+        "rollback_grip_lost": 0,
+        "rollback_stall": 0
+      },
+      "subgoals_reached": [
+        1,
+        1
+      ]
+    },
+    {
+      "episode": 15,
+      "init_state_idx": 15,
+      "success": true,
+      "steps": 227,
+      "max_stage_reached": 3,
+      "retries": 0,
+      "rollbacks": 0,
+      "pre_slip_false_rollbacks": 0,
+      "post_slip_true_rollbacks": 0,
+      "perturbed": false,
+      "perturbation_step": -1,
+      "first_lifted_object": "akita_black_bowl_1_pos",
+      "trigger_counts": {
+        "rollback_cliff": 0,
+        "rollback_early_reg": 0,
+        "rollback_grip_lost": 0,
+        "rollback_stall": 0
+      },
+      "subgoals_reached": [
+        1,
+        1
+      ]
+    },
+    {
+      "episode": 16,
+      "init_state_idx": 16,
+      "success": true,
+      "steps": 233,
+      "max_stage_reached": 3,
+      "retries": 0,
+      "rollbacks": 0,
+      "pre_slip_false_rollbacks": 0,
+      "post_slip_true_rollbacks": 0,
+      "perturbed": false,
+      "perturbation_step": -1,
+      "first_lifted_object": "akita_black_bowl_1_pos",
+      "trigger_counts": {
+        "rollback_cliff": 0,
+        "rollback_early_reg": 0,
+        "rollback_grip_lost": 0,
+        "rollback_stall": 0
+      },
+      "subgoals_reached": [
+        1,
+        1
+      ]
+    },
+    {
+      "episode": 17,
+      "init_state_idx": 17,
+      "success": true,
+      "steps": 225,
+      "max_stage_reached": 3,
+      "retries": 1,
+      "rollbacks": 1,
+      "pre_slip_false_rollbacks": 1,
+      "post_slip_true_rollbacks": 0,
+      "perturbed": false,
+      "perturbation_step": -1,
+      "first_lifted_object": "akita_black_bowl_1_pos",
+      "trigger_counts": {
+        "rollback_cliff": 0,
+        "rollback_early_reg": 0,
+        "rollback_grip_lost": 1,
+        "rollback_stall": 0
+      },
+      "subgoals_reached": [
+        1,
+        1
+      ]
+    },
+    {
+      "episode": 18,
+      "init_state_idx": 18,
+      "success": true,
+      "steps": 240,
+      "max_stage_reached": 3,
+      "retries": 0,
+      "rollbacks": 0,
+      "pre_slip_false_rollbacks": 0,
+      "post_slip_true_rollbacks": 0,
+      "perturbed": false,
+      "perturbation_step": -1,
+      "first_lifted_object": "akita_black_bowl_1_pos",
+      "trigger_counts": {
+        "rollback_cliff": 0,
+        "rollback_early_reg": 0,
+        "rollback_grip_lost": 0,
+        "rollback_stall": 0
+      },
+      "subgoals_reached": [
+        1,
+        1
+      ]
+    },
+    {
+      "episode": 19,
+      "init_state_idx": 19,
+      "success": true,
+      "steps": 211,
+      "max_stage_reached": 3,
+      "retries": 1,
+      "rollbacks": 1,
+      "pre_slip_false_rollbacks": 1,
+      "post_slip_true_rollbacks": 0,
+      "perturbed": false,
+      "perturbation_step": -1,
+      "first_lifted_object": "akita_black_bowl_1_pos",
+      "trigger_counts": {
+        "rollback_cliff": 0,
+        "rollback_early_reg": 0,
+        "rollback_grip_lost": 1,
+        "rollback_stall": 0
+      },
+      "subgoals_reached": [
+        1,
+        1
+      ]
+    },
+    {
+      "episode": 20,
+      "init_state_idx": 20,
+      "success": true,
+      "steps": 234,
+      "max_stage_reached": 3,
+      "retries": 0,
+      "rollbacks": 0,
+      "pre_slip_false_rollbacks": 0,
+      "post_slip_true_rollbacks": 0,
+      "perturbed": false,
+      "perturbation_step": -1,
+      "first_lifted_object": "akita_black_bowl_1_pos",
+      "trigger_counts": {
+        "rollback_cliff": 0,
+        "rollback_early_reg": 0,
+        "rollback_grip_lost": 0,
+        "rollback_stall": 0
+      },
+      "subgoals_reached": [
+        1,
+        1
+      ]
+    },
+    {
+      "episode": 21,
+      "init_state_idx": 21,
+      "success": true,
+      "steps": 228,
+      "max_stage_reached": 3,
+      "retries": 1,
+      "rollbacks": 1,
+      "pre_slip_false_rollbacks": 1,
+      "post_slip_true_rollbacks": 0,
+      "perturbed": false,
+      "perturbation_step": -1,
+      "first_lifted_object": "akita_black_bowl_1_pos",
+      "trigger_counts": {
+        "rollback_cliff": 0,
+        "rollback_early_reg": 0,
+        "rollback_grip_lost": 1,
+        "rollback_stall": 0
+      },
+      "subgoals_reached": [
+        1,
+        1
+      ]
+    },
+    {
+      "episode": 22,
+      "init_state_idx": 22,
+      "success": true,
+      "steps": 237,
+      "max_stage_reached": 3,
+      "retries": 0,
+      "rollbacks": 0,
+      "pre_slip_false_rollbacks": 0,
+      "post_slip_true_rollbacks": 0,
+      "perturbed": false,
+      "perturbation_step": -1,
+      "first_lifted_object": "akita_black_bowl_1_pos",
+      "trigger_counts": {
+        "rollback_cliff": 0,
+        "rollback_early_reg": 0,
+        "rollback_grip_lost": 0,
+        "rollback_stall": 0
+      },
+      "subgoals_reached": [
+        1,
+        1
+      ]
+    },
+    {
+      "episode": 23,
+      "init_state_idx": 23,
+      "success": true,
+      "steps": 215,
+      "max_stage_reached": 3,
+      "retries": 0,
+      "rollbacks": 0,
+      "pre_slip_false_rollbacks": 0,
+      "post_slip_true_rollbacks": 0,
+      "perturbed": false,
+      "perturbation_step": -1,
+      "first_lifted_object": "akita_black_bowl_1_pos",
+      "trigger_counts": {
+        "rollback_cliff": 0,
+        "rollback_early_reg": 0,
+        "rollback_grip_lost": 0,
+        "rollback_stall": 0
+      },
+      "subgoals_reached": [
+        1,
+        1
+      ]
+    },
+    {
+      "episode": 24,
+      "init_state_idx": 24,
+      "success": true,
+      "steps": 228,
+      "max_stage_reached": 3,
+      "retries": 0,
+      "rollbacks": 0,
+      "pre_slip_false_rollbacks": 0,
+      "post_slip_true_rollbacks": 0,
+      "perturbed": false,
+      "perturbation_step": -1,
+      "first_lifted_object": "akita_black_bowl_1_pos",
+      "trigger_counts": {
+        "rollback_cliff": 0,
+        "rollback_early_reg": 0,
+        "rollback_grip_lost": 0,
+        "rollback_stall": 0
+      },
+      "subgoals_reached": [
+        1,
+        1
+      ]
+    },
+    {
+      "episode": 25,
+      "init_state_idx": 25,
+      "success": true,
+      "steps": 224,
+      "max_stage_reached": 3,
+      "retries": 1,
+      "rollbacks": 1,
+      "pre_slip_false_rollbacks": 1,
+      "post_slip_true_rollbacks": 0,
+      "perturbed": false,
+      "perturbation_step": -1,
+      "first_lifted_object": "akita_black_bowl_1_pos",
+      "trigger_counts": {
+        "rollback_cliff": 0,
+        "rollback_early_reg": 0,
+        "rollback_grip_lost": 1,
+        "rollback_stall": 0
+      },
+      "subgoals_reached": [
+        1,
+        1
+      ]
+    },
+    {
+      "episode": 26,
+      "init_state_idx": 26,
+      "success": true,
+      "steps": 243,
+      "max_stage_reached": 3,
+      "retries": 0,
+      "rollbacks": 0,
+      "pre_slip_false_rollbacks": 0,
+      "post_slip_true_rollbacks": 0,
+      "perturbed": false,
+      "perturbation_step": -1,
+      "first_lifted_object": "akita_black_bowl_1_pos",
+      "trigger_counts": {
+        "rollback_cliff": 0,
+        "rollback_early_reg": 0,
+        "rollback_grip_lost": 0,
+        "rollback_stall": 0
+      },
+      "subgoals_reached": [
+        1,
+        1
+      ]
+    },
+    {
+      "episode": 27,
+      "init_state_idx": 27,
+      "success": true,
+      "steps": 236,
+      "max_stage_reached": 3,
+      "retries": 1,
+      "rollbacks": 1,
+      "pre_slip_false_rollbacks": 1,
+      "post_slip_true_rollbacks": 0,
+      "perturbed": false,
+      "perturbation_step": -1,
+      "first_lifted_object": "akita_black_bowl_1_pos",
+      "trigger_counts": {
+        "rollback_cliff": 0,
+        "rollback_early_reg": 0,
+        "rollback_grip_lost": 1,
+        "rollback_stall": 0
+      },
+      "subgoals_reached": [
+        1,
+        1
+      ]
+    },
+    {
+      "episode": 28,
+      "init_state_idx": 28,
+      "success": true,
+      "steps": 222,
+      "max_stage_reached": 3,
+      "retries": 1,
+      "rollbacks": 1,
+      "pre_slip_false_rollbacks": 1,
+      "post_slip_true_rollbacks": 0,
+      "perturbed": false,
+      "perturbation_step": -1,
+      "first_lifted_object": "akita_black_bowl_1_pos",
+      "trigger_counts": {
+        "rollback_cliff": 0,
+        "rollback_early_reg": 0,
+        "rollback_grip_lost": 1,
+        "rollback_stall": 0
+      },
+      "subgoals_reached": [
+        1,
+        1
+      ]
+    },
+    {
+      "episode": 29,
+      "init_state_idx": 29,
+      "success": true,
+      "steps": 257,
+      "max_stage_reached": 3,
+      "retries": 0,
+      "rollbacks": 0,
+      "pre_slip_false_rollbacks": 0,
+      "post_slip_true_rollbacks": 0,
+      "perturbed": false,
+      "perturbation_step": -1,
+      "first_lifted_object": "akita_black_bowl_1_pos",
+      "trigger_counts": {
+        "rollback_cliff": 0,
+        "rollback_early_reg": 0,
+        "rollback_grip_lost": 0,
+        "rollback_stall": 0
+      },
+      "subgoals_reached": [
+        1,
+        1
+      ]
+    },
+    {
+      "episode": 30,
+      "init_state_idx": 30,
+      "success": true,
+      "steps": 224,
+      "max_stage_reached": 3,
+      "retries": 0,
+      "rollbacks": 0,
+      "pre_slip_false_rollbacks": 0,
+      "post_slip_true_rollbacks": 0,
+      "perturbed": false,
+      "perturbation_step": -1,
+      "first_lifted_object": "akita_black_bowl_1_pos",
+      "trigger_counts": {
+        "rollback_cliff": 0,
+        "rollback_early_reg": 0,
+        "rollback_grip_lost": 0,
+        "rollback_stall": 0
+      },
+      "subgoals_reached": [
+        1,
+        1
+      ]
+    },
+    {
+      "episode": 31,
+      "init_state_idx": 31,
+      "success": true,
+      "steps": 224,
+      "max_stage_reached": 3,
+      "retries": 0,
+      "rollbacks": 0,
+      "pre_slip_false_rollbacks": 0,
+      "post_slip_true_rollbacks": 0,
+      "perturbed": false,
+      "perturbation_step": -1,
+      "first_lifted_object": "akita_black_bowl_1_pos",
+      "trigger_counts": {
+        "rollback_cliff": 0,
+        "rollback_early_reg": 0,
+        "rollback_grip_lost": 0,
+        "rollback_stall": 0
+      },
+      "subgoals_reached": [
+        1,
+        1
+      ]
+    },
+    {
+      "episode": 32,
+      "init_state_idx": 32,
+      "success": true,
+      "steps": 235,
+      "max_stage_reached": 3,
+      "retries": 0,
+      "rollbacks": 0,
+      "pre_slip_false_rollbacks": 0,
+      "post_slip_true_rollbacks": 0,
+      "perturbed": false,
+      "perturbation_step": -1,
+      "first_lifted_object": "akita_black_bowl_1_pos",
+      "trigger_counts": {
+        "rollback_cliff": 0,
+        "rollback_early_reg": 0,
+        "rollback_grip_lost": 0,
+        "rollback_stall": 0
+      },
+      "subgoals_reached": [
+        1,
+        1
+      ]
+    },
+    {
+      "episode": 33,
+      "init_state_idx": 33,
+      "success": true,
+      "steps": 221,
+      "max_stage_reached": 3,
+      "retries": 1,
+      "rollbacks": 1,
+      "pre_slip_false_rollbacks": 1,
+      "post_slip_true_rollbacks": 0,
+      "perturbed": false,
+      "perturbation_step": -1,
+      "first_lifted_object": "akita_black_bowl_1_pos",
+      "trigger_counts": {
+        "rollback_cliff": 0,
+        "rollback_early_reg": 0,
+        "rollback_grip_lost": 1,
+        "rollback_stall": 0
+      },
+      "subgoals_reached": [
+        1,
+        1
+      ]
+    },
+    {
+      "episode": 34,
+      "init_state_idx": 34,
+      "success": true,
+      "steps": 251,
+      "max_stage_reached": 3,
+      "retries": 1,
+      "rollbacks": 1,
+      "pre_slip_false_rollbacks": 1,
+      "post_slip_true_rollbacks": 0,
+      "perturbed": false,
+      "perturbation_step": -1,
+      "first_lifted_object": "akita_black_bowl_1_pos",
+      "trigger_counts": {
+        "rollback_cliff": 0,
+        "rollback_early_reg": 0,
+        "rollback_grip_lost": 1,
+        "rollback_stall": 0
+      },
+      "subgoals_reached": [
+        1,
+        1
+      ]
+    },
+    {
+      "episode": 35,
+      "init_state_idx": 35,
+      "success": true,
+      "steps": 220,
+      "max_stage_reached": 3,
+      "retries": 1,
+      "rollbacks": 1,
+      "pre_slip_false_rollbacks": 1,
+      "post_slip_true_rollbacks": 0,
+      "perturbed": false,
+      "perturbation_step": -1,
+      "first_lifted_object": "akita_black_bowl_1_pos",
+      "trigger_counts": {
+        "rollback_cliff": 0,
+        "rollback_early_reg": 0,
+        "rollback_grip_lost": 1,
+        "rollback_stall": 0
+      },
+      "subgoals_reached": [
+        1,
+        1
+      ]
+    },
+    {
+      "episode": 36,
+      "init_state_idx": 36,
+      "success": true,
+      "steps": 250,
+      "max_stage_reached": 3,
+      "retries": 0,
+      "rollbacks": 0,
+      "pre_slip_false_rollbacks": 0,
+      "post_slip_true_rollbacks": 0,
+      "perturbed": false,
+      "perturbation_step": -1,
+      "first_lifted_object": "akita_black_bowl_1_pos",
+      "trigger_counts": {
+        "rollback_cliff": 0,
+        "rollback_early_reg": 0,
+        "rollback_grip_lost": 0,
+        "rollback_stall": 0
+      },
+      "subgoals_reached": [
+        1,
+        1
+      ]
+    },
+    {
+      "episode": 37,
+      "init_state_idx": 37,
+      "success": true,
+      "steps": 269,
+      "max_stage_reached": 3,
+      "retries": 1,
+      "rollbacks": 1,
+      "pre_slip_false_rollbacks": 1,
+      "post_slip_true_rollbacks": 0,
+      "perturbed": false,
+      "perturbation_step": -1,
+      "first_lifted_object": "akita_black_bowl_1_pos",
+      "trigger_counts": {
+        "rollback_cliff": 0,
+        "rollback_early_reg": 0,
+        "rollback_grip_lost": 1,
+        "rollback_stall": 0
+      },
+      "subgoals_reached": [
+        1,
+        1
+      ]
+    },
+    {
+      "episode": 38,
+      "init_state_idx": 38,
+      "success": true,
+      "steps": 209,
+      "max_stage_reached": 3,
+      "retries": 0,
+      "rollbacks": 0,
+      "pre_slip_false_rollbacks": 0,
+      "post_slip_true_rollbacks": 0,
+      "perturbed": false,
+      "perturbation_step": -1,
+      "first_lifted_object": "akita_black_bowl_1_pos",
+      "trigger_counts": {
+        "rollback_cliff": 0,
+        "rollback_early_reg": 0,
+        "rollback_grip_lost": 0,
+        "rollback_stall": 0
+      },
+      "subgoals_reached": [
+        1,
+        1
+      ]
+    },
+    {
+      "episode": 39,
+      "init_state_idx": 39,
+      "success": true,
+      "steps": 259,
+      "max_stage_reached": 3,
+      "retries": 1,
+      "rollbacks": 1,
+      "pre_slip_false_rollbacks": 1,
+      "post_slip_true_rollbacks": 0,
+      "perturbed": false,
+      "perturbation_step": -1,
+      "first_lifted_object": "akita_black_bowl_1_pos",
+      "trigger_counts": {
+        "rollback_cliff": 0,
+        "rollback_early_reg": 0,
+        "rollback_grip_lost": 1,
+        "rollback_stall": 0
+      },
+      "subgoals_reached": [
+        1,
+        1
+      ]
+    },
+    {
+      "episode": 40,
+      "init_state_idx": 40,
+      "success": true,
+      "steps": 216,
+      "max_stage_reached": 3,
+      "retries": 0,
+      "rollbacks": 0,
+      "pre_slip_false_rollbacks": 0,
+      "post_slip_true_rollbacks": 0,
+      "perturbed": false,
+      "perturbation_step": -1,
+      "first_lifted_object": "akita_black_bowl_1_pos",
+      "trigger_counts": {
+        "rollback_cliff": 0,
+        "rollback_early_reg": 0,
+        "rollback_grip_lost": 0,
+        "rollback_stall": 0
+      },
+      "subgoals_reached": [
+        1,
+        1
+      ]
+    },
+    {
+      "episode": 41,
+      "init_state_idx": 41,
+      "success": true,
+      "steps": 214,
+      "max_stage_reached": 3,
+      "retries": 1,
+      "rollbacks": 1,
+      "pre_slip_false_rollbacks": 1,
+      "post_slip_true_rollbacks": 0,
+      "perturbed": false,
+      "perturbation_step": -1,
+      "first_lifted_object": "akita_black_bowl_1_pos",
+      "trigger_counts": {
+        "rollback_cliff": 0,
+        "rollback_early_reg": 0,
+        "rollback_grip_lost": 1,
+        "rollback_stall": 0
+      },
+      "subgoals_reached": [
+        1,
+        1
+      ]
+    },
+    {
+      "episode": 42,
+      "init_state_idx": 42,
+      "success": true,
+      "steps": 284,
+      "max_stage_reached": 3,
+      "retries": 0,
+      "rollbacks": 0,
+      "pre_slip_false_rollbacks": 0,
+      "post_slip_true_rollbacks": 0,
+      "perturbed": false,
+      "perturbation_step": -1,
+      "first_lifted_object": "akita_black_bowl_1_pos",
+      "trigger_counts": {
+        "rollback_cliff": 0,
+        "rollback_early_reg": 0,
+        "rollback_grip_lost": 0,
+        "rollback_stall": 0
+      },
+      "subgoals_reached": [
+        1,
+        1
+      ]
+    },
+    {
+      "episode": 43,
+      "init_state_idx": 43,
+      "success": true,
+      "steps": 288,
+      "max_stage_reached": 3,
+      "retries": 1,
+      "rollbacks": 1,
+      "pre_slip_false_rollbacks": 1,
+      "post_slip_true_rollbacks": 0,
+      "perturbed": false,
+      "perturbation_step": -1,
+      "first_lifted_object": "akita_black_bowl_1_pos",
+      "trigger_counts": {
+        "rollback_cliff": 0,
+        "rollback_early_reg": 0,
+        "rollback_grip_lost": 1,
+        "rollback_stall": 0
+      },
+      "subgoals_reached": [
+        1,
+        1
+      ]
+    },
+    {
+      "episode": 44,
+      "init_state_idx": 44,
+      "success": true,
+      "steps": 215,
+      "max_stage_reached": 3,
+      "retries": 1,
+      "rollbacks": 1,
+      "pre_slip_false_rollbacks": 1,
+      "post_slip_true_rollbacks": 0,
+      "perturbed": false,
+      "perturbation_step": -1,
+      "first_lifted_object": "akita_black_bowl_1_pos",
+      "trigger_counts": {
+        "rollback_cliff": 0,
+        "rollback_early_reg": 0,
+        "rollback_grip_lost": 1,
+        "rollback_stall": 0
+      },
+      "subgoals_reached": [
+        1,
+        1
+      ]
+    },
+    {
+      "episode": 45,
+      "init_state_idx": 45,
+      "success": true,
+      "steps": 217,
+      "max_stage_reached": 3,
+      "retries": 1,
+      "rollbacks": 1,
+      "pre_slip_false_rollbacks": 1,
+      "post_slip_true_rollbacks": 0,
+      "perturbed": false,
+      "perturbation_step": -1,
+      "first_lifted_object": "akita_black_bowl_1_pos",
+      "trigger_counts": {
+        "rollback_cliff": 0,
+        "rollback_early_reg": 0,
+        "rollback_grip_lost": 1,
+        "rollback_stall": 0
+      },
+      "subgoals_reached": [
+        1,
+        1
+      ]
+    },
+    {
+      "episode": 46,
+      "init_state_idx": 46,
+      "success": false,
+      "steps": 520,
+      "max_stage_reached": 3,
+      "retries": 1,
+      "rollbacks": 1,
+      "pre_slip_false_rollbacks": 1,
+      "post_slip_true_rollbacks": 0,
+      "perturbed": false,
+      "perturbation_step": -1,
+      "first_lifted_object": null,
+      "trigger_counts": {
+        "rollback_cliff": 0,
+        "rollback_early_reg": 0,
+        "rollback_grip_lost": 0,
+        "rollback_stall": 1
+      },
+      "subgoals_reached": [
+        1,
+        0
+      ]
+    },
+    {
+      "episode": 47,
+      "init_state_idx": 47,
+      "success": true,
+      "steps": 215,
+      "max_stage_reached": 3,
+      "retries": 1,
+      "rollbacks": 1,
+      "pre_slip_false_rollbacks": 1,
+      "post_slip_true_rollbacks": 0,
+      "perturbed": false,
+      "perturbation_step": -1,
+      "first_lifted_object": "akita_black_bowl_1_pos",
+      "trigger_counts": {
+        "rollback_cliff": 0,
+        "rollback_early_reg": 0,
+        "rollback_grip_lost": 1,
+        "rollback_stall": 0
+      },
+      "subgoals_reached": [
+        1,
+        1
+      ]
+    },
+    {
+      "episode": 48,
+      "init_state_idx": 48,
+      "success": true,
+      "steps": 242,
+      "max_stage_reached": 3,
+      "retries": 1,
+      "rollbacks": 1,
+      "pre_slip_false_rollbacks": 1,
+      "post_slip_true_rollbacks": 0,
+      "perturbed": false,
+      "perturbation_step": -1,
+      "first_lifted_object": "akita_black_bowl_1_pos",
+      "trigger_counts": {
+        "rollback_cliff": 0,
+        "rollback_early_reg": 0,
+        "rollback_grip_lost": 1,
+        "rollback_stall": 0
+      },
+      "subgoals_reached": [
+        1,
+        1
+      ]
+    },
+    {
+      "episode": 49,
+      "init_state_idx": 49,
+      "success": true,
+      "steps": 215,
+      "max_stage_reached": 3,
+      "retries": 1,
+      "rollbacks": 1,
+      "pre_slip_false_rollbacks": 1,
+      "post_slip_true_rollbacks": 0,
+      "perturbed": false,
+      "perturbation_step": -1,
+      "first_lifted_object": "akita_black_bowl_1_pos",
+      "trigger_counts": {
+        "rollback_cliff": 0,
+        "rollback_early_reg": 0,
+        "rollback_grip_lost": 1,
+        "rollback_stall": 0
+      },
+      "subgoals_reached": [
+        1,
+        1
+      ]
+    }
+  ]
+}

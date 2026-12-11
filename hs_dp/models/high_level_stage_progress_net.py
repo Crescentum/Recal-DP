@@ -28,6 +28,7 @@ class StageProgressDataset(Dataset):
         split: str = "train",
         val_ratio: float = 0.1,
         neg_aug_prob: float = 0.15,
+        mask_mode: str = "causal_lagged",  # "causal_lagged" | "none" | "lagged_1" | "leaky_unlagged"
         obs_mean: Optional[np.ndarray] = None,
         obs_std: Optional[np.ndarray] = None,
         seed: int = 42,
@@ -37,6 +38,7 @@ class StageProgressDataset(Dataset):
         self.num_stages = num_stages
         self.split = split
         self.neg_aug_prob = neg_aug_prob if split == "train" else 0.0
+        self.mask_mode = mask_mode
 
         self.trajectories = []
         self.index_map = []  # (traj_idx, t)
@@ -100,20 +102,34 @@ class StageProgressDataset(Dataset):
         target_stage = int(s_all[t])
         target_prog = float(p_all[t])
 
-        # Causal lagged stage mask M_{t-H}: uses the stage prior to the H-step window
-        # so transitions s -> s+1 inside the window NEVER leak target_stage via completed_mask!
-        prior_stage = int(s_all[max(0, t - H)])
         completed_mask = np.zeros(self.num_stages, dtype=np.float32)
-        if prior_stage > 0:
-            completed_mask[:prior_stage] = 1.0
-
-        # Stochastic Mask Dropout / Extra-Lag during training (prevents shortcut reliance on M_t)
-        if self.neg_aug_prob > 0.0:
-            u = np.random.rand()
-            if u < 0.35:
-                completed_mask[:] = 0.0
-            elif u < 0.55 and prior_stage >= 1:
-                completed_mask[prior_stage - 1 :] = 0.0
+        if self.mask_mode == "none":
+            pass
+        elif self.mask_mode == "leaky_unlagged":
+            # Naive unlagged M_t: leaks target_stage = sum(M_t) during training!
+            if target_stage > 0:
+                completed_mask[:target_stage] = 1.0
+        elif self.mask_mode == "lagged_1":
+            prior_stage = int(s_all[max(0, t - 1)])
+            if prior_stage > 0:
+                completed_mask[:prior_stage] = 1.0
+            if self.split == "train":
+                u = np.random.rand()
+                if u < 0.35:
+                    completed_mask[:] = 0.0
+                elif u < 0.55 and prior_stage >= 1:
+                    completed_mask[prior_stage - 1 :] = 0.0
+        else:
+            # Causal lagged stage mask M_{t-H} + Stochastic Mask Dropout (Ours)
+            prior_stage = int(s_all[max(0, t - H)])
+            if prior_stage > 0:
+                completed_mask[:prior_stage] = 1.0
+            if self.split == "train":
+                u = np.random.rand()
+                if u < 0.35:
+                    completed_mask[:] = 0.0
+                elif u < 0.55 and prior_stage >= 1:
+                    completed_mask[prior_stage - 1 :] = 0.0
 
         is_neg = 0.0
         # Synthetic Slip / Failure Negative Sample Augmentation (15% during training on stages 1, 2, 3)
@@ -140,11 +156,11 @@ class StageProgressDataset(Dataset):
 
 
 class HighLevelStageProgressNet(nn.Module):
-    """
+    r"""
     Dual-Head Memory-Augmented High-Level Network:
-      - Stage Classification Head: \hat{p}(s_t | Z_{t-H+1:t}, M_t) in \Delta^K
+      - Stage Classification Head: \hat{p}(s_t | Z_{t-H+1:t}, M_{t-H}) in \Delta^K
       - Self-Supervised Progress Head: \hat{g}_t in [0, 1]
-    When use_memory=False (Ablation 1), restricts input to single frame z_t (H=1) and zeroes M_t.
+    Supports full 2x2 decomposition via (use_gru, use_mask) while keeping legacy `use_memory` compatible.
     """
     def __init__(
         self,
@@ -153,12 +169,16 @@ class HighLevelStageProgressNet(nn.Module):
         hidden_dim: int = 128,
         num_layers: int = 2,
         use_memory: bool = True,
+        use_gru: Optional[bool] = None,
+        use_mask: Optional[bool] = None,
     ):
         super().__init__()
         self.obs_dim = obs_dim
         self.num_stages = num_stages
         self.hidden_dim = hidden_dim
-        self.use_memory = use_memory
+        self.use_memory = bool(use_memory)
+        self.use_gru = self.use_memory if use_gru is None else bool(use_gru)
+        self.use_mask = self.use_memory if use_mask is None else bool(use_mask)
 
         self.frame_encoder = nn.Sequential(
             nn.Linear(obs_dim, hidden_dim),
@@ -214,9 +234,9 @@ class HighLevelStageProgressNet(nn.Module):
             stage_logits: (B, K)
             pred_progress: (B,) in [0, 1]
         """
-        if not self.use_memory:
-            # Ablation 1: Single-frame only (H=1) and zero memory mask
+        if not self.use_gru:
             obs_seq = obs_seq[:, -1:, :]
+        if not self.use_mask:
             completed_mask = torch.zeros_like(completed_mask)
 
         x = self.frame_encoder(obs_seq)  # (B, H, hidden_dim)
@@ -280,3 +300,37 @@ class HighLevelStageProgressNet(nn.Module):
         logits, prog = self.forward(norm_obs, mask_t)
         probs = F.softmax(logits, dim=-1).squeeze(0).cpu().numpy()
         return probs, float(prog.item())
+
+    @torch.no_grad()
+    def predict_with_floor(
+        self,
+        raw_obs_seq: np.ndarray,
+        completed_mask: np.ndarray,
+        floor_mask: np.ndarray,
+    ) -> Tuple[np.ndarray, float, np.ndarray]:
+        """Single-GRU dual-mask query returning (probs_active, raw_prog, probs_floor)."""
+        self.eval()
+        device = self.obs_mean.device
+        obs_t = torch.from_numpy(raw_obs_seq.astype(np.float32)).to(device)
+        if obs_t.dim() == 2:
+            obs_t = obs_t.unsqueeze(0)
+        norm_obs = (obs_t - self.obs_mean.view(1, 1, -1)) / self.obs_std.view(1, 1, -1)
+
+        if not self.use_gru:
+            norm_obs = norm_obs[:, -1:, :]
+        if not self.use_mask:
+            masks = torch.zeros((2, self.num_stages), dtype=torch.float32, device=device)
+        else:
+            masks = torch.from_numpy(
+                np.stack([completed_mask, floor_mask], axis=0).astype(np.float32)
+            ).to(device)
+
+        x = self.frame_encoder(norm_obs)
+        gru_out, _ = self.gru(x)
+        h_t = gru_out[:, -1, :].expand(2, -1)
+        m_feat = self.mask_encoder(masks)
+        fused = torch.cat([h_t, m_feat], dim=-1)
+        logits = self.stage_head(fused)
+        prog = self.progress_head(fused[:1]).squeeze(-1)
+        probs = F.softmax(logits, dim=-1).cpu().numpy()
+        return probs[0], float(prog.item()), probs[1]

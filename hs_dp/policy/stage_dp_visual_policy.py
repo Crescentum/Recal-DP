@@ -35,7 +35,7 @@ class StageDiffusionUnetVisualPolicy(nn.Module):
         n_obs_steps: int = 2,
         num_inference_steps: int = 16,
         stage_drop_prob: float = 0.1,
-        guidance_scale: float = 1.5,
+        guidance_scale: float = 1.0,
         oa_step_convention: bool = True,
     ):
         super().__init__()

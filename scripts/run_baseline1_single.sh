@@ -1,5 +1,4 @@
 #!/bin/bash
-#SBATCH --account=mayuexin-critical
 #SBATCH --partition=critical
 #SBATCH --nodes=1
 #SBATCH --ntasks=1

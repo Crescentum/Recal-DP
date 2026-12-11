@@ -293,7 +293,9 @@ class LiberoHSDPWrapper:
         use_camera_obs: bool = True,
         perturbation: str = "none",  # "none" | "slip" | "eef_impulse"
         perturb_step: int = 90,
-        perturb_duration: int = 6,
+        perturb_duration: int = 8,
+        lift_thresh_dz: float = 0.035,
+        physics_triggered_slip: bool = True,
         seed: int = 0,
     ):
         from libero.libero.envs import OffScreenRenderEnv
@@ -307,14 +309,22 @@ class LiberoHSDPWrapper:
             has_offscreen_renderer=use_camera_obs,
             use_camera_obs=use_camera_obs,
         )
+        if hasattr(self.env, "env") and hasattr(self.env.env, "horizon"):
+            self.env.env.horizon = max(int(self.env.env.horizon), 1000)
         self.env.seed(seed)
         self.init_states = self.info["init_states"]
         self.use_camera_obs = use_camera_obs
         self.perturbation = perturbation
-        self.perturb_step = perturb_step
-        self.perturb_duration = perturb_duration
+        self.perturb_step = int(perturb_step)
+        self.perturb_duration = int(perturb_duration)
+        self.lift_thresh_dz = float(lift_thresh_dz)
+        self.physics_triggered_slip = bool(physics_triggered_slip)
         self.step_count = 0
         self.perturb_triggered = False
+        self.perturbation_step = -1
+        self.slip_steps_remaining = 0
+        self.target_pos_keys: List[str] = []
+        self.init_obj_z: Dict[str, float] = {}
 
     def _extract_lowdim(self, obs_dict: Dict) -> np.ndarray:
         """Build [ee_pos(3), ee_ori(3), gripper_qpos(2), object_state(D_obj)] matching HDF5."""
@@ -351,6 +361,8 @@ class LiberoHSDPWrapper:
     def reset(self, init_state_idx: Optional[int] = 0) -> Tuple[np.ndarray, Dict]:
         self.step_count = 0
         self.perturb_triggered = False
+        self.perturbation_step = -1
+        self.slip_steps_remaining = 0
         obs_dict = self.env.reset()
         if init_state_idx is not None:
             idx = int(init_state_idx) % len(self.init_states)
@@ -358,33 +370,66 @@ class LiberoHSDPWrapper:
             # Settle physics for 10 zero-action frames (standard LIBERO eval protocol)
             for _ in range(10):
                 obs_dict, _, _, _ = self.env.step([0.0] * 6 + [-1.0])
+
+        # Identify movable goal objects strictly for environment-side perturbation triggering
+        be = self.env.env
+        tkeys: List[str] = []
+        for gp in be.parsed_problem.get("goal_state", []):
+            if len(gp) >= 2 and gp[0] in ("on", "in"):
+                cand = f"{gp[1]}_pos"
+                if cand in obs_dict and cand not in tkeys:
+                    tkeys.append(cand)
+        if not tkeys:
+            tkeys = [
+                k for k in sorted(obs_dict.keys())
+                if k.endswith("_pos") and not k.startswith("robot0") and "_to_robot0" not in k
+            ]
+        self.target_pos_keys = tkeys
+        self.init_obj_z = {k: float(obs_dict[k][2]) for k in self.target_pos_keys}
         return self._extract_lowdim(obs_dict), obs_dict
 
     def step(self, action: np.ndarray) -> Tuple[np.ndarray, float, bool, Dict]:
         act = np.asarray(action, dtype=np.float64).copy()
         perturbed_now = False
 
-        if self.perturbation != "none":
-            if self.perturb_step <= self.step_count < self.perturb_step + self.perturb_duration:
-                perturbed_now = True
-                self.perturb_triggered = True
-                if self.perturbation == "slip":
-                    # Force gripper open + slight upward retreat to induce object drop
-                    act[:3] = np.array([0.0, 0.0, 0.35], dtype=np.float64)
-                    act[3:6] = 0.0
-                    act[6] = -1.0
-                elif self.perturbation == "eef_impulse":
-                    # Lateral impulse + brief gripper loosen
-                    act[:3] = np.array([0.6, -0.5, 0.25], dtype=np.float64)
-                    act[6] = -1.0
+        if self.slip_steps_remaining > 0:
+            perturbed_now = True
+            if self.perturbation == "slip":
+                # Force gripper open + gentle upward release so lifted object drops cleanly onto workspace
+                act[:3] = np.array([0.0, 0.0, 0.25], dtype=np.float64)
+                act[3:6] = 0.0
+                act[6] = -1.0
+            elif self.perturbation == "eef_impulse":
+                act[:3] = np.array([0.6, -0.5, 0.25], dtype=np.float64)
+                act[6] = -1.0
+            self.slip_steps_remaining -= 1
 
         obs_dict, reward, done, info = self.env.step(act)
         self.step_count += 1
+
+        # Trigger once per episode when any target object is physically lifted >= lift_thresh_dz (3.5 cm)
+        if self.perturbation != "none" and not self.perturb_triggered:
+            if self.physics_triggered_slip and self.init_obj_z:
+                eef_pos = np.asarray(obs_dict["robot0_eef_pos"], dtype=np.float64)
+                for k in self.target_pos_keys:
+                    obj_p = np.asarray(obs_dict[k], dtype=np.float64)
+                    if (obj_p[2] - self.init_obj_z[k]) >= self.lift_thresh_dz and np.linalg.norm(eef_pos - obj_p) < 0.22:
+                        self.perturb_triggered = True
+                        self.perturbation_step = self.step_count
+                        self.slip_steps_remaining = max(8, self.perturb_duration)
+                        break
+            elif self.step_count == self.perturb_step:
+                self.perturb_triggered = True
+                self.perturbation_step = self.step_count
+                self.slip_steps_remaining = self.perturb_duration
+
         success = bool(self.env.check_success())
         info = dict(info)
         info["success"] = success
         info["bddl_subgoals"] = self._eval_bddl_subgoals()
         info["perturbed"] = perturbed_now
+        info["perturbation_step"] = self.perturbation_step
+        info["slip_active"] = self.slip_steps_remaining > 0
         info["obs_dict"] = obs_dict
         return self._extract_lowdim(obs_dict), float(reward), bool(done or success), info
 

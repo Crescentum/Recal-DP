@@ -19,7 +19,7 @@ import argparse
 import json
 import os
 from pathlib import Path
-from typing import Dict, List, Optional
+from typing import Dict, List, Optional, Tuple
 
 import numpy as np
 import torch
@@ -54,6 +54,60 @@ class _NullHighLevelNet:
         probs = np.zeros(self.num_stages, dtype=np.float32)
         probs[0] = 1.0
         return probs, 0.0
+
+
+class LiberoOracleStagePredictor:
+    """Ground-truth simulator-state Oracle for LIBERO-10 (strictly for Oracle upper bound & confusion diagnostics)."""
+
+    def __init__(self, wrapper: LiberoHSDPWrapper, num_stages: int = 5):
+        self.wrapper = wrapper
+        self.num_stages = num_stages
+        self.obs_dict: Optional[Dict] = None
+        self.init_subgoals: Optional[np.ndarray] = None
+        self.active_cols: List[int] = []
+
+    def reset_episode(self, obs_dict: Dict):
+        self.obs_dict = obs_dict
+        sg = self.wrapper._eval_bddl_subgoals()
+        self.init_subgoals = sg.copy()
+        self.active_cols = [i for i, v in enumerate(sg) if v == 0]
+        if not self.active_cols:
+            self.active_cols = list(range(len(sg)))
+
+    def update_obs(self, obs_dict: Dict):
+        self.obs_dict = obs_dict
+
+    def get_gt_stage(self) -> Tuple[int, float]:
+        if self.obs_dict is None:
+            return 0, 0.0
+        sg = self.wrapper._eval_bddl_subgoals()
+        done_cnt = sum(int(sg[c]) for c in self.active_cols)
+        n_active = len(self.active_cols)
+        eef_pos = np.asarray(self.obs_dict["robot0_eef_pos"], dtype=np.float64)
+        gw = abs(float(self.obs_dict["robot0_gripper_qpos"][0] - self.obs_dict["robot0_gripper_qpos"][1]))
+        holding_any = False
+        for k in self.wrapper.target_pos_keys:
+            obj_p = np.asarray(self.obs_dict[k], dtype=np.float64)
+            lifted = (obj_p[2] - self.wrapper.init_obj_z.get(k, obj_p[2])) >= 0.020
+            close_grip = (np.linalg.norm(eef_pos - obj_p) < 0.14) and (gw < 0.065)
+            if lifted or close_grip:
+                holding_any = True
+                break
+        if done_cnt >= n_active:
+            return 4, 0.95
+        if n_active >= 2:
+            if done_cnt == 0:
+                return (1, 0.65) if holding_any else (0, 0.35)
+            else:
+                return (3, 0.65) if holding_any else (2, 0.35)
+        else:
+            return (2, 0.65) if holding_any else (0, 0.35)
+
+    def predict(self, *args, **kwargs):
+        s, prog = self.get_gt_stage()
+        probs = np.zeros(self.num_stages, dtype=np.float32)
+        probs[s] = 1.0
+        return probs, prog
 
 
 def load_lowdim_models(
@@ -101,7 +155,7 @@ def load_lowdim_models(
         n_obs_steps=2,
         num_inference_steps=16,
         stage_drop_prob=float(ll_args.get("stage_drop_prob", 0.1)),
-        guidance_scale=float(ll_args.get("guidance_scale", 1.5)),
+        guidance_scale=float(ll_args.get("guidance_scale", 1.0)),
     )
     state_dict = ll_data.get("ema_policy_state_dict", ll_data["policy_state_dict"])
     policy.load_state_dict(state_dict, strict=True)
@@ -109,6 +163,8 @@ def load_lowdim_models(
 
     if variant == "vanilla_uncond":
         hl_net = _NullHighLevelNet(num_stages=5)
+    elif variant == "oracle_stage":
+        hl_net = None  # Bound dynamically to LiberoOracleStagePredictor(wrapper) in evaluate_loaded_models
     else:
         if not hl_ckpt:
             raise ValueError(f"Variant '{variant}' requires --high_level_ckpt.")
@@ -177,7 +233,7 @@ def load_visual_models(
         n_obs_steps=2,
         num_inference_steps=16,
         stage_drop_prob=float(ll_args.get("stage_drop_prob", 0.1)),
-        guidance_scale=float(ll_args.get("guidance_scale", 1.5)),
+        guidance_scale=float(ll_args.get("guidance_scale", 1.0)),
     )
     state_dict = ll_data.get("ema_policy_state_dict", ll_data["policy_state_dict"])
     policy.load_state_dict(state_dict, strict=True)
@@ -185,6 +241,8 @@ def load_visual_models(
 
     if variant == "vanilla_uncond":
         hl_net = _NullHighLevelNet(num_stages=5)
+    elif variant == "oracle_stage":
+        hl_net = None  # Bound dynamically to LiberoOracleStagePredictor(wrapper) in evaluate_loaded_models
     else:
         if not hl_ckpt:
             raise ValueError(f"Variant '{variant}' requires --high_level_ckpt.")
@@ -213,29 +271,9 @@ def load_visual_models(
 def run_evaluation(args) -> Dict:
     device = torch.device(args.device)
     tinfo = get_libero_task_info(args.suite, args.task_id)
-
-    if args.modality == "lowdim":
-        hl_net, policy = load_lowdim_models(
-            args.high_level_ckpt, args.low_level_ckpt, tinfo["hdf5_path"], args.variant, device
-        )
-    else:
-        hl_net, policy = load_visual_models(
-            args.high_level_ckpt, args.low_level_ckpt, args.variant, device
-        )
-
-    return evaluate_loaded_models(hl_net=hl_net, policy=policy, args=args, tinfo=tinfo)
-
-
-def evaluate_loaded_models(hl_net, policy, args, tinfo: Optional[Dict] = None) -> Dict:
-    """Core evaluation loop (also callable directly from unit/integration tests)."""
-    if tinfo is None:
-        tinfo = get_libero_task_info(args.suite, args.task_id)
-
-    enable_rollback = args.variant not in ("ablation3_no_rollback", "vanilla_uncond")
-    enable_chunk_abort = args.variant not in ("ablation3_no_rollback", "vanilla_uncond")
-    guidance_scale = 1.0 if args.variant in ("ablation2_no_cfsg", "vanilla_uncond") else float(args.guidance_scale)
     need_camera = (args.modality == "visual") or (args.save_video_episodes > 0)
 
+    # Create OffScreenRenderEnv BEFORE CUDA model allocation to prevent OSMesa/EGL context clash
     wrapper = LiberoHSDPWrapper(
         suite_name=args.suite,
         task_id=args.task_id,
@@ -246,6 +284,49 @@ def evaluate_loaded_models(hl_net, policy, args, tinfo: Optional[Dict] = None) -
         perturb_duration=args.perturb_duration,
         seed=args.seed,
     )
+
+    if args.modality == "lowdim":
+        hl_net, policy = load_lowdim_models(
+            args.high_level_ckpt, args.low_level_ckpt, tinfo["hdf5_path"], args.variant, device
+        )
+    else:
+        hl_net, policy = load_visual_models(
+            args.high_level_ckpt, args.low_level_ckpt, args.variant, device
+        )
+
+    return evaluate_loaded_models(hl_net=hl_net, policy=policy, args=args, tinfo=tinfo, wrapper=wrapper)
+
+
+def evaluate_loaded_models(hl_net, policy, args, tinfo: Optional[Dict] = None, wrapper: Optional[LiberoHSDPWrapper] = None) -> Dict:
+    """Core evaluation loop (also callable directly from unit/integration tests)."""
+    if tinfo is None:
+        tinfo = get_libero_task_info(args.suite, args.task_id)
+
+    enable_rollback = args.variant not in ("ablation3_no_rollback", "vanilla_uncond")
+    enable_chunk_abort = args.variant not in ("ablation3_no_rollback", "vanilla_uncond")
+    guidance_scale = 1.0 if args.variant in ("ablation2_no_cfsg", "vanilla_uncond") else float(args.guidance_scale)
+    need_camera = (args.modality == "visual") or (args.save_video_episodes > 0)
+
+    if wrapper is None:
+        wrapper = LiberoHSDPWrapper(
+            suite_name=args.suite,
+            task_id=args.task_id,
+            camera_size=128,
+            use_camera_obs=need_camera,
+            perturbation=args.perturbation,
+            perturb_step=args.perturb_step,
+            perturb_duration=args.perturb_duration,
+            seed=args.seed,
+        )
+
+    if args.variant == "oracle_stage":
+        hl_net = LiberoOracleStagePredictor(wrapper, num_stages=5)
+    oracle_diag = LiberoOracleStagePredictor(wrapper, num_stages=5)
+
+    two_subgoal_task = len(wrapper.env.env.parsed_problem.get("goal_state", [])) >= 2
+    max_steps = int(args.max_steps) + (150 if args.perturbation != "none" else 0)
+    enable_rollback = args.variant not in ("ablation3_no_rollback", "vanilla_uncond", "oracle_stage")
+    enable_chunk_abort = args.variant not in ("ablation3_no_rollback", "vanilla_uncond")
 
     if args.modality == "lowdim":
         ctrl = HierarchicalController(
@@ -262,6 +343,8 @@ def evaluate_loaded_models(hl_net, policy, args, tinfo: Optional[Dict] = None) -
             enable_rollback=enable_rollback,
             enable_chunk_abort=enable_chunk_abort,
             enable_robomimic_drop_heuristic=False,
+            two_subgoal_task=two_subgoal_task,
+            online_lagged_mask=getattr(args, "online_lagged_mask", False),
         )
     else:
         ctrl = VisualHierarchicalController(
@@ -277,6 +360,9 @@ def evaluate_loaded_models(hl_net, policy, args, tinfo: Optional[Dict] = None) -
             t_stall=args.t_stall,
             enable_rollback=enable_rollback,
             enable_chunk_abort=enable_chunk_abort,
+            two_subgoal_task=two_subgoal_task,
+            enable_grip_lost_heuristic=not getattr(args, "disable_grip_lost", False),
+            online_lagged_mask=getattr(args, "online_lagged_mask", False),
         )
 
     out_dir = Path(args.out_dir)
@@ -286,10 +372,28 @@ def evaluate_loaded_models(hl_net, policy, args, tinfo: Optional[Dict] = None) -
     diag_trace_saved = False
     first_trace = None
     subgoal_hits_list = []
+    agg_triggers: Dict[str, int] = {}
+    post_slip_conf = np.zeros((5, 5), dtype=np.int64)
+    post_slip_zero_mask_conf = np.zeros((5, 5), dtype=np.int64)
+    post_slip_oracle_mask_conf = np.zeros((5, 5), dtype=np.int64)
+    ep_norm_fsm_list = []
+    ep_norm_zero_list = []
+    ep_norm_oracle_list = []
+    pot_strat: Dict[str, Dict[str, int]] = {}
+    post_slip_null_flag = bool(getattr(args, "post_slip_null_stage", False))
 
     for ep in range(args.num_episodes):
-        low_obs, obs_dict = wrapper.reset(init_state_idx=ep)
+        init_idx = int(args.init_offset) + ep
+        low_obs, obs_dict = wrapper.reset(init_state_idx=init_idx)
         ctrl.reset()
+        ctrl.guidance_scale = guidance_scale
+        switched_to_null = False
+        ep_c_fsm = np.zeros((5, 5), dtype=np.float64)
+        ep_c_zero = np.zeros((5, 5), dtype=np.float64)
+        ep_c_orac = np.zeros((5, 5), dtype=np.float64)
+        oracle_diag.reset_episode(obs_dict)
+        if isinstance(hl_net, LiberoOracleStagePredictor):
+            hl_net.reset_episode(obs_dict)
         if args.variant == "vanilla_uncond":
             ctrl.current_stage = policy.null_stage_id
 
@@ -297,19 +401,57 @@ def evaluate_loaded_models(hl_net, policy, args, tinfo: Optional[Dict] = None) -
         ep_success = False
         max_subgoals = None
         steps_taken = 0
+        first_lifted_obj: Optional[str] = None
 
-        for t in range(args.max_steps):
+        for t in range(max_steps):
+            oracle_diag.update_obs(obs_dict)
+            if isinstance(hl_net, LiberoOracleStagePredictor):
+                hl_net.update_obs(obs_dict)
+                gt_s, _ = hl_net.get_gt_stage()
+                ctrl.current_stage = gt_s
             if args.variant == "vanilla_uncond":
                 ctrl.current_stage = policy.null_stage_id
+            if post_slip_null_flag and wrapper.perturb_triggered and not wrapper.slip_steps_remaining:
+                if not switched_to_null:
+                    ctrl.guidance_scale = 0.0
+                    ctrl.action_queue.clear()
+                    switched_to_null = True
             if args.modality == "lowdim":
                 act, cinfo = ctrl.step(low_obs, t_step=t)
             else:
                 vis_obs = wrapper.extract_visual_obs(obs_dict)
                 act, cinfo = ctrl.step(vis_obs, t_step=t)
 
+            if wrapper.perturb_triggered and not wrapper.slip_steps_remaining:
+                gt_s_diag, _ = oracle_diag.get_gt_stage()
+                pred_s_diag = int(min(4, max(0, cinfo["stage"])))
+                post_slip_conf[gt_s_diag, pred_s_diag] += 1
+                ep_c_fsm[gt_s_diag, pred_s_diag] += 1.0
+                if args.modality == "visual" and not isinstance(hl_net, LiberoOracleStagePredictor) and hasattr(hl_net, "predict_with_floor"):
+                    ag_s = np.stack(list(ctrl.ag_history), axis=0)
+                    ey_s = np.stack(list(ctrl.ey_history), axis=0)
+                    pr_s = np.stack(list(ctrl.proprio_history), axis=0)
+                    z_mask = np.zeros(5, dtype=np.float32)
+                    o_mask = np.zeros(5, dtype=np.float32)
+                    if gt_s_diag > 0:
+                        o_mask[:gt_s_diag] = 1.0
+                    p_zero, _, p_orac = hl_net.predict_with_floor(ag_s, ey_s, pr_s, z_mask, o_mask)
+                    s_zero = int(np.argmax(p_zero))
+                    s_orac = int(np.argmax(p_orac))
+                    post_slip_zero_mask_conf[gt_s_diag, s_zero] += 1
+                    post_slip_oracle_mask_conf[gt_s_diag, s_orac] += 1
+                    ep_c_zero[gt_s_diag, s_zero] += 1.0
+                    ep_c_orac[gt_s_diag, s_orac] += 1.0
+
             low_obs, rew, done, einfo = wrapper.step(act)
             obs_dict = einfo["obs_dict"]
             steps_taken = t + 1
+
+            if first_lifted_obj is None:
+                for k in wrapper.target_pos_keys:
+                    if (float(obs_dict[k][2]) - wrapper.init_obj_z.get(k, 0.0)) >= 0.030:
+                        first_lifted_obj = k
+                        break
 
             sg = einfo["bddl_subgoals"].astype(np.int32)
             max_subgoals = sg if max_subgoals is None else np.maximum(max_subgoals, sg)
@@ -327,15 +469,44 @@ def evaluate_loaded_models(hl_net, policy, args, tinfo: Optional[Dict] = None) -
             max_subgoals = np.zeros(1, dtype=np.int32)
         subgoal_hits_list.append(max_subgoals)
 
-        rollbacks = sum(1 for r in ctrl.episode_log if str(r.get("event", "")).startswith("rollback"))
+        for tk, tv in ctrl.trigger_counts.items():
+            agg_triggers[tk] = agg_triggers.get(tk, 0) + int(tv)
+        strat_key = first_lifted_obj or "none_lifted"
+        if strat_key not in pot_strat:
+            pot_strat[strat_key] = {"total": 0, "success": 0}
+        pot_strat[strat_key]["total"] += 1
+        pot_strat[strat_key]["success"] += int(ep_success)
+
+        if ep_c_fsm.sum() > 0:
+            ep_norm_fsm_list.append(ep_c_fsm)
+        if ep_c_zero.sum() > 0:
+            ep_norm_zero_list.append(ep_c_zero)
+        if ep_c_orac.sum() > 0:
+            ep_norm_oracle_list.append(ep_c_orac)
+
+        rb_steps = [int(r["step"]) for r in ctrl.episode_log if str(r.get("event", "")).startswith("rollback")]
+        rollbacks = len(rb_steps)
+        p_st = int(wrapper.perturbation_step)
+        if wrapper.perturb_triggered and p_st >= 0:
+            false_rb = sum(1 for st in rb_steps if st < p_st)
+            true_rb = sum(1 for st in rb_steps if st >= p_st)
+        else:
+            false_rb = rollbacks
+            true_rb = 0
         ep_rec = {
             "episode": ep,
+            "init_state_idx": init_idx,
             "success": ep_success,
             "steps": steps_taken,
             "max_stage_reached": int(min(4, ctrl.max_stage_reached)),
             "retries": int(ctrl.retry_count),
             "rollbacks": int(rollbacks),
+            "pre_slip_false_rollbacks": int(false_rb),
+            "post_slip_true_rollbacks": int(true_rb),
             "perturbed": bool(wrapper.perturb_triggered),
+            "perturbation_step": p_st,
+            "first_lifted_object": first_lifted_obj,
+            "trigger_counts": dict(ctrl.trigger_counts),
             "subgoals_reached": max_subgoals.tolist(),
         }
         ep_records.append(ep_rec)
@@ -383,6 +554,20 @@ def evaluate_loaded_models(hl_net, policy, args, tinfo: Optional[Dict] = None) -
     }
     subgoal_rates = np.mean(np.stack(subgoal_hits_list, axis=0), axis=0).round(4).tolist()
 
+    def _ep_equal_row_pct(mats):
+        if not mats:
+            return None
+        # Average row-normalized percentages equally across episodes containing each GT stage
+        row_acc = np.zeros((5, 5), dtype=np.float64)
+        row_cnt = np.zeros((5, 1), dtype=np.float64)
+        for m in mats:
+            rs = m.sum(axis=1, keepdims=True)
+            has_r = (rs[:, 0] > 0)
+            row_acc[has_r] += m[has_r] / rs[has_r]
+            row_cnt[has_r, 0] += 1.0
+        out = np.divide(row_acc, np.where(row_cnt > 0, row_cnt, 1.0)) * 100.0
+        return np.round(out, 2).tolist()
+
     summary = {
         "suite": args.suite,
         "task_id": args.task_id,
@@ -392,21 +577,39 @@ def evaluate_loaded_models(hl_net, policy, args, tinfo: Optional[Dict] = None) -
         "variant": args.variant,
         "perturbation": args.perturbation,
         "guidance_scale": guidance_scale,
+        "post_slip_null_stage": bool(getattr(args, "post_slip_null_stage", False)),
+        "disable_grip_lost": bool(getattr(args, "disable_grip_lost", False)),
+        "online_lagged_mask": bool(getattr(args, "online_lagged_mask", False)),
+        "init_offset": int(args.init_offset),
         "num_episodes": len(ep_records),
+        "successes": int(sum(r["success"] for r in ep_records)),
+        "perturbed_episodes": int(len(pert_eps)),
+        "recovered_episodes": int(sum(r["success"] for r in pert_eps)),
         "success_rate": round(success_rate, 4),
         "perturbation_recovery_rate": round(pert_rec_rate, 4) if pert_rec_rate is not None else None,
         "bddl_subgoal_completion_rates": subgoal_rates,
         "stage_cumulative_reach_rates": stage_reach,
         "avg_steps_success": round(float(np.mean(succ_steps)), 2) if succ_steps else None,
         "avg_rollbacks_per_ep": round(float(np.mean([r["rollbacks"] for r in ep_records])), 3),
+        "pre_slip_false_rollbacks": int(sum(r["pre_slip_false_rollbacks"] for r in ep_records)),
+        "post_slip_true_rollbacks": int(sum(r["post_slip_true_rollbacks"] for r in ep_records)),
+        "episodes_with_false_rollback": int(sum(1 for r in ep_records if r["pre_slip_false_rollbacks"] > 0)),
+        "trigger_counts": agg_triggers,
+        "pot_stratified_success": pot_strat,
+        "post_slip_confusion_matrix": post_slip_conf.tolist() if post_slip_conf.sum() > 0 else None,
+        "post_slip_zero_mask_confusion_matrix": post_slip_zero_mask_conf.tolist() if post_slip_zero_mask_conf.sum() > 0 else None,
+        "post_slip_oracle_mask_confusion_matrix": post_slip_oracle_mask_conf.tolist() if post_slip_oracle_mask_conf.sum() > 0 else None,
+        "post_slip_episode_equal_pct_fsm": _ep_equal_row_pct(ep_norm_fsm_list),
+        "post_slip_episode_equal_pct_zero_mask": _ep_equal_row_pct(ep_norm_zero_list),
+        "post_slip_episode_equal_pct_oracle_mask": _ep_equal_row_pct(ep_norm_oracle_list),
         "episodes": ep_records,
     }
-    out_json = out_dir / f"eval_{args.suite}_task{args.task_id}_{args.modality}_{args.variant}_{args.perturbation}_w{guidance_scale}.json"
+    out_json = out_dir / f"eval_{args.suite}_task{args.task_id}_{args.modality}_{args.variant}_{args.perturbation}_w{guidance_scale}{args.tag_suffix}.json"
     out_json.write_text(json.dumps(summary, indent=2), encoding="utf-8")
-    if abs(guidance_scale - 1.25) < 1e-6 or args.variant == "ablation2_no_cfsg":
+    if (abs(guidance_scale - 1.0) < 1e-6 or args.variant == "ablation2_no_cfsg") and not args.tag_suffix:
         canon = out_dir / f"eval_{args.suite}_task{args.task_id}_{args.modality}_{args.variant}_{args.perturbation}.json"
         canon.write_text(json.dumps(summary, indent=2), encoding="utf-8")
-    print(f"[LIBERO Eval] Success Rate = {success_rate*100:.1f}% | Subgoals = {subgoal_rates} | Saved -> {out_json}")
+    print(f"[LIBERO Eval] Success Rate = {success_rate*100:.1f}% ({summary['successes']}/{len(ep_records)}) | RB={summary['avg_rollbacks_per_ep']:.2f} | Triggers={agg_triggers} | Subgoals = {subgoal_rates} | Saved -> {out_json}")
     return summary
 
 
@@ -418,22 +621,27 @@ def build_argparser() -> argparse.ArgumentParser:
     parser.add_argument("--modality", choices=["lowdim", "visual"], default="visual")
     parser.add_argument(
         "--variant",
-        choices=["full_hsdp", "ablation1_single_frame", "ablation2_no_cfsg", "ablation3_no_rollback", "vanilla_uncond"],
+        choices=["full_hsdp", "ablation1_single_frame", "ablation2_no_cfsg", "ablation3_no_rollback", "vanilla_uncond", "oracle_stage"],
         default="full_hsdp",
     )
     parser.add_argument("--high_level_ckpt", default=None)
     parser.add_argument("--low_level_ckpt", required=True)
     parser.add_argument("--perturbation", choices=["none", "slip", "eef_impulse"], default="none")
     parser.add_argument("--perturb_step", type=int, default=90)
-    parser.add_argument("--perturb_duration", type=int, default=6)
-    parser.add_argument("--guidance_scale", type=float, default=1.5)
+    parser.add_argument("--perturb_duration", type=int, default=8)
+    parser.add_argument("--guidance_scale", type=float, default=1.0)
+    parser.add_argument("--post_slip_null_stage", action="store_true", help="Switch stage token to null (w=0.0) after slip triggers.")
+    parser.add_argument("--disable_grip_lost", action="store_true", help="Disable proprioceptive grip_lost aperture heuristic.")
+    parser.add_argument("--online_lagged_mask", action="store_true", help="Lag FSM completed_mask by H steps at inference.")
     parser.add_argument("--tau_done", type=float, default=0.80)
     parser.add_argument("--delta_drop", type=float, default=0.35)
-    parser.add_argument("--t_stall", type=int, default=110)
+    parser.add_argument("--t_stall", type=int, default=234)
     parser.add_argument("--num_episodes", type=int, default=50)
+    parser.add_argument("--init_offset", type=int, default=0)
     parser.add_argument("--max_steps", type=int, default=520)
     parser.add_argument("--save_video_episodes", type=int, default=0)
     parser.add_argument("--seed", type=int, default=0)
+    parser.add_argument("--tag_suffix", default="")
     parser.add_argument("--out_dir", default=f"{root}/results/eval_libero")
     parser.add_argument("--device", default="cuda:0" if torch.cuda.is_available() else "cpu")
     return parser
