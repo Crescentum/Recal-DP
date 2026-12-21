@@ -2,9 +2,9 @@
 
 ## 1. Check the release
 
-Run `python3 study.py verify` from the repository root with Python 3.10 or later. It verifies the release sources, archived evidence and links between audit records, reports and the summary. It recomputes C1 outcomes for 50 slip and 50 clean episodes and C2 relative-error reductions from stored per-fork statistics for matched seeds 42, 123 and 456.
+Run `python3 scripts/study.py verify` from the repository root with Python 3.10 or later. It verifies the release sources, archived evidence and links between audit records, reports and the summary. It recomputes C1 outcomes for 50 slip and 50 clean episodes and C2 relative-error reductions from stored per-fork statistics for matched seeds 42, 123 and 456.
 
-The evidence uses relative paths and refreshed checksums for the redacted records. Original model and collection hashes identify the historical runs. The release manifest describes the reorganized sources. Start fresh cohort tags for new simulations. The verifier does not reconstruct predictions from raw actions or recompute bootstrap intervals.
+The evidence uses relative paths and refreshed checksums for the redacted records. Original model and collection hashes identify the historical runs. The [release manifests](checksums/) describe the reorganized sources and evidence. Verification uses LF line endings for text files. Start fresh cohort tags for new simulations. The verifier does not reconstruct predictions from raw actions or recompute bootstrap intervals.
 
 ## 2. Install the simulation environment
 

@@ -14,9 +14,9 @@ Python 3.10+ and the standard library suffice. These commands verify file hashes
 ```bash
 git clone https://github.com/Crescentum/Recal-DP.git
 cd Recal-DP
-python3 study.py verify
-python3 study.py summary --json
-python3 study.py map
+python3 scripts/study.py verify
+python3 scripts/study.py summary --json
+python3 scripts/study.py map
 ```
 
 ## Held-Out P1 Results (LIBERO-5 & LIBERO-9)
@@ -57,4 +57,4 @@ The [runbook](docs/RUNBOOK.md) covers Linux and CUDA setup, upstream revisions, 
 
 ## License
 
-The original code is available under the [MIT License](LICENSE). Third-party code, datasets and assets retain their respective licenses.
+The original code is available under the [MIT License](docs/LICENSE). Third-party code, datasets and assets retain their respective licenses.

@@ -8,7 +8,8 @@ from collections import Counter
 from pathlib import Path
 from statistics import fmean
 
-ROOT = Path(__file__).resolve().parent
+ROOT = Path(__file__).resolve().parents[1]
+CHECKSUMS = ROOT / "docs" / "checksums"
 TASKS = ("libero5", "libero9")
 SEEDS = ("42", "123", "456")
 IDS = set(range(25, 50))
@@ -27,13 +28,18 @@ def load(path):
     return json.loads(path.read_text(encoding="utf-8"))
 
 
+def digest(path):
+    # Git may check out text as CRLF on Windows. The manifests use LF.
+    return hashlib.sha256(path.read_bytes().replace(b"\r\n", b"\n")).hexdigest()
+
+
 def check_files(root, manifest):
     seen = set()
     for line in manifest.read_text(encoding="utf-8").splitlines():
         expected, name = line.split(maxsplit=1)
         path = (root / name).resolve()
         require(path.is_relative_to(root) and name not in seen, name)
-        require(hashlib.sha256(path.read_bytes()).hexdigest() == expected, f"Changed file: {name}")
+        require(digest(path) == expected, f"Changed file: {name}")
         seen.add(name)
     require(seen, "No entries in manifest")
     return len(seen)
@@ -123,8 +129,6 @@ def summarize(base):
     ref = load(c1/"summary_libero5_slip-libero9_slip.json")
     report = load(c2/"p1_eval"/"c2_p1_report.json")
     summary = load(c2/"p1_summary"/"p1_final_summary.json")
-    def digest(path):
-        return hashlib.sha256(path.read_bytes()).hexdigest()
     require(summary["inputs_sha256"] == {
         "c1_summary": digest(c1/"summary_libero5_slip-libero9_slip.json"),
         "c2_report": digest(c2/"p1_eval"/"c2_p1_report.json"),
@@ -178,9 +182,9 @@ def main():
     data = ROOT/("evidence" if portable else "results")
     counts = {}
     if args.command == "verify":
-        counts["frozen_sources"] = check_files(ROOT, ROOT/"docs"/"p1_sources.sha256")
+        counts["frozen_sources"] = check_files(ROOT, CHECKSUMS / "p1_sources.sha256")
         if portable:
-            counts["archive_entries"] = check_files(ROOT, ROOT/"MANIFEST.sha256")
+            counts["archive_entries"] = check_files(ROOT, CHECKSUMS / "MANIFEST.sha256")
     result = summarize(data)
     if args.json:
         print(json.dumps(dict(result, checked=counts), indent=2))

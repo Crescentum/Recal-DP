@@ -32,7 +32,7 @@
 - `recal_dp/env/libero_adapter.py` & `recal_dp/env/perturbation_wrapper.py` — Physics-triggered slip and lateral impulse perturbation environments.
 - `scripts/settled_replay.py` & `recovery/scene.py` — Exact MuJoCo integration state snapshot/restore (`ForkState`) and isolated per-episode OSMesa environment reset.
 - `scripts/run_c1_suite.sh`, `scripts/run_c2_suite.sh`, `scripts/run_p1_workflow.sh` — Official Slurm/CLI entry points for C1, C2, and P1.
-- `study.py` — Zero-dependency read-only verification entry point (`python3 study.py verify`).
+- `scripts/study.py` — Zero-dependency read-only verification entry point (`python3 scripts/study.py verify`).
 
 - `scripts/download_libero.py` and `scripts/annotate_libero_stages.py` prepare the demonstrations.
 - `recal_dp/runtime.py` loads the frozen policy. `recovery/transitions.py` validates perturbation timing and calibration caches.
