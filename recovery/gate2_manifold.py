@@ -23,8 +23,8 @@ from typing import Dict, List, Optional, Tuple
 import numpy as np
 import torch
 
-from hs_dp.models.forward_world_model import load_world_model
-from hs_dp.train_world_model import (
+from recal_dp.models.forward_world_model import load_world_model
+from recal_dp.train_world_model import (
     load_libero_visual_episodes,
     load_robomimic_episodes,
     split_episodes,

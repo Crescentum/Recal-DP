@@ -155,7 +155,15 @@ def report(dirs):
 
 
 def legacy():
-    from contributions.c1 import ROOT, RUNS
+    ROOT = Path(__file__).resolve().parents[1]
+    RUNS = {
+        "L2": "stage2b_validation/libero2_slip_1121460",
+        "L3": "stage2b_validation/libero3_slip_1121461",
+        "L4_impulse": "stage2b_validation/libero4_eef_impulse_1121462",
+        "L4_slip": "stage2_validation/libero4_1121253",
+        "L8": "stage2_validation/libero8_1121254",
+        "ToolHang": "stage2_validation/tool_hang_1121252",
+    }
     out = {}
     for name, rel in RUNS.items():
         d = ROOT/"results"/rel

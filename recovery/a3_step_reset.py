@@ -9,7 +9,7 @@ import torch
 def new_visual_env(task, perturbation):
     # LIBERO changes model.body_pos on reset. mjSTATE_INTEGRATION omits these
     # static fixture transforms. Reuse the networks but never the simulator.
-    from hs_dp.env.libero_adapter import LiberoHSDPWrapper
+    from recal_dp.env.libero_adapter import LiberoHSDPWrapper
 
     random.seed(0)
     np.random.seed(0)

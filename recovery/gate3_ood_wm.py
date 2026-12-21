@@ -39,9 +39,9 @@ import numpy as np
 import torch
 from torch.utils.data import DataLoader, RandomSampler
 
-from hs_dp.eval_stage_correction import TASKS, load_lowdim, load_visual
-from hs_dp.models.forward_world_model import ActionConditionedWorldModel, load_world_model
-from hs_dp.train_world_model import (
+from recal_dp.eval_stage_correction import TASKS, load_lowdim, load_visual
+from recal_dp.models.forward_world_model import ActionConditionedWorldModel, load_world_model
+from recal_dp.train_world_model import (
     MultiHorizonTransitionDataset,
     load_libero_visual_episodes,
     load_robomimic_episodes,

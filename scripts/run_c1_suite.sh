@@ -12,7 +12,7 @@
 #SBATCH --error=logs/%x_%j.err
 set -eo pipefail
 cd "${SLURM_SUBMIT_DIR:-$(cd "$(dirname "$0")/.." && pwd)}"
-source ./activate_hsdp.sh
+source scripts/activate_env.sh
 set -u
 export MUJOCO_GL=osmesa PYOPENGL_PLATFORM=osmesa LP_NUM_THREADS=2
 export PYTHONHASHSEED=0 CUBLAS_WORKSPACE_CONFIG=:4096:8 PYTHONDONTWRITEBYTECODE=1
@@ -59,7 +59,7 @@ case "$action" in
       if [[ -f "$dp/.done" ]]; then
         test -s "$dp/best.pt" || { echo "Missing completed dp checkpoint" >&2; exit 2; }
       else
-        python -m hs_dp.train_libero_baseline_dp --task_id "$id" --suite libero_10 --modality visual \
+        python -m recal_dp.train_libero_baseline_dp --task_id "$id" --suite libero_10 --modality visual \
           --num_epochs 300 --batch_size 64 --num_workers 4 --eval_every 50 --seed 42 \
           --eval_episodes 20 --final_eval_episodes 25 --output_dir "$dp"
         test -s "$dp/best.pt"
@@ -71,7 +71,7 @@ case "$action" in
         test -s "$enc/latest.pt" || { echo "Missing completed enc checkpoint" >&2; exit 2; }
       else
         [[ ! -e "$wm/.done" ]] || { echo "Existing WM depends on the encoder. Use a new tag." >&2; exit 2; }
-        python -m hs_dp.train_visual_stage_dp --benchmark libero --libero_suite libero_10 \
+        python -m recal_dp.train_visual_stage_dp --benchmark libero --libero_suite libero_10 \
           --libero_task_id "$id" --seed 42 --num_epochs 300 --batch_size 64 --num_workers 4 \
           --stage_drop_prob 0.1 --guidance_scale 1.25 --output_dir "$enc"
         test -s "$enc/latest.pt"
@@ -83,7 +83,7 @@ case "$action" in
       if [[ -f "$wm/.done" ]]; then
         test -s "$wm/best.pt" || { echo "Missing completed wm checkpoint" >&2; exit 2; }
       else
-        python -m hs_dp.train_world_model --benchmark libero --suite libero_10 --task_id "$id" \
+        python -m recal_dp.train_world_model --benchmark libero --suite libero_10 --task_id "$id" \
           --encoder_source stage_dp --visual_ckpt "$enc/latest.pt" --epochs 120 --seed 42 --output_dir "$wm"
         test -s "$wm/best.pt"
         touch "$wm/.done"

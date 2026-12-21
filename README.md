@@ -1,12 +1,17 @@
 # Recal-DP: Diverse Recovery Actions and Post-Slip World Model Calibration for Diffusion Policies in Long-Horizon Robot Manipulation
 
-Official codebase and standalone verification archive for **Diverse Recovery Actions and Post-Slip World Model Calibration for Diffusion Policies in Long-Horizon Robot Manipulation** (`Recal-DP`).
+Official implementation and standalone verification archive for **Diverse Recovery Actions and Post-Slip World Model Calibration for Diffusion Policies in Long-Horizon Robot Manipulation** (**Recal-DP**).
 
-当前论文聚焦两个核心研究问题：**C1 异质恢复候选覆盖（Diverse Recovery Actions）** 与 **C2 滑落后世界模型校准（Post-Slip World Model Calibration）**。独立留出验证（P1）在 LIBERO-10 的任务 5 与任务 9 上完成，任务 2 与任务 3 用于开发阶段分析与探索来源对照（P0-A/B/C）。
+Recal-DP investigates two complementary components for recovering frozen Diffusion Policies after mid-trajectory object slip in long-horizon manipulation:
 
-## 快速只读核验（Quick Verification）
+1. **C1 — Diverse Recovery Action Proposals**: Expanding post-alarm action coverage by combining frozen DP resamples, action-space perturbations, and task-agnostic physical recovery primitives under the same candidate budget.
+2. **C2 — Post-Slip World Model Calibration**: Replacing ~15% of expert training windows with unlabeled post-slip transition rollouts under matched architecture, normalization, initialization, and update budgets to improve within-state relative action-consequence prediction.
 
-本仓库随附轻量只读证据包（`evidence/`）与完整校验清单（`docs/p1_sources.sha256`、`MANIFEST.sha256`）。在 Python 3.10+ 环境下即可直接复算论文 P1 核心指标，**无需 GPU、模型权重、第三方依赖或 Slurm**：
+---
+
+## Standalone Verification (No GPU / Weights Required)
+
+This repository includes lightweight read-only P1 evidence (`evidence/`) and cryptographic checksums (`docs/p1_sources.sha256`, `MANIFEST.sha256`). With Python 3.10+ only, you can verify all source digests and recompute the main P1 results from per-episode JSON records:
 
 ```bash
 git clone https://github.com/Crescentum/Recal-DP.git
@@ -16,38 +21,87 @@ python3 study.py summary --json
 python3 study.py map
 ```
 
-### P1 独立留出验证核心结果（LIBERO-5 & LIBERO-9）
+---
 
-| 贡献点 | 核心问题 | 主要对照 | 实验单位 | P1 独立验证结果 |
-|---|---|---|---|---|
-| **C1** | 异质恢复候选池能否提供更多可恢复解？ | DP-12 + FIFO vs. Diverse-12 + FIFO（同分叉共享 `dp_0`、`dp_1`） | 50 个扰动回合（25/任务），另核对 50 个无扰动回合 | **23/50 → 38/50**（+30.0 pp，配对 15 胜 0 负，精确 McNemar `p = 0.000061`） |
-| **C2** | 约 15% 滑落后转移替换能否改善不同动作的视觉后果预测？ | 纯专家训练（Expert）vs. 滑落后校准（Post-Slip），等预算固定第 80 轮 | 覆盖结束后 32 个有效分叉点（L5 15 + L9 17），每点 3 组配对种子 | 视觉 K8 动作差 MSE 任务等权平均降低 **28.85%**（L5 `-24.09%`，L9 `-33.61%`，95% CI `[-0.322, -0.229]`） |
+## Held-Out P1 Results (LIBERO-5 & LIBERO-9)
 
-> **结论边界说明**：C1 汇报的是同分叉候选池的覆盖上限（Oracle）；固定全局 5-NN 选择器（Post-Slip 3 种子平均）为 `52.7%`（对比 Expert `43.3%`），固定反向松爪原语为 `60.0%`，二者均仅允许单次干预。C2 比较的是同一分叉状态下的动作条件动力学预测误差，不直接等价于在线选择器一定选出最优动作。
+Both held-out LIBERO-10 tasks (`libero5`: book-to-caddy, `libero9`: mug-to-microwave) use initial states `0..24` strictly for model selection / alarm threshold calibration / post-slip training data collection, and initial states `25..49` for one-shot held-out evaluation under deterministic OSMesa rendering.
 
-## 从哪里读代码与报告
+### C1: Candidate Coverage (50 Perturbed Episodes, Same ForkState)
 
-- [源码逐文件索引](docs/SOURCE_INDEX.md)：按正式模块、共享依赖、实验阶段和测试分类。
-- [模块与论文图表对应关系](docs/CODE_MAP.md)：列出候选构造、配对训练、主指标和完整复现入口。
-- [运行手册](docs/RUNBOOK.md)：区分无 GPU 核验、从零复现训练及历史脚本。
-- [P1 独立验证汇总报告](docs/P1_REPORT.md)：包含任务分项、事件漏斗、95% Bootstrap 区间与逐种子下游结果。
-- [P0-C 开发集探索来源对照](docs/P0C_REPORT.md)：比较滑落后转移（Post-Slip）与无扰动正常探索（Normal-Explore）。
-- [冻结源码清单](docs/p1_sources.sha256)：记录生成 P1 主结果时的 33 个冻结实现文件 SHA-256。
-- [环境版本记录](docs/cluster_versions.txt)：集群运行环境快照（安装方式见运行手册）。
+| Task | N | Alarms | Vanilla FIFO | DP-12 + FIFO | Diverse-12 + FIFO | Paired W / L | $\Delta$ (pp) | Exact McNemar $p$ |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| LIBERO-5 | 25 | 18 | 2 / 25 | 6 / 25 | **18 / 25** | 12 / 0 | +48.0 | 0.0005 |
+| LIBERO-9 | 25 | 20 | 12 / 25 | 17 / 25 | **20 / 25** | 3 / 0 | +12.0 | 0.2500 |
+| **Pooled** | **50** | **38** | **14 / 50** | **23 / 50** | **38 / 50** | **15 / 0** | **+30.0** | **0.000061** |
 
-## 目录结构
+### C2: Action-Consequence Prediction (Post-Override Forks, Visual K8 RelDiff MSE, 3 Matched Seeds)
 
-| 目录 / 文件 | 用途 |
-|---|---|
-| `study.py` | 零依赖只读核验入口（自动校验 `docs/p1_sources.sha256` 与 `MANIFEST.sha256` 并复算主指标） |
-| `evidence/` | 随仓附带的轻量 P1 只读 JSON/MD 证据（不含 `.npz` / `.pt` / `.hdf5` 大文件） |
-| `recovery/` | C1 候选生成与共享分叉、C2 采集/配对训练/评估、P1 工作流及历史研究模块 |
-| `hs_dp/` | 基础 Diffusion Policy、视觉编码器、LIBERO/Robomimic 扰动环境与前向世界模型 |
-| `scripts/` | C1、C2、P1 正式作业脚本及历史批处理 |
-| `tests/` | 协议、统计、防泄漏与工作流单元测试（87 项） |
-| `docs/` | 论文结果汇总、源码索引、运行手册与冻结哈希清单 |
-| `contributions/` | 早期探索分析脚本（默认读取旧开发批次，不用于当前 P1 主表） |
-| `legacy/` | 历史阶段归档文档与脚本 |
-| `patches/` | 上游依赖兼容补丁 |
+| Task | Post-Ov Forks | Expert $\to$ Post-Slip RelDiff MSE | Paired $\Delta$ & 95% Bootstrap CI | Rel. Reduction | Single-Action MSE |
+|---|---:|---|---|---:|---|
+| LIBERO-5 | 15 | 1.1874 $\to$ **0.9013** | -0.2861 `[-0.368, -0.205]` | **-24.09%** | 1.6004 $\to$ 0.9710 |
+| LIBERO-9 | 17 | 0.7929 $\to$ **0.5265** | -0.2665 `[-0.306, -0.223]` | **-33.61%** | 0.7919 $\to$ 0.4325 |
+| **Equal-Task Mean** | **32** | **0.9902 $\to$ 0.7139** | **-0.2763 `[-0.322, -0.229]`** | **-28.85%** | **1.1961 $\to$ 0.7017** |
 
-集群完整版运行目录从 `results/` 读取完整轨迹与权重；本开源仓从 `evidence/` 读取精简 JSON 证据以支持开箱即用的只读核验（不含数据集、模型权重、渲染资产与原始轨迹）。原先的早期首页保存在 [早期研究说明](docs/history/README_pilot.md)，旧方法、旧任务及旧渲染协议的数字不与当前 P1 合并。
+> **Scope Note**: C1 reports same-fork candidate-pool coverage (Oracle upper bound). Under single-intervention execution on the same 50 episodes, a fixed global 5-NN selector achieves `52.7%` (Post-Slip 3-seed mean, vs. `43.3%` Expert) and the fixed reverse-open primitive achieves `60.0%`. C2 measures action-conditioned dynamics accuracy within each fork and is evaluated separately from downstream online selection.
+
+---
+
+## Repository Structure
+
+```text
+Recal-DP/
+├── recal_dp/          # Core Diffusion Policy, visual encoder, LIBERO/Robomimic perturbation envs, and world model
+│   ├── controller/    # Execution wrappers and surprise monitor interfaces
+│   ├── env/           # LIBERO & Robomimic adapters with physics-triggered slip / impulse perturbations
+│   ├── models/        # Multi-view ResNet-18 Spatial-Softmax encoder & multi-horizon forward world model
+│   └── policy/        # Visual / low-dim Diffusion Policy architectures
+├── recovery/          # C1 diverse recovery proposals, C2 post-slip calibration & evaluation, and P1 workflow
+├── scripts/           # Official execution scripts (C1, C2, P1 workflow, environment activation, replay utilities)
+├── tests/             # Protocol, statistical, anti-leakage, and workflow unit tests
+├── docs/              # Paper-to-code map, reproduction runbook, P1 & P0-C reports, and source checksums
+├── evidence/          # Lightweight P1 read-only JSON/MD records (~2.1 MB; no checkpoints or trajectories)
+├── patches/           # Compatibility patches for upstream diffusion_policy and LIBERO
+├── study.py           # Zero-dependency standalone verification entry point
+├── MANIFEST.sha256    # SHA-256 manifest for standalone evidence/
+└── requirements.txt   # Python dependencies
+```
+
+---
+
+## Environment Setup & Unit Tests
+
+Install dependencies into a Python 3.10 environment (see [docs/RUNBOOK.md](docs/RUNBOOK.md) and [docs/cluster_versions.txt](docs/cluster_versions.txt) for exact CUDA / MuJoCo / OSMesa / LIBERO setup):
+
+```bash
+pip install -r requirements.txt
+# Optional: restore upstream diffusion_policy / robomimic / LIBERO with patches/
+bash scripts/setup_third_party.sh
+```
+
+Run the unit test suite:
+
+```bash
+python3 -B -m unittest discover -s tests -p "test_*.py" -v
+```
+
+---
+
+## Documentation
+
+- **[docs/CODE_MAP.md](docs/CODE_MAP.md)** — Mapping from paper sections, figures, and tables to exact source files and functions.
+- **[docs/RUNBOOK.md](docs/RUNBOOK.md)** — Step-by-step instructions for standalone verification and full end-to-end reproduction (C1, C2, P1).
+- **[docs/P1_REPORT.md](docs/P1_REPORT.md)** — Complete held-out LIBERO-5 & LIBERO-9 evaluation report (event funnel, C1/C2 gates, per-seed results).
+- **[docs/P0C_REPORT.md](docs/P0C_REPORT.md)** — Development-set data-source control (Post-Slip vs. Normal-Explore on LIBERO-2 & LIBERO-3).
+
+---
+
+## Citation
+
+```bibtex
+@article{recaldp2026,
+  title   = {Diverse Recovery Actions and Post-Slip World Model Calibration for Diffusion Policies in Long-Horizon Robot Manipulation},
+  author  = {Anonymous Authors},
+  year    = {2026}
+}
+```

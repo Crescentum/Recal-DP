@@ -38,7 +38,7 @@
 set -eo pipefail
 cd "${SLURM_SUBMIT_DIR:-$(cd "$(dirname "$0")/.." && pwd)}"
 mkdir -p logs
-source ./activate_hsdp.sh
+source scripts/activate_env.sh
 set -u
 
 export MUJOCO_GL=osmesa PYOPENGL_PLATFORM=osmesa LP_NUM_THREADS=2

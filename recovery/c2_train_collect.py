@@ -34,8 +34,8 @@ import numpy as np
 import torch
 from torch.utils.data import DataLoader, RandomSampler
 
-from hs_dp.models.forward_world_model import ActionConditionedWorldModel, load_world_model
-from hs_dp.train_world_model import MultiHorizonTransitionDataset, load_libero_visual_episodes, split_episodes
+from recal_dp.models.forward_world_model import ActionConditionedWorldModel, load_world_model
+from recal_dp.train_world_model import MultiHorizonTransitionDataset, load_libero_visual_episodes, split_episodes
 from recovery.a3_step_reset import new_visual_env
 from recovery.c2_metrics import (
     DEV_TASKS,
@@ -129,8 +129,8 @@ def checked_cache(path, task, weights, normal=False, post_sha=None):
 
 def load_task_policy_encoder_wm(task: str, model_root: Path, device: torch.device):
     import triton  # noqa: F401
-    from hs_dp.eval_peer_baselines import load_libero_b1
-    from hs_dp.train_world_model import load_frozen_libero_obs_encoder
+    from recal_dp.eval_peer_baselines import load_libero_b1
+    from recal_dp.train_world_model import load_frozen_libero_obs_encoder
 
     tid = int(task[-1])
     ckpts = resolve_task_checkpoints(task, model_root)

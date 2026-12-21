@@ -1,8 +1,6 @@
-# Preserve exact byte digests for frozen P1 source verification (docs/p1_sources.sha256)
-hs_dp/*.py -text
-hs_dp/models/*.py -text
-hs_dp/policy/*.py -text
-hs_dp/env/*.py -text
-hs_dp/controller/*.py -text
-recovery/*.py -text
-scripts/*.sh text eol=lf
+# Keep consistent line endings so docs/p1_sources.sha256 verifies identically across OSes
+*.py text eol=lf
+*.sh text eol=lf
+*.md text eol=lf
+*.json text eol=lf
+*.sha256 text eol=lf

@@ -880,7 +880,7 @@ def cmd_verify_stage(args) -> None:
     elif args.stage == "c1_collect":
         run_dir = c1_base / "runs" / f"{task}_slip"
         cfg, pert_rows, clean_rows, _ = load_c1_run_for_c2(run_dir)
-        from hs_dp.models.forward_world_model import load_world_model
+        from recal_dp.models.forward_world_model import load_world_model
 
         verify_history(task, c1_base, c2_base)
         require(cfg["task"] == task, "Mismatched C1 task")

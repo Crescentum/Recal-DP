@@ -9,8 +9,8 @@ import random
 import numpy as np
 import torch
 
-from hs_dp.eval_stage_correction import TASKS, load_lowdim, load_visual
-from hs_dp.models.forward_world_model import CausalWorldModelMonitor, load_world_model
+from recal_dp.eval_stage_correction import TASKS, load_lowdim, load_visual
+from recal_dp.models.forward_world_model import CausalWorldModelMonitor, load_world_model
 from scripts.settled_replay import ForkState
 
 KS = (1, 4, 8)
@@ -53,7 +53,7 @@ def sample(policy, hist, device):
 def features(obs, encoder, device):
     if encoder is None:
         return obs[:-9].astype(np.float32), obs[-9:].astype(np.float32)
-    from hs_dp.train_world_model import extract_visual_keypoints_batch
+    from recal_dp.train_world_model import extract_visual_keypoints_batch
     images = [torch.from_numpy(obs[k])[None].to(device)
               for k in ("agentview_rgb", "eye_in_hand_rgb")]
     v = extract_visual_keypoints_batch(encoder, *images)[0].cpu().numpy()

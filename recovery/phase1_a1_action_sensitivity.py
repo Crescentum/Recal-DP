@@ -33,7 +33,7 @@ from typing import Dict, List, Optional, Sequence, Tuple
 import numpy as np
 import torch
 
-from hs_dp.models.forward_world_model import load_world_model
+from recal_dp.models.forward_world_model import load_world_model
 from recovery.gate2_manifold import (
     build_expert_bank,
     concordance,

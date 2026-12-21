@@ -24,8 +24,8 @@ from typing import Dict, List, Optional
 import numpy as np
 import torch
 
-from hs_dp.eval_stage_correction import TASKS, load_lowdim, load_visual
-from hs_dp.models.forward_world_model import CausalWorldModelMonitor, load_world_model
+from recal_dp.eval_stage_correction import TASKS, load_lowdim, load_visual
+from recal_dp.models.forward_world_model import CausalWorldModelMonitor, load_world_model
 from recovery.collect import branch, features, sample, step, write_json
 from recovery.proposals import (
     DIVERSE_SPECS,

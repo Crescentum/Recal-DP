@@ -1,24 +1,24 @@
-# Python & Bytecode
+# Python
 __pycache__/
 *.py[cod]
 *$py.class
 *.egg-info/
 .pytest_cache/
 
-# Local Environments, Caches & Runtime Artifacts
+# Environments, caches, datasets, weights, and runtime logs (both dirs and symlinks)
+/env
 /env/
+/.runtime_cache
+/.runtime_cache/
+/checkpoints
+/checkpoints/
+/data
+/data/
+/logs
+/logs/
+/results
+/results/
 .cache/
-.runtime_cache/
-.p3d_tmp/
-
-# Third-Party Upstream Clones (reproduced cleanly via scripts/setup_third_party.sh + patches/)
-diffusion_policy/
-robomimic/
-
-# Large Datasets, Model Weights, Rollout Videos & Cluster Logs
-data/
-checkpoints/
-logs/
 wandb/
 *.hdf5
 *.hdf5.part
@@ -26,31 +26,19 @@ wandb/
 *.ckpt
 *.pt
 *.pth
+*.npz
 *.mp4
 *.avi
 *.out
 *.err
 
-# OS / Editor files
+# Upstream third-party clones (restored via scripts/setup_third_party.sh + patches/)
+diffusion_policy/
+robomimic/
+third_party/
+
+# OS / IDE
 .DS_Store
 .vscode/
 .idea/
 ~$*
-
-# Exclude large legacy PPTX decks (keep lightweight editable paper figure PPTX files)
-*.pptx
-!docs/HS-DP_Teaser_Fig1.pptx
-!docs/HS-DP_Architecture_Diagram.pptx
-
-# Additional third-party benchmark repos (LIBERO)
-third_party/
-
-/results/
-
-# Also ignore cluster symlinks (Git trailing-slash rules only match directories)
-/.runtime_cache
-/checkpoints
-/data
-/env
-/logs
-/results

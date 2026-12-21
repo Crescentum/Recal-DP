@@ -11,8 +11,8 @@ import random
 import numpy as np
 import torch
 
-from hs_dp.eval_stage_correction import ROOT, TASKS, create_lowdim_env, load_visual, load_lowdim
-from hs_dp.models.forward_world_model import CausalWorldModelMonitor, load_world_model
+from recal_dp.eval_stage_correction import ROOT, TASKS, create_lowdim_env, load_visual, load_lowdim
+from recal_dp.models.forward_world_model import CausalWorldModelMonitor, load_world_model
 from recovery.a3_step_reset import new_visual_env, scene_hash
 from recovery.c1_protocol import (DEV, NEW, NAMES, VERSION, check_record, cohort, command_metadata,
                                   digest, fingerprint, obs_sha256, read, require)
@@ -35,12 +35,12 @@ def source_hash():
     modules = ["recovery/"+name+".py" for name in (
         "c1_experiments", "c1_reverse_ablation", "c1_protocol", "a3_step_reset",
         "collect", "stage2_collect", "stage2b_protocol", "proposals")]
-    modules += ["scripts/settled_replay.py", "hs_dp/eval_stage_correction.py",
-                "hs_dp/models/forward_world_model.py", "hs_dp/env/libero_adapter.py",
-                "hs_dp/env/perturbation_wrapper.py", "hs_dp/train_world_model.py",
-                "hs_dp/eval_peer_baselines.py", "hs_dp/eval_libero_closed_loop.py",
-                "hs_dp/train_libero_baseline_dp.py", "hs_dp/train_visual_stage_dp.py",
-                "hs_dp/eval_hsdp_closed_loop.py", "hs_dp/train_fair_vanilla_dp.py"]
+    modules += ["scripts/settled_replay.py", "recal_dp/eval_stage_correction.py",
+                "recal_dp/models/forward_world_model.py", "recal_dp/env/libero_adapter.py",
+                "recal_dp/env/perturbation_wrapper.py", "recal_dp/train_world_model.py",
+                "recal_dp/eval_peer_baselines.py", "recal_dp/eval_libero_closed_loop.py",
+                "recal_dp/train_libero_baseline_dp.py", "recal_dp/train_visual_stage_dp.py",
+                "recal_dp/eval_hsdp_closed_loop.py", "recal_dp/train_fair_vanilla_dp.py"]
     return fingerprint({x: digest(ROOT/x) for x in modules})
 
 
@@ -65,7 +65,7 @@ def inspect_task(task, model_root):
     if task != "tool_hang":
         import triton  # load before LIBERO
         import h5py
-        from hs_dp.env.libero_adapter import get_libero_task_info
+        from recal_dp.env.libero_adapter import get_libero_task_info
         meta = get_libero_task_info("libero_10", int(task[-1]))
         require(len(meta["init_states"]) == 50, "Unexpected LIBERO initial state count")
         with h5py.File(meta["hdf5_path"], "r") as f:
@@ -86,8 +86,8 @@ def networks(task, root, perturbation):
     paths = checkpoint_paths(task, root)
     if task in NEW:
         import triton
-        from hs_dp.eval_peer_baselines import load_libero_b1
-        from hs_dp.train_world_model import load_frozen_libero_obs_encoder
+        from recal_dp.eval_peer_baselines import load_libero_b1
+        from recal_dp.train_world_model import load_frozen_libero_obs_encoder
         tid = int(task[-1])
         dp = torch.load(paths["dp"], map_location="cpu", weights_only=False)["args"]
         require(dp["task_id"] == tid and dp["suite"] == "libero_10" and dp["modality"] == "visual"

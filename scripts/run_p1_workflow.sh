@@ -16,7 +16,7 @@
 
 set -eo pipefail
 cd "$(cd "$(dirname "$0")/.." && pwd)"
-source ./activate_hsdp.sh
+source scripts/activate_env.sh
 set -u
 
 export PYTHONHASHSEED=0 PYTHONDONTWRITEBYTECODE=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1

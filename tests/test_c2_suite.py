@@ -9,7 +9,7 @@ import unittest
 import numpy as np
 import torch
 
-from hs_dp.models.forward_world_model import ActionConditionedWorldModel
+from recal_dp.models.forward_world_model import ActionConditionedWorldModel
 from recovery.c2_metrics import (
     classify_fork_stratum,
     compute_fork_dynamics_metrics,

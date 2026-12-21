@@ -23,7 +23,7 @@ from typing import Dict, List, Optional, Sequence, Tuple
 import numpy as np
 import torch
 
-from hs_dp.models.forward_world_model import load_world_model
+from recal_dp.models.forward_world_model import load_world_model
 from recovery.c2_metrics import (
     C1_SUBGROUPS,
     DEV_TASKS,
@@ -65,7 +65,7 @@ def load_c1_run_for_c2(run_dir: Path):
         "Wrong C1 sampling protocol",
     )
     if cfg["task"] in DEV_TASKS:
-        from hs_dp.eval_stage_correction import TASKS
+        from recal_dp.eval_stage_correction import TASKS
 
         require(cfg["frozen_threshold"] == TASKS[cfg["task"]][2], "Detector threshold changed")
     first = None
@@ -167,7 +167,7 @@ def build_expert_bank_from_root(
     if task not in NEW_TASKS:
         return build_expert_bank(task, det_wm, device)
     import triton  # noqa: F401
-    from hs_dp.train_world_model import load_libero_visual_episodes, split_episodes
+    from recal_dp.train_world_model import load_libero_visual_episodes, split_episodes
 
     tid = int(task[-1])
     enc_ckpt = str(model_root / f"checkpoints/visual_stage_dp_libero_10_task{tid}/latest.pt")

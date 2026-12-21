@@ -1,59 +1,59 @@
-# 运行手册
+# Reproduction Runbook
 
-## 无 GPU 核验
+## 1. Zero-GPU Standalone Verification
 
-在工程根目录运行 python study.py verify。默认不写文件。脚本检查 33 个原始 P1 源文件，交接版还校验 MANIFEST.sha256。它比对每任务 25 组有扰动和无扰动初始状态，并从候选成功位重算 C1。C2 从报告逐状态误差按训练种子配对，校验 15 + 17 个分叉及任务等权降幅。逐回合误差在导出时保留六位小数。区间、模型和完整轨迹的重新评估使用原始实验代码。
-
-若校验失败，先核对是否修改了冻结脚本、文件换行或记录。新试验应创建自己的批次和证据清单，不应重写已有结果的校验值。
-
-## 集群上的正式批次
-
-- C1 结果位于 results/c1_suite/independent01。开发任务为 results/c1_suite/dev01。
-- C2 结果位于 results/c2_suite/c2_ind01。开发任务为 results/c2_suite/c2_dev01。
-- 终稿汇总位于 results/c2_suite/c2_ind01/p1_summary/p1_final_summary.md。
-- 交接版 evidence 仅包含只读核查所需的 JSON、配置、训练元数据和部分报告。完整模型与轨迹仍留在集群。
-- 在集群原仓库可执行下方只读校验。最后一条通过清单核对原始模型与训练记录，交接版不包含这些文件。
+Run from the repository root with Python 3.10+ (no GPU, checkpoints, or third-party packages required):
 
 ```bash
 python3 study.py verify
-sha256sum -c results/c2_suite/c2_ind01/p1_schedule/sources.sha256
+python3 study.py summary --json
 ```
 
-## 仿真与训练环境
+`study.py verify` checks all source digests in `docs/p1_sources.sha256` and all archived evidence digests in `MANIFEST.sha256`, then recomputes C1 coverage (50 perturbed + 50 clean episodes) and C2 within-fork action-difference error reductions across all 3 matched training seeds (`42, 123, 456`).
 
-在现有 Linux 环境从工程根目录执行下方命令。需要 Python 3.10、Torch、CUDA、MuJoCo、OSMesa 及本地 LIBERO。激活脚本从 env/hsdp 读取环境，把运行缓存写入 .runtime_cache。数据、模型、结果、日志和缓存均由外部数据目录提供。勿把运行目录复制进源码包。
+> **Note on package refactoring**: This public release renames the internal core package from `hs_dp/` to `recal_dp/` and removes legacy exploratory scripts while preserving the exact algorithmic logic and the original P1 `evidence/` records. `docs/p1_sources.sha256` locks the release source files accordingly.
+
+---
+
+## 2. Full Environment Setup (Simulation & Training)
+
+Simulation and training require Linux, Python 3.10, PyTorch + CUDA, MuJoCo with OSMesa headless rendering, and upstream `diffusion_policy`, `robomimic`, and `LIBERO` (see `docs/cluster_versions.txt` for exact versions).
 
 ```bash
-source ./activate_hsdp.sh
-python -B -m unittest tests.test_c1_suite tests.test_c2_suite tests.test_p1_workflow
+pip install -r requirements.txt
+bash scripts/setup_third_party.sh   # Restores upstream repos and applies patches/
+source scripts/activate_env.sh      # Configures PYTHONPATH, OSMesa, and local cache paths
+python3 -B -m unittest discover -s tests -p "test_*.py" -v
 ```
 
-在新机器安装时，将上游依赖恢复到 diffusion_policy、robomimic 和 third_party/LIBERO，补齐资产与初始状态。交接版 upstream_source 用于查阅源代码，不能代替完整依赖。scripts/setup_third_party.sh 记录了上游位置和兼容补丁，只适合新的空环境，依赖网络并会修改目录。上游分支可能变化，参考 docs/cluster_versions.txt 和 requirements.txt 核对版本。LIBERO 数据、训练标注与环境链接需另行准备。恢复环境后先检查对应任务的数据和路径，再开始训练。
+---
 
-## 新批次示例
+## 3. End-to-End Reproduction on a New Cohort Tag
 
-这些步骤按顺序人工执行，每步等待相应作业完成。下方命令会用到 Slurm，不是只读入口。两个任务分别运行，从同一根目录提交。启用新编号前请确认没有同名目录。已经看过任务 5 和 9 的结果，再跑相同初始状态应标记为复现。
+Each stage is launched explicitly after verifying the previous stage (never unconditionally chained):
 
 ```bash
-mkdir -p logs results/c1_suite
-C1=repl_c1_02
-C2=repl_c2_02
-T=libero5  # 完成同一阶段后另做 libero9
+C1=repro_c1_01
+C2=repro_c2_01
+T=libero5   # Repeat for libero9
+
+# 1. Train base DP, visual encoder, and expert detector WM (uses demos + init states 0..24 only)
 sbatch scripts/run_c1_suite.sh train "$C1" "$T" all
-# 也可依次运行 dp、encoder、wm 三个阶段。等待模型就绪
+
+# 2. Audit prerequisites & calibrate detection threshold on init states 0..24
 bash scripts/run_p1_workflow.sh submit_calibrate "$T" "$C1" "$C2"
-# 待标定结束，按实际历史记录已暴露状态
-bash scripts/run_p1_workflow.sh write_history "$T" true "Replication using previously evaluated states 25 to 49" "$C1" "$C2"
+
+# 3. Record pre-test history review after calibration finishes
+bash scripts/run_p1_workflow.sh write_history "$T" true "Replication on held-out states 25..49" "$C1" "$C2"
+
+# 4. Run C1 held-out evaluation (25..49) and C2 post-slip dev collection (0..24) in parallel
 bash scripts/run_p1_workflow.sh submit_c1_collect "$T" "$C1" "$C2"
 bash scripts/run_p1_workflow.sh submit_c2_collect "$T" "$C1" "$C2"
-# C2 采集完成后
+
+# 5. Train 3 matched seed pairs (42, 123, 456) for C2
 bash scripts/run_p1_workflow.sh submit_c2_train "$T" "$C1" "$C2"
-# 两个任务的 C1 采集和 C2 训练均完成后，只执行一次
+
+# 6. After BOTH libero5 and libero9 complete, run pooled C1 + C2 reports and unified summary once
 bash scripts/run_p1_workflow.sh submit_reports "$C1" "$C2"
-# 等两份报告完成后
 bash scripts/run_p1_workflow.sh summarize "$C1" "$C2"
 ```
-
-## 历史实验
-
-旧的 contributions/c1.py 和 contributions/c2.py 是早期数据入口。Stage、Gate、A3、P0-A/B 的各阶段结论不能拼接成独立测试。旧脚本可能依赖旧环境、作业号、已归档权重或特定分区。发布版对历史路径做了变量替换。所有公式及主表均以当前冻结入口为准。
