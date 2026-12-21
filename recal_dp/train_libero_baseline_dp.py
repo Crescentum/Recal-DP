@@ -34,7 +34,7 @@ from diffusion_policy.model.diffusion.conditional_unet1d import ConditionalUnet1
 from diffusion_policy.model.diffusion.ema_model import EMAModel
 
 from recal_dp.env.libero_adapter import (
-    LiberoHSDPWrapper,
+    LiberoRecoveryWrapper,
     LiberoMultimodalDataset,
     LiberoStageLowdimDataset,
     get_libero_task_info,
@@ -156,7 +156,7 @@ def eval_closed_loop(
     seed: int = 0,
 ) -> Dict:
     policy.eval()
-    wrapper = LiberoHSDPWrapper(
+    wrapper = LiberoRecoveryWrapper(
         suite_name=suite_name,
         task_id=task_id,
         camera_size=128,
@@ -255,7 +255,7 @@ def main() -> None:
 
     torch.manual_seed(args.seed)
     np.random.seed(args.seed)
-    root = os.environ.get("HSDP_ROOT", str(Path(__file__).resolve().parents[1]))
+    root = os.environ.get("RECAL_DP_ROOT", str(Path(__file__).resolve().parents[1]))
     tinfo = get_libero_task_info(args.suite, args.task_id)
     out_dir = Path(
         args.output_dir

@@ -1,4 +1,4 @@
-"""C2 Data Collection & Matched-Budget Multi-Seed Trainer (P0-B, P0-C, and P1).
+"""C2 Data Collection & Matched-Budget Multi-Seed Trainer (P0-C and P1).
 
 Subcommands:
   1. `collect_post_slip`     : Collect strictly post-override (0..24) slip recovery rollouts
@@ -11,8 +11,7 @@ Subcommands:
                                `expert` (512 clean), `post_slip` (435 shared clean + 77 slip),
                                and optionally `normal_explore` (435 shared clean + 77 clean-explore).
                                Enforces identical init_sha256, expert normalization, first 435
-                               windows per update, fixed epoch 80, grouped seed split, and
-                               optional verified reuse of existing seed-42 matched pairs.
+                               windows per update, fixed epoch 80, and grouped seed split.
 """
 from __future__ import annotations
 
@@ -26,7 +25,6 @@ import json
 import os
 from pathlib import Path
 import random
-import shutil
 import time
 from typing import Dict, List, Optional, Sequence, Tuple
 
@@ -36,7 +34,7 @@ from torch.utils.data import DataLoader, RandomSampler
 
 from recal_dp.models.forward_world_model import ActionConditionedWorldModel, load_world_model
 from recal_dp.train_world_model import MultiHorizonTransitionDataset, load_libero_visual_episodes, split_episodes
-from recovery.a3_step_reset import new_visual_env
+from recovery.scene import new_visual_env
 from recovery.c2_metrics import (
     DEV_TASKS,
     HORIZONS,
@@ -46,14 +44,14 @@ from recovery.c2_metrics import (
     verify_matched_arm_metas,
 )
 from recovery.collect import features, sample, step, write_json
-from recovery.gate3_ood_wm import (
+from recovery.calibration import (
     copy_norm_buffers,
     eval_loader,
     infinite_loader,
     sample_explore_chunk,
     split_segments_by_seed,
 )
-from recovery.stage2b_protocol import check_seeds, read_segments
+from recovery.transitions import check_seeds, read_segments
 from scripts.settled_replay import ForkState
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -95,12 +93,7 @@ def frozen_weights(task, model_root):
 def checked_cache(path, task, weights, normal=False, post_sha=None):
     segments = read_segments(path, task, 0, 25, 20, 4, 32)
     sidecar = path.with_suffix(".meta.json")
-    if not sidecar.is_file():
-        # Only P0-B uses the verified legacy cache. No inferred branch IDs for P0-C.
-        require(not normal and task in {"libero2", "libero3"}, "Missing C2 cache provenance")
-        manifest = ROOT / "checkpoints/stage2b_matched_1123329" / task / "pair.json"
-        require(file_sha256(path) == json.loads(manifest.read_text())["source_sha256"], "Unknown historical cache")
-        return segments, None
+    require(sidecar.is_file(), "Missing C2 cache provenance")
     meta = json.loads(sidecar.read_text())
     kind = "normal_explore" if normal else "post_slip"
     require(
@@ -129,7 +122,7 @@ def checked_cache(path, task, weights, normal=False, post_sha=None):
 
 def load_task_policy_encoder_wm(task: str, model_root: Path, device: torch.device):
     import triton  # noqa: F401
-    from recal_dp.eval_peer_baselines import load_libero_b1
+    from recal_dp.runtime import load_libero_b1
     from recal_dp.train_world_model import load_frozen_libero_obs_encoder
 
     tid = int(task[-1])
@@ -137,7 +130,7 @@ def load_task_policy_encoder_wm(task: str, model_root: Path, device: torch.devic
     for k, p in ckpts.items():
         require(p.is_file(), f"Missing {k} checkpoint for {task}: {p}")
 
-    policy = load_libero_b1("libero_10", tid, model_root, device).policy
+    policy = load_libero_b1("libero_10", tid, model_root, device)
     enc, enc_used = load_frozen_libero_obs_encoder(
         model_root, "libero_10", tid, "stage_dp", device, visual_ckpt_override=str(ckpts["encoder"])
     )
@@ -601,7 +594,7 @@ def run_collect_normal_explore(args) -> None:
 
 
 # ---------------------------------------------------------------------------
-# Subcommand 3: Matched Multi-Seed Training (P0-B, P0-C, and P1)
+# Subcommand 3: Matched Multi-Seed Training (P0-C and P1)
 # ---------------------------------------------------------------------------
 
 
@@ -635,7 +628,7 @@ def _train_single_arm(
     ds_tr_clean = MultiHorizonTransitionDataset(tr_clean, horizons=HORIZONS)
     ds_va_clean = MultiHorizonTransitionDataset(va_clean, horizons=HORIZONS)
 
-    # Freeze data membership across initialization seeds (including the historical seed-42 pair).
+    # Freeze data membership across initialization seeds.
     require(
         extra_segments is not None and len(extra_segments) > 0, "Matched training requires reference extra_segments"
     )
@@ -883,46 +876,6 @@ def run_train_matched(args) -> None:
         sdir.mkdir(parents=True, exist_ok=True)
         pair_meta_p = sdir / "pair.json"
 
-        if (
-            not pair_meta_p.exists()
-            and args.reuse_pair_dir is not None
-            and seed == 42
-            and not has_ne
-            and (args.reuse_pair_dir / "pair.json").is_file()
-        ):
-            # Only resume a partial copy if the saved bytes match the historical manifest.
-            source = args.reuse_pair_dir
-            hp = json.loads((source / "pair.json").read_text())
-            partial = [arm for arm in ("expert", "post_slip") if (sdir / f"{arm}.pt").exists()]
-            if not partial or torch.load(sdir / f"{partial[0]}.pt", map_location="cpu", weights_only=False).get(
-                "matched_arm"
-            ) in ("clean", "ood"):
-                require(hp["task"] == task and hp["source_sha256"] == ps_sha, "Stale historical source")
-                loaded = {}
-                for name, alias in (("clean", "expert"), ("ood", "post_slip")):
-                    dst = sdir / f"{alias}.pt"
-                    if not dst.exists():
-                        tmp = dst.with_suffix(".partial")
-                        shutil.copy2(source / f"{name}.pt", tmp)
-                        require(file_sha256(tmp) == hp["weights"][name], "Incomplete historical source")
-                        tmp.replace(dst)
-                    require(file_sha256(dst) == hp["weights"][name], "Partial copy differs from original")
-                    loaded[alias] = torch.load(dst, map_location="cpu", weights_only=False)
-                prov = verify_matched_arm_metas(task, 42, loaded)
-                require(
-                    prov["encoder_sha256"] == weights["encoder"]
-                    and all(prov[k] == hp[k] for k in ("init_sha256", "epoch", "selection", "updates")),
-                    "Historical metadata mismatch",
-                )
-                write_json(
-                    pair_meta_p,
-                    dict(
-                        prov,
-                        reused_from=str(source),
-                        post_slip_source_sha256=ps_sha,
-                        weights={a: file_sha256(sdir / f"{a}.pt") for a in arms},
-                    ),
-                )
         if pair_meta_p.is_file():
             print(f"[C2-Train | {task} | s={seed}] Already completed ({pair_meta_p}), verifying...", flush=True)
             pair = json.loads(pair_meta_p.read_text())
@@ -987,7 +940,7 @@ def run_train_matched(args) -> None:
 
 
 def main() -> None:
-    p = argparse.ArgumentParser(description="C2 Data Collection & Matched Multi-Seed Trainer (P0-B, P0-C, P1)")
+    p = argparse.ArgumentParser(description="C2 Data Collection & Matched Multi-Seed Trainer (P0-C and P1)")
     sub = p.add_subparsers(dest="cmd", required=True)
 
     ps = sub.add_parser("collect_post_slip")
@@ -1018,7 +971,6 @@ def main() -> None:
     pt.add_argument("--seeds", nargs="+", type=int, default=[42, 123, 456])
     pt.add_argument("--out_root", type=Path, required=True)
     pt.add_argument("--model_root", type=Path, default=ROOT)
-    pt.add_argument("--reuse_pair_dir", type=Path, default=None)
     pt.add_argument("--epochs", type=int, default=80)
     pt.add_argument("--batch_size", type=int, default=512)
     pt.add_argument("--lr", type=float, default=1e-3)
@@ -1047,7 +999,7 @@ def main() -> None:
             _, meta = checked_cache(
                 args.out, args.task, weights, normal, file_sha256(args.post_slip_cache) if normal else None
             )
-            require(meta is not None, "Unexpected legacy output")
+            require(meta is not None, "Missing cache metadata")
             print("Verified completed cache", args.out)
         elif normal:
             run_collect_normal_explore(args)

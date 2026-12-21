@@ -1,13 +1,13 @@
 # -*- coding: utf-8 -*-
-"""Unified LIBERO-Long Data & Closed-Loop Environment Adapter for HS-DP.
+"""Unified LIBERO-Long Data & Closed-Loop Environment Adapter for Recal-DP.
 
 Provides:
   1. LiberoStageLowdimDataset  : Drop-in PyTorch Dataset + LinearNormalizer for
                                  Low-Level StageDiffusionUnetLowdimPolicy.
   2. LiberoMultimodalDataset   : Dual-camera RGB (agentview + eye_in_hand) +
                                  proprioception + stage/progress Dataset for
-                                 Visual HS-DP (ResNet-18 + Spatial Softmax).
-  3. LiberoHSDPWrapper         : Closed-loop headless LIBERO simulator wrapper
+                                 Visual Recal-DP (ResNet-18 + Spatial Softmax).
+  3. LiberoRecoveryWrapper         : Closed-loop headless LIBERO simulator wrapper
                                  with exact HDF5 observation parity and
                                  mid-trajectory slip/impulse perturbations.
 """
@@ -34,8 +34,8 @@ except ImportError:
     quat2axisangle = None
 
 
-def get_hsdp_root() -> Path:
-    return Path(os.environ.get("HSDP_ROOT", str(Path(__file__).resolve().parents[2])))
+def get_recal_root() -> Path:
+    return Path(os.environ.get("RECAL_DP_ROOT", str(Path(__file__).resolve().parents[2])))
 
 
 def get_libero_task_info(
@@ -51,7 +51,7 @@ def get_libero_task_info(
     bddl_file = os.path.join(
         get_libero_path("bddl_files"), task.problem_folder, task.bddl_file
     )
-    root = Path(data_root) if data_root is not None else (get_hsdp_root() / "data" / "libero")
+    root = Path(data_root) if data_root is not None else (get_recal_root() / "data" / "libero")
     hdf5_path = root / suite_name / f"{task.name}_demo.hdf5"
     init_states = suite.get_task_init_states(task_id)
     return {
@@ -176,7 +176,7 @@ class LiberoStageLowdimDataset(Dataset):
 
 
 class LiberoMultimodalDataset(Dataset):
-    """Dual-view RGB + Proprioception + Stage/Progress Dataset for Visual HS-DP.
+    """Dual-view RGB + Proprioception + Stage/Progress Dataset for Visual Recal-DP.
 
     Lazily loads RGB frames from HDF5 to keep RAM footprint small across 10 tasks.
     Returns:
@@ -215,6 +215,12 @@ class LiberoMultimodalDataset(Dataset):
             for dk in use_keys:
                 grp = f["data"][dk]
                 obs_grp = grp["obs"]
+                missing = {"stage_id", "stage_progress"} - set(obs_grp)
+                if missing:
+                    raise ValueError(
+                        f"{self.hdf5_path} ({dk}) lacks {sorted(missing)}. "
+                        "Run python scripts/annotate_libero_stages.py --suite libero_10 first."
+                    )
                 T = grp["actions"].shape[0]
                 proprio = np.concatenate(
                     [
@@ -282,7 +288,7 @@ class LiberoMultimodalDataset(Dataset):
         }
 
 
-class LiberoHSDPWrapper:
+class LiberoRecoveryWrapper:
     """Closed-loop LIBERO-Long simulator wrapper with exact HDF5 obs parity & perturbation injection."""
 
     def __init__(

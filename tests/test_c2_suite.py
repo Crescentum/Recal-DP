@@ -200,6 +200,10 @@ class TestC2Suite(unittest.TestCase):
         prov = verify_matched_arm_metas("libero2", 42, {"expert": exp, "post_slip": ps})
         self.assertEqual(prov["updates"], 1920)
 
+        # The archived development pair must never qualify as a held-out model.
+        with self.assertRaises(ValueError):
+            verify_matched_arm_metas("libero5", 42, {"expert": exp, "post_slip": ps})
+
         # Reject A2 relative loss checkpoint
         with self.assertRaises(ValueError):
             verify_matched_arm_metas("libero2", 42, {"expert": exp, "post_slip": dict(ps, lambda_rel=0.5)})
@@ -339,9 +343,9 @@ class TestC2Suite(unittest.TestCase):
     def test_phase_guard(self):
         for phase, tasks in (
             ("p1", ["libero2", "libero3"]),
-            ("p0b", ["libero5", "libero9"]),
+            ("p0c", ["libero5", "libero9"]),
             ("p1", ["libero5"]),
-            ("p0a", ["libero2", "libero2"]),
+            ("p0c", ["libero2", "libero2"]),
         ):
             with self.assertRaises(ValueError):
                 _evaluate_cohort_core([dict(task=t) for t in tasks], [], Path("."), phase, 10, torch.device("cpu"))

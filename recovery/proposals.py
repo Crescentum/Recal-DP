@@ -1,9 +1,4 @@
-"""Shared causal triggers, proposal generators, and deterministic action helpers for Stage 1 & Stage 2.
-
-Keeps `noisy_s08_a` and `Diverse-12` bit-for-bit identical to `gate1_headroom.py`
-so Pilot and Held-Out evaluations share the exact same action-space exploration
-and recovery primitive definitions.
-"""
+"""Causal surprise triggers, action-space perturbations and recovery primitives."""
 from __future__ import annotations
 
 from collections import deque
@@ -98,7 +93,7 @@ def build_diverse_12_from_dp01(
 ) -> List[np.ndarray]:
     """Construct the exact 12 heterogeneous recovery candidates given (dp0, dp1).
 
-    Matches `gate1_headroom.build_diverse_candidates` bit-for-bit, including RNG
+    The protocol fixes the RNG
     seed stream (`41000000 + 32 * seed`), noise scales, gripper handling, and clipping.
     """
     rng = np.random.default_rng(41000000 + 32 * seed)
@@ -174,18 +169,6 @@ def build_diverse_12_from_dp01(
     ]
     assert len(candidates) == len(DIVERSE_SPECS)
     return candidates
-
-
-def build_noisy_s08_a(dp0: np.ndarray, act_std: np.ndarray, seed: int) -> np.ndarray:
-    """Return the exact frozen `noisy_s08_a` action chunk (bit-for-bit identical to Pilot)."""
-    rng = np.random.default_rng(41000000 + 32 * seed)
-    scale6 = np.maximum(act_std[:6], 0.05).astype(np.float32)
-    # Advance RNG identically to `build_diverse_12_from_dp01` (n1, n2, then n3)
-    _ = rng.normal(0.0, 0.4, size=(8, 6))
-    _ = rng.normal(0.0, 0.4, size=(8, 6))
-    n3 = dp0.copy()
-    n3[:, :6] += rng.normal(0.0, 0.8, size=(8, 6)).astype(np.float32) * scale6[None, :]
-    return clip_action(n3)
 
 
 def sample_dp12_and_diverse12(

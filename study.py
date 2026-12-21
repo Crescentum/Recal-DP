@@ -122,6 +122,18 @@ def summarize(base):
     c2 = base/"c2_suite"/"c2_ind01"
     ref = load(c1/"summary_libero5_slip-libero9_slip.json")
     report = load(c2/"p1_eval"/"c2_p1_report.json")
+    summary = load(c2/"p1_summary"/"p1_final_summary.json")
+    def digest(path):
+        return hashlib.sha256(path.read_bytes()).hexdigest()
+    require(summary["inputs_sha256"] == {
+        "c1_summary": digest(c1/"summary_libero5_slip-libero9_slip.json"),
+        "c2_report": digest(c2/"p1_eval"/"c2_p1_report.json"),
+    }, "Summary input digests disagree")
+    for task in TASKS:
+        history = digest(c2/"p1_history"/f"{task}.json")
+        for obj in (summary, report):
+            require(obj["exposure_audit"][task]["review_sha256"] == history,
+                    f"{task} history digest mismatch")
     contrast = report["contrasts"]["post_slip_vs_expert"]["perturbed__main_post_override"]
     primary = contrast["div12_exo_k8_rel_diff_mse"]
     results, pooled = {}, {}
@@ -191,4 +203,3 @@ if __name__ == "__main__":
         main()
     except (ValueError, KeyError, OSError, TypeError) as exc:
         sys.exit(f"Check failed: {exc}")
-

@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Multi-View Visual & Proprioceptive Observation Encoder for HS-DP (Architecture Box 1).
+"""Multi-View Visual & Proprioceptive Observation Encoder for Recal-DP.
 
 Implements:
   - CropRandomizer          : Random spatial crop during training, deterministic center crop at eval.

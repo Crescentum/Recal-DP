@@ -1,12 +1,10 @@
 #!/usr/bin/env bash
 #SBATCH --job-name=c1_suite
-#SBATCH --partition=normal
 #SBATCH --nodes=1
 #SBATCH --ntasks=1
 #SBATCH --cpus-per-task=4
 #SBATCH --mem=32G
-#SBATCH --gres=gpu:NVIDIAGeForceRTX2080Ti:1
-#SBATCH --exclude=sist_gpu60,ai_gpu19,ai_gpu20,ai_gpu24,ai_gpu25
+#SBATCH --gres=gpu:1
 #SBATCH --time=2-00:00:00
 #SBATCH --output=logs/%x_%j.out
 #SBATCH --error=logs/%x_%j.err
@@ -17,7 +15,7 @@ set -u
 export MUJOCO_GL=osmesa PYOPENGL_PLATFORM=osmesa LP_NUM_THREADS=2
 export PYTHONHASHSEED=0 CUBLAS_WORKSPACE_CONFIG=:4096:8 PYTHONDONTWRITEBYTECODE=1
 export OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 PYTHONUNBUFFERED=1
-action="${1:?audit|train|calibrate|collect|report|legacy}"
+action="${1:?audit|train|calibrate|collect|report}"
 tag="${2:?unique cohort tag}"
 [[ "$tag" =~ ^[A-Za-z0-9][A-Za-z0-9_-]*$ ]] || exit 2
 base="$PWD/results/c1_suite/$tag"
@@ -32,23 +30,26 @@ case "$action" in
     done
     python -m recovery.c1_metrics "${dirs[@]}" --out "$base/summary_$(IFS=-;echo "$*").json"
     ;;
-  legacy)
-    [[ $# -eq 0 ]] || exit 2
-    python -m recovery.c1_metrics --legacy --out "$base/legacy.json"
-    ;;
   audit|calibrate|collect)
     task="${1:?task}"
     shift
     python -m recovery.c1_experiments "$action" "$task" "$base" "$@"
     ;;
   train)
-    [[ $# -ge 1 && $# -le 2 && "$1" =~ ^libero[59]$ ]] || exit 2
+    [[ $# -ge 1 && $# -le 2 && "$1" =~ ^libero[234589]$ ]] || exit 2
     stage="${2:-all}"
     [[ "$stage" =~ ^(all|dp|encoder|wm)$ ]] || { echo "Expected all, dp, encoder or wm" >&2; exit 2; }
     id="${1#libero}"
-    ck="$base/models/$1/checkpoints"
+    if [[ "$1" =~ ^libero[59]$ ]]; then
+      ck="$base/models/$1/checkpoints"
+      lock="$ck/.lock"
+    else
+      # Development thresholds and C2 source controls use the common development model root.
+      ck="$PWD/checkpoints"
+      lock="$ck/.$1.lock"
+    fi
     mkdir -p "$ck"
-    exec 9>"$ck/.lock"
+    exec 9>"$lock"
     flock -n 9
     [[ ! -e "$base/models/$1/calibration.json" ]] || { echo "Frozen run"; exit 2; }
     dp="$ck/baseline1_dp_libero_10_task${id}_visual"

@@ -42,3 +42,19 @@ third_party/
 .vscode/
 .idea/
 ~$*
+
+# Local development and credentials
+.env
+.env.*
+.venv/
+/diffusion_policy
+/robomimic
+/third_party
+*.h5
+*.safetensors
+*.npy
+*.pkl
+*.tar.gz
+*.zip
+*.pem
+*.key

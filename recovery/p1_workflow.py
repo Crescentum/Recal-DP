@@ -801,7 +801,7 @@ def build_p1_final_summary(
 def cmd_check_ready(args) -> None:
     c1_base = ROOT / "results/c1_suite" / args.c1_tag
     c2_base = ROOT / "results/c2_suite" / args.c2_tag
-    scan_roots = [ROOT.parent / "Final/results", ROOT.parent / "Final/logs", ROOT / "results", ROOT / "logs"]
+    scan_roots = [ROOT / "results", ROOT / "logs", *map(Path, filter(None, os.getenv("RECAL_HISTORY_DIRS", "").split(os.pathsep)))]
     out = {"c1_tag": args.c1_tag, "c2_tag": args.c2_tag, "tasks": {}}
 
     for task in args.tasks:
@@ -846,7 +846,7 @@ def cmd_check_ready(args) -> None:
 def cmd_write_history(args) -> None:
     c1_base = ROOT / "results/c1_suite" / args.c1_tag
     c2_base = ROOT / "results/c2_suite" / args.c2_tag
-    scan_roots = [ROOT.parent / "Final/results", ROOT.parent / "Final/logs", ROOT / "results", ROOT / "logs"]
+    scan_roots = [ROOT / "results", ROOT / "logs", *map(Path, filter(None, os.getenv("RECAL_HISTORY_DIRS", "").split(os.pathsep)))]
     exposed = args.test_exposed.lower() == "true"
     p = write_history_audit_record(
         args.task,

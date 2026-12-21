@@ -117,7 +117,7 @@ def main():
 
     torch.manual_seed(args.seed)
     np.random.seed(args.seed)
-    root = os.environ.get("HSDP_ROOT", str(Path(__file__).resolve().parents[1]))
+    root = os.environ.get("RECAL_DP_ROOT", str(Path(__file__).resolve().parents[1]))
     ds_path = f"{root}/data/robomimic/datasets/{args.task}/{args.dtype}/low_dim.hdf5"
     out_dir = args.output_dir or f"{root}/checkpoints/fair_vanilla_dp_{args.obs_norm}_{args.task}_{args.dtype}_seed{args.seed}"
     os.makedirs(out_dir, exist_ok=True)

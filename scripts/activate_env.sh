@@ -2,7 +2,6 @@
 # Usage: source scripts/activate_env.sh
 
 export RECAL_DP_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-export HSDP_ROOT="$RECAL_DP_ROOT"
 
 if [ -d "$RECAL_DP_ROOT/env/hsdp/bin" ]; then
     export PATH="$RECAL_DP_ROOT/env/hsdp/bin:$PATH"
@@ -35,18 +34,10 @@ export MKL_NUM_THREADS="${MKL_NUM_THREADS:-4}"
 # Headless deterministic rendering via OSMesa
 export MUJOCO_GL="${MUJOCO_GL:-osmesa}"
 export PYOPENGL_PLATFORM="${PYOPENGL_PLATFORM:-osmesa}"
-if [ -f "/opt/apps/lmod/lmod/init/bash" ]; then
-    export MODULEPATH="/etc/modulefiles/sist:/public/software/sist-rocky9/modulefiles:${MODULEPATH:-}"
-    source /opt/apps/lmod/lmod/init/bash
-    module load osmesa/25.0.7 2>/dev/null || true
-    if [ -d "$TORCH_LIB" ]; then
-        export LD_LIBRARY_PATH="$TORCH_LIB:$ENV_LIB:$LD_LIBRARY_PATH"
-    fi
-fi
-
+# Load site-specific OSMesa modules before sourcing this file if necessary.
 # Self-contained LIBERO config (avoids writing to ~/.libero)
 export LIBERO_CONFIG_PATH="$RECAL_DP_ROOT/.runtime_cache/libero"
-mkdir -p "$LIBERO_CONFIG_PATH"
+mkdir -p "$LIBERO_CONFIG_PATH" "$RECAL_DP_ROOT/logs" "$RECAL_DP_ROOT/results/c1_suite"
 if [ ! -f "$LIBERO_CONFIG_PATH/config.yaml" ] && [ -d "$RECAL_DP_ROOT/third_party/LIBERO/libero/libero" ]; then
 cat << EOF_LCFG > "$LIBERO_CONFIG_PATH/config.yaml"
 benchmark_root: $RECAL_DP_ROOT/third_party/LIBERO/libero/libero

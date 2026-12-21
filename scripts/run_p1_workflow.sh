@@ -3,7 +3,7 @@
 # Enforces stage prerequisites & audit-before-collect without touching frozen C1/C2 scripts.
 # Never unconditionally submits downstream GPU stages.
 #
-# Usage (from Final2 root):
+# Usage (from the repository root):
 #   bash scripts/run_p1_workflow.sh check_ready [independent01] [c2_ind01]
 #   bash scripts/run_p1_workflow.sh submit_calibrate <libero5|libero9> [independent01] [c2_ind01]
 #   bash scripts/run_p1_workflow.sh verify <models|history|calibration|c1_collect|c2_collect|c2_train> <libero5|libero9> [independent01] [c2_ind01]
@@ -38,7 +38,10 @@ submit_one() {
   shift
   queue=$(squeue -u "$USER" -h -o '%j')
   if grep -Fxq "$label" <<<"$queue"; then echo "Already queued: $label" >&2; exit 2; fi
-  sbatch --job-name="$label" "$@"
+  local opts=()
+  if [[ -n "${RECAL_GRES:-}" ]]; then opts+=("--gres=$RECAL_GRES"); fi
+  if [[ -n "${RECAL_PARTITION:-}" ]]; then opts+=("--partition=$RECAL_PARTITION"); fi
+  sbatch "${opts[@]}" --job-name="$label" "$@"
 }
 if [[ "$action" == submit_* ]]; then
   exec 8>results/c1_suite/.p1_submit.lock

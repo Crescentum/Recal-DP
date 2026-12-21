@@ -1,18 +1,4 @@
-"""C2 Unified Offline Evaluator (P0-A, P0-B, P0-C, and P1).
-
-Pure offline evaluation on frozen C1 OSMesa runs (`c1_fresh_v2`).
-ZERO new simulation. Never modifies existing C1 configs, manifests, or checkpoints.
-Never uses test success rate to select prediction checkpoints.
-
-Subcommands:
-  - `p0a`        : Re-verify existing matched `stage2b_matched_1123329` pairs on
-                   `results/c1_suite/dev01/runs/libero{2,3}_slip` (seed=42).
-  - `multi_seed` : Evaluate multi-seed matched cohorts for P0-B (expert vs post_slip),
-                   P0-C (expert vs post_slip vs normal_explore), or P1 (libero5, libero9).
-                   Computes seed-averaged per-initial-state paired bootstrap CIs,
-                   C1 subgroup & named-pair diagnostics, Clean side effects, and the
-                   pre-registered Section 4 decision gate.
-"""
+"""Paired offline evaluation of P0-C development controls and held-out P1 cohorts."""
 from __future__ import annotations
 
 import argparse
@@ -44,12 +30,13 @@ from recovery.c2_metrics import (
     verify_matched_arm_metas,
     verify_run_and_model_compatibility,
 )
-from recovery.gate2_manifold import build_expert_bank, concordance, knn_distance, resolve_wm_path, save_json
-from recovery.phase1_a1_action_sensitivity import predict_horizon_batch
+from recovery.scoring import (
+    build_expert_bank, concordance, knn_distance, predict_horizon_batch,
+    resolve_wm_path, save_json, select_from_scores,
+)
 from recovery.proposals import build_causal_fifo_proxy
 from recovery.c1_metrics import load_group
 from recovery.c2_train_collect import frozen_weights, locked, resolve_task_checkpoints
-from recovery.stage2_eval import select_from_scores
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -65,7 +52,7 @@ def load_c1_run_for_c2(run_dir: Path):
         "Wrong C1 sampling protocol",
     )
     if cfg["task"] in DEV_TASKS:
-        from recal_dp.eval_stage_correction import TASKS
+        from recal_dp.runtime import TASKS
 
         require(cfg["frozen_threshold"] == TASKS[cfg["task"]][2], "Detector threshold changed")
     first = None
@@ -118,40 +105,29 @@ def check_pair_files(task, paths, prov, metas, phase, weights):
     pair = json.loads((folder / "pair.json").read_text())
     hashes = {a: file_sha256(path) for a, path in paths.items()}
     require(prov["encoder_sha256"] == weights["encoder"], "Predictor encoder mismatch")
-    if phase == "p0a":
-        src = ROOT / f"results/gate_tests/gate3_ood_wm_{task}/post_slip_rollouts_v2.npz"
+    info = json.loads((folder.parent / "training.json").read_text())
+    require(
+        all(pair.get(k) == v for k, v in prov.items())
+        and pair["weights"] == hashes
+        and info["weights"] == weights
+        and info["task"] == task
+        and info["split_seed"] == 42
+        and info["arms"] == sorted(paths)
+        and info["post_slip"] == pair["post_slip_source_sha256"]
+        and info["normal_explore"] == pair.get("normal_explore_source_sha256"),
+        "Training manifest or checkpoint mismatch",
+    )
+    if phase == "p0c":
         require(
-            pair["weights"] == {"clean": hashes["expert"], "ood": hashes["post_slip"]}
-            and pair["source_sha256"] == file_sha256(src)
-            and all(pair[k] == prov[k] for k in ("task", "epoch", "selection", "updates", "init_sha256")),
-            "Historical weight, source or pair mismatch",
+            pair["budget_balanced"]
+            and info["budget"]["common_matched_seeds"] == prov["ood_seeds"]
+            and info["post_slip"] != info["normal_explore"],
+            "Unmatched exploration budgets",
         )
-    else:
-        info = json.loads((folder.parent / "training.json").read_text())
-        require(
-            all(pair.get(k) == v for k, v in prov.items())
-            and pair["weights"] == hashes
-            and info["weights"] == weights
-            and info["task"] == task
-            and info["split_seed"] == 42
-            and info["arms"] == sorted(paths)
-            and info["post_slip"] == pair["post_slip_source_sha256"]
-            and info["normal_explore"] == pair.get("normal_explore_source_sha256"),
-            "Training manifest or checkpoint mismatch",
-        )
-        if phase == "p0c":
-            require(
-                pair["budget_balanced"]
-                and info["budget"]["common_matched_seeds"] == prov["ood_seeds"]
-                and info["post_slip"] != info["normal_explore"],
-                "Unmatched exploration budgets",
-            )
-        for name, m in metas.items():
-            if "reused_from" in pair:
-                require(phase == "p0b" and prov["seed"] == 42, "Invalid historical reuse")
-            else:
-                key = "normal_explore" if name == "normal_explore" else "post_slip"
-                require(m["extra_source_sha256"] == info[key], "Wrong training cache")
+    for name, m in metas.items():
+        require("reused_from" not in pair, "Only freshly matched pairs are supported")
+        key = "normal_explore" if name == "normal_explore" else "post_slip"
+        require(m["extra_source_sha256"] == info[key], "Wrong training cache")
     return dict(
         prov,
         weights=hashes,
@@ -511,9 +487,10 @@ def _evaluate_cohort_core(
         not (set(tasks) & DEV_TASKS and set(tasks) & NEW_TASKS), "Development and held-out tasks cannot be pooled!"
     )
 
+    require(phase_label in ("p0c", "p1"), "Unknown evaluation phase")
     expected_tasks = NEW_TASKS if phase_label == "p1" else {"libero2", "libero3"}
     require(set(tasks) == expected_tasks, f"Incorrect cohort for {phase_label}")
-    expected_seeds = {42} if phase_label == "p0a" else {42, 123, 456}
+    expected_seeds = {42, 123, 456}
     expected_arms = {"expert", "post_slip"} | ({"normal_explore"} if phase_label == "p0c" else set())
     signatures = set()
     exposure = {}
@@ -815,24 +792,6 @@ def _evaluate_cohort_core(
     return report
 
 
-def run_p0a(args) -> None:
-    device = torch.device(args.device)
-    torch.set_num_threads(1)
-    entries = []
-    for task in args.tasks:
-        run_dir = args.c1_runs_root / f"{task}_slip"
-        pair_dir = args.matched_root / task
-        entries.append(
-            {
-                "task": task,
-                "run_dir": run_dir,
-                "model_root": ROOT,
-                "seed_ckpts": {42: {"expert": pair_dir / "clean.pt", "post_slip": pair_dir / "ood.pt",}},
-            }
-        )
-    _evaluate_cohort_core(entries, [("expert", "post_slip")], args.out_dir, "p0a", args.n_boot, device)
-
-
 def run_multi_seed(args) -> None:
     device = torch.device(args.device)
     torch.set_num_threads(1)
@@ -858,19 +817,11 @@ def run_multi_seed(args) -> None:
 
 
 def main() -> None:
-    p = argparse.ArgumentParser(description="C2 Unified Offline Evaluator (P0-A, P0-B, P0-C, P1)")
+    p = argparse.ArgumentParser(description="C2 Unified Offline Evaluator (P0-C, P1)")
     sub = p.add_subparsers(dest="cmd", required=True)
 
-    p0 = sub.add_parser("p0a")
-    p0.add_argument("--tasks", nargs="+", default=["libero2", "libero3"])
-    p0.add_argument("--c1_runs_root", type=Path, default=ROOT / "results/c1_suite/dev01/runs")
-    p0.add_argument("--matched_root", type=Path, default=ROOT / "checkpoints/stage2b_matched_1123329")
-    p0.add_argument("--out_dir", type=Path, required=True)
-    p0.add_argument("--n_boot", type=int, default=10000)
-    p0.add_argument("--device", type=str, default="cuda:0" if torch.cuda.is_available() else "cpu")
-
     pm = sub.add_parser("multi_seed")
-    pm.add_argument("--phase", choices=("p0b", "p0c", "p1"), required=True)
+    pm.add_argument("--phase", choices=("p0c", "p1"), required=True)
     pm.add_argument("--tasks", nargs="+", required=True)
     pm.add_argument("--arms", nargs="+", default=["expert", "post_slip"])
     pm.add_argument("--seeds", nargs="+", type=int, default=[42, 123, 456])
@@ -882,10 +833,7 @@ def main() -> None:
     pm.add_argument("--device", type=str, default="cuda:0" if torch.cuda.is_available() else "cpu")
 
     args = p.parse_args()
-    if args.cmd == "p0a":
-        run_p0a(args)
-    else:
-        run_multi_seed(args)
+    run_multi_seed(args)
 
 
 if __name__ == "__main__":

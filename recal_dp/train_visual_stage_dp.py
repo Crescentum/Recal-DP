@@ -46,7 +46,7 @@ def main() -> None:
     args = parser.parse_args()
 
     torch.manual_seed(args.seed)
-    root = os.environ.get("HSDP_ROOT", str(Path(__file__).resolve().parents[1]))
+    root = os.environ.get("RECAL_DP_ROOT", str(Path(__file__).resolve().parents[1]))
     tinfo = get_libero_task_info(args.libero_suite, args.libero_task_id)
     ds_path = args.dataset_path or tinfo["hdf5_path"]
     out_dir = args.output_dir or f"{root}/checkpoints/visual_stage_dp_{args.libero_suite}_task{args.libero_task_id}"

@@ -115,8 +115,8 @@
         49
       ],
       "status": "reviewed_unexposed",
-      "evidence": "Reviewed 2026-12-19T09:20:28Z | baseline_dp_eval=0..19 (final 0..24) | calibration=0..24 (usable_slip=25, tau=11.4415) | historical_file_hits=4 | c1_test_preexisted=False | reviewer_note: libero5, pre-collection review on 2026-12-19. Examined Final and Final2 results and log filenames and searched available JSON, JSONL, text and log content for task IDs/names. The Final libero_10_stage_stats.json hits for tasks 5 and 9 summarize demos. The Final2 phase2_b0_b3_report all_libero_5 group contains L2/L3/L4 impulse/L4 slip/L8 only. The current baseline logs contain 5x20 periodic and 1x25 final evaluation episodes and eval_closed_loop uses zero-based indices. No prior evaluation or selection on libero5 indices 25..49 found in these records. Scope is the available project records.",
-      "review_sha256": "79703ebdafb6f1be1cbd1e4111b442f747bc61dc6731344517461e2c362bd9d1"
+      "evidence": "Reviewed 2026-12-19T09:20:28Z | baseline_dp_eval=0..19 (final 0..24) | calibration=0..24 (usable_slip=25, tau=11.4415) | historical_file_hits=4 | c1_test_preexisted=False | reviewer_note: libero5, pre-collection review on 2026-12-19. Examined both project directories for results and log filenames and searched available JSON, JSONL, text and log content for task IDs/names. The Final libero_10_stage_stats.json hits for tasks 5 and 9 summarize demos. The phase2_b0_b3_report all_libero_5 group contains L2/L3/L4 impulse/L4 slip/L8 only. The current baseline logs contain 5x20 periodic and 1x25 final evaluation episodes and eval_closed_loop uses zero-based indices. No prior evaluation or selection on libero5 indices 25..49 found in these records. Scope is the available project records.",
+      "review_sha256": "3c135a6b6568713e0928873fc46833efe47b491846ccd916e6d0242cac9cfc8c"
     },
     "libero9": {
       "task": "libero9",
@@ -226,8 +226,8 @@
         49
       ],
       "status": "reviewed_unexposed",
-      "evidence": "Reviewed 2026-12-19T20:10:25Z | baseline_dp_eval=0..19 (final 0..24) | calibration=0..24 (usable_slip=25, tau=10.3907) | historical_file_hits=16 | c1_test_preexisted=False | reviewer_note: libero9, pre-collection review on 2026-12-19. Examined Final and Final2 results and log filenames and searched available JSON, JSONL, text and log content for task IDs/names. The Final libero_10_stage_stats.json hits for tasks 5 and 9 summarize demos. The Final2 phase2_b0_b3_report all_libero_5 group contains L2/L3/L4 impulse/L4 slip/L8 only. The current baseline logs contain 5x20 periodic and 1x25 final evaluation episodes and eval_closed_loop uses zero-based indices. No prior evaluation or selection on libero9 indices 25..49 found in these records. Scope is the available project records.",
-      "review_sha256": "ba53336437c086ce17f4334a33071b28de70fd53c4850ddf109dfd8627e4581e"
+      "evidence": "Reviewed 2026-12-19T20:10:25Z | baseline_dp_eval=0..19 (final 0..24) | calibration=0..24 (usable_slip=25, tau=10.3907) | historical_file_hits=16 | c1_test_preexisted=False | reviewer_note: libero9, pre-collection review on 2026-12-19. Examined both project directories for results and log filenames and searched available JSON, JSONL, text and log content for task IDs/names. The Final libero_10_stage_stats.json hits for tasks 5 and 9 summarize demos. The phase2_b0_b3_report all_libero_5 group contains L2/L3/L4 impulse/L4 slip/L8 only. The current baseline logs contain 5x20 periodic and 1x25 final evaluation episodes and eval_closed_loop uses zero-based indices. No prior evaluation or selection on libero9 indices 25..49 found in these records. Scope is the available project records.",
+      "review_sha256": "93d490ff79d94c42a2193079cae98423505a9f0f6c820e9c4fe68794490973e7"
     }
   },
   "compatibility_audits": {

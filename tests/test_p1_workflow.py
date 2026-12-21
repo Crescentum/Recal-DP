@@ -259,7 +259,7 @@ class TestP1Workflow(unittest.TestCase):
                 c1_base,
                 c2_base,
                 test_exposed=False,
-                review_note="Verified zero prior 25..49 runs in Final and Final2.",
+                review_note="Verified zero prior 25..49 runs in the reviewed experiment folders.",
                 scan_roots=[hist_root],
             )
             aud = exposure_audit("libero5", file_sha256(cal_p), (20, 25), hp.parent)

@@ -11,16 +11,16 @@ import random
 import numpy as np
 import torch
 
-from recal_dp.eval_stage_correction import ROOT, TASKS, create_lowdim_env, load_visual, load_lowdim
+from recal_dp.runtime import ROOT, TASKS, create_lowdim_env, load_tool_hang_policy
 from recal_dp.models.forward_world_model import CausalWorldModelMonitor, load_world_model
-from recovery.a3_step_reset import new_visual_env, scene_hash
+from recovery.scene import new_visual_env, scene_hash
 from recovery.c1_protocol import (DEV, NEW, NAMES, VERSION, check_record, cohort, command_metadata,
                                   digest, fingerprint, obs_sha256, read, require)
 from recovery.c1_reverse_ablation import build_pause_open_chunk, build_reverse_open_chunk, controls
 from recovery.collect import branch, features, sample, step, write_json
 from recovery.proposals import CausalTrigger, clip_action
-from recovery.stage2_collect import fork_stage2
-from recovery.stage2b_protocol import record_event
+from recovery.shared_fork import execute_shared_fork
+from recovery.transitions import record_event
 from scripts.settled_replay import ForkState
 
 CAL_IDS = list(range(25))
@@ -33,14 +33,14 @@ def array_hash(a):
 
 def source_hash():
     modules = ["recovery/"+name+".py" for name in (
-        "c1_experiments", "c1_reverse_ablation", "c1_protocol", "a3_step_reset",
-        "collect", "stage2_collect", "stage2b_protocol", "proposals")]
-    modules += ["scripts/settled_replay.py", "recal_dp/eval_stage_correction.py",
+        "c1_experiments", "c1_reverse_ablation", "c1_protocol", "scene",
+        "collect", "shared_fork", "transitions", "proposals")]
+    modules += ["scripts/settled_replay.py", "recal_dp/runtime.py",
                 "recal_dp/models/forward_world_model.py", "recal_dp/env/libero_adapter.py",
                 "recal_dp/env/perturbation_wrapper.py", "recal_dp/train_world_model.py",
-                "recal_dp/eval_peer_baselines.py", "recal_dp/eval_libero_closed_loop.py",
-                "recal_dp/train_libero_baseline_dp.py", "recal_dp/train_visual_stage_dp.py",
-                "recal_dp/eval_hsdp_closed_loop.py", "recal_dp/train_fair_vanilla_dp.py"]
+                "recal_dp/models/visual_encoder.py", "recal_dp/models/stage_conditioned_unet1d.py",
+                "recal_dp/policy/stage_dp_visual_policy.py", "recal_dp/train_libero_baseline_dp.py",
+                "recal_dp/train_visual_stage_dp.py", "recal_dp/train_fair_vanilla_dp.py"]
     return fingerprint({x: digest(ROOT/x) for x in modules})
 
 
@@ -53,8 +53,6 @@ def checkpoint_paths(task, root):
     paths = dict(dp=ck/f"baseline1_dp_libero_10_task{tid}_visual/best.pt",
                  encoder=ck/f"visual_stage_dp_libero_10_task{tid}/latest.pt",
                  wm=ck/f"world_model_libero_10_task{tid}_stage_dp_seed42/best.pt")
-    if task not in NEW:
-        paths["high"] = ck/f"visual_high_level_libero_10_task{tid}/visual_full_memory_dual_head_best.pt"
     return paths
 
 
@@ -75,7 +73,7 @@ def inspect_task(task, model_root):
             info.update(demos=len(demos), name=meta["task_name"], initial_states=50)
         if task in NEW:
             info["historical_matches_to_review"] = sorted(
-                str(p) for base in [ROOT/"results", ROOT.parent/"Final/results"]
+                str(p) for base in [ROOT/"results", *map(Path, filter(None, os.getenv("RECAL_HISTORY_DIRS", "").split(os.pathsep)))]
                 for p in base.rglob("*") if p.is_file() and
                 any(s in str(p.relative_to(base)).lower() for s in (task, "task"+task[-1],
                     "libero_t"+task[-1], meta["task_name"].lower())))[:50]
@@ -86,7 +84,7 @@ def networks(task, root, perturbation):
     paths = checkpoint_paths(task, root)
     if task in NEW:
         import triton
-        from recal_dp.eval_peer_baselines import load_libero_b1
+        from recal_dp.runtime import load_libero_b1
         from recal_dp.train_world_model import load_frozen_libero_obs_encoder
         tid = int(task[-1])
         dp = torch.load(paths["dp"], map_location="cpu", weights_only=False)["args"]
@@ -95,16 +93,17 @@ def networks(task, root, perturbation):
                 "Wrong or test-exposed baseline")
         ll = torch.load(paths["encoder"], map_location="cpu", weights_only=False)["args"]
         require(ll["libero_task_id"] == tid and ll["libero_suite"] == "libero_10", "Wrong encoder")
-        policy = load_libero_b1("libero_10", tid, root, DEVICE).policy
+        policy = load_libero_b1("libero_10", tid, root, DEVICE)
         enc, _ = load_frozen_libero_obs_encoder(root, "libero_10", tid, "stage_dp", DEVICE)
+    elif task == "tool_hang":
+        policy, enc = load_tool_hang_policy(paths["dp"], DEVICE), None
     else:
-        if task == "tool_hang":
-            env, ctrl, enc, _ = load_lowdim(task, perturbation, TASKS[task][1]+150, True, DEVICE)
-        else:
-            env, ctrl, enc, _ = load_visual(int(task[-1]), perturbation, True, True, DEVICE)
-        if hasattr(env, "close"):
-            env.close()
-        policy = ctrl.policy
+        import triton
+        from recal_dp.runtime import load_libero_b1
+        from recal_dp.train_world_model import load_frozen_libero_obs_encoder
+        tid = int(task[-1])
+        enc, _ = load_frozen_libero_obs_encoder(root, "libero_10", tid, "stage_dp", DEVICE)
+        policy = load_libero_b1("libero_10", tid, root, DEVICE)
     wm, meta = load_world_model(str(paths["wm"]), DEVICE)
     if task in NEW:
         require(meta["tag"] == f"libero_10_task{task[-1]}_stage_dp"
@@ -153,12 +152,12 @@ def run_fork(env, nets, hist, states, q, last, remaining, seed, row):
     tail = torch.cuda.get_rng_state()
     snap.restore()
     torch.cuda.set_rng_state(before)
-    data = fork_stage2(env, policy, wm, hist, states, q, last, remaining, enc, DEVICE, seed, row)
+    data = execute_shared_fork(env, policy, wm, hist, states, q, last, remaining, enc, DEVICE, seed, row)
     require(np.array_equal(dp0, data["dp12_actions"][0]), "Non-repeatable DP draw")
     require(np.array_equal(data["div12_actions"][11], build_reverse_open_chunk(last, dp0))
             and np.array_equal(data["div12_actions"][10], build_pause_open_chunk()), "Primitive drift")
     if enc is None:
-        # fork_stage2 leaves the nonempty FIFO branch live; for an empty FIFO,
+        # execute_shared_fork leaves the nonempty FIFO branch live; for an empty FIFO,
         # replay the original draw to capture actual event timing.
         if not q:
             snap.restore()

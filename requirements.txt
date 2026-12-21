@@ -1,4 +1,4 @@
-# Core HS-DP dependencies (Python 3.10 + CUDA 12.8/13.0 compatible)
+# Core Recal-DP dependencies (Python 3.10 + CUDA 12.8/13.0 compatible)
 # Install PyTorch for your CUDA version first, e.g.:
 #   pip install torch torchvision --index-url https://download.pytorch.org/whl/cu128
 setuptools==79.0.1

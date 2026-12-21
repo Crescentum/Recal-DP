@@ -1,17 +1,15 @@
 # Recal-DP: Diverse Recovery Actions and Post-Slip World Model Calibration for Diffusion Policies in Long-Horizon Robot Manipulation
 
-Official implementation and standalone verification archive for **Diverse Recovery Actions and Post-Slip World Model Calibration for Diffusion Policies in Long-Horizon Robot Manipulation** (**Recal-DP**).
+[Reproduction guide](docs/RUNBOOK.md) · [Code map](docs/CODE_MAP.md) · [Held-out report](evidence/c2_suite/c2_ind01/p1_summary/p1_final_summary.md) · [Development controls](evidence/c2_suite/c2_dev01/p0c_eval/c2_p0c_report.md)
 
-Recal-DP investigates two complementary components for recovering frozen Diffusion Policies after mid-trajectory object slip in long-horizon manipulation:
+After a grasp slips, can a frozen diffusion policy propose an action that recovers the task? Can a world model predict what changes when the robot tries different actions from that same state?
 
-1. **C1 — Diverse Recovery Action Proposals**: Expanding post-alarm action coverage by combining frozen DP resamples, action-space perturbations, and task-agnostic physical recovery primitives under the same candidate budget.
-2. **C2 — Post-Slip World Model Calibration**: Replacing ~15% of expert training windows with unlabeled post-slip transition rollouts under matched architecture, normalization, initialization, and update budgets to improve within-state relative action-consequence prediction.
+- **C1. Recovery coverage.** [Diverse-12](recovery/proposals.py) combines two policy samples, four action perturbations and six physical primitives. [Shared-fork evaluation](recovery/shared_fork.py) compares this pool with twelve ordinary samples using the same simulator snapshot and the same pending action queue. Coverage counts an episode if any available branch succeeds.
+- **C2. Action-conditioned prediction.** [Post-slip calibration](recovery/c2_train_collect.py) replaces 77 of 512 expert windows per update with unlabeled post-slip transitions. The expert and calibrated models share initialization, normalization and update budgets. [Evaluation](recovery/c2_metrics.py) measures how well each model predicts relative changes across actions at the same fork.
 
----
+## Verify archived results
 
-## Standalone Verification (No GPU / Weights Required)
-
-This repository includes lightweight read-only P1 evidence (`evidence/`) and cryptographic checksums (`docs/p1_sources.sha256`, `MANIFEST.sha256`). With Python 3.10+ only, you can verify all source digests and recompute the main P1 results from per-episode JSON records:
+Python 3.10+ and the standard library suffice. These commands verify file hashes and recompute the headline metrics from saved records. They do not train a policy or rerun a simulator.
 
 ```bash
 git clone https://github.com/Crescentum/Recal-DP.git
@@ -21,13 +19,11 @@ python3 study.py summary --json
 python3 study.py map
 ```
 
----
-
 ## Held-Out P1 Results (LIBERO-5 & LIBERO-9)
 
 Both held-out LIBERO-10 tasks (`libero5`: book-to-caddy, `libero9`: mug-to-microwave) use initial states `0..24` strictly for model selection / alarm threshold calibration / post-slip training data collection, and initial states `25..49` for one-shot held-out evaluation under deterministic OSMesa rendering.
 
-### C1: Candidate Coverage (50 Perturbed Episodes, Same ForkState)
+### C1. Oracle candidate coverage (50 Perturbed Episodes, Same ForkState)
 
 | Task | N | Alarms | Vanilla FIFO | DP-12 + FIFO | Diverse-12 + FIFO | Paired W / L | $\Delta$ (pp) | Exact McNemar $p$ |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
@@ -35,73 +31,30 @@ Both held-out LIBERO-10 tasks (`libero5`: book-to-caddy, `libero9`: mug-to-micro
 | LIBERO-9 | 25 | 20 | 12 / 25 | 17 / 25 | **20 / 25** | 3 / 0 | +12.0 | 0.2500 |
 | **Pooled** | **50** | **38** | **14 / 50** | **23 / 50** | **38 / 50** | **15 / 0** | **+30.0** | **0.000061** |
 
-### C2: Action-Consequence Prediction (Post-Override Forks, Visual K8 RelDiff MSE, 3 Matched Seeds)
+### C2. Action-consequence prediction (Post-Override Forks, Visual K8 RelDiff MSE, 3 Matched Seeds)
 
 | Task | Post-Ov Forks | Expert $\to$ Post-Slip RelDiff MSE | Paired $\Delta$ & 95% Bootstrap CI | Rel. Reduction | Single-Action MSE |
 |---|---:|---|---|---:|---|
-| LIBERO-5 | 15 | 1.1874 $\to$ **0.9013** | -0.2861 `[-0.368, -0.205]` | **-24.09%** | 1.6004 $\to$ 0.9710 |
-| LIBERO-9 | 17 | 0.7929 $\to$ **0.5265** | -0.2665 `[-0.306, -0.223]` | **-33.61%** | 0.7919 $\to$ 0.4325 |
-| **Equal-Task Mean** | **32** | **0.9902 $\to$ 0.7139** | **-0.2763 `[-0.322, -0.229]`** | **-28.85%** | **1.1961 $\to$ 0.7017** |
+| LIBERO-5 | 15 | 1.1874 $\to$ **0.9013** | -0.2861 `[-0.368, -0.205]` | **24.09%** | 1.6004 $\to$ 0.9710 |
+| LIBERO-9 | 17 | 0.7929 $\to$ **0.5265** | -0.2665 `[-0.306, -0.223]` | **33.61%** | 0.7919 $\to$ 0.4325 |
+| **Equal-Task Mean** | **32** | **0.9902 $\to$ 0.7139** | **-0.2763 `[-0.322, -0.229]`** | **28.85%** | **1.1961 $\to$ 0.7017** |
 
-> **Scope Note**: C1 reports same-fork candidate-pool coverage (Oracle upper bound). Under single-intervention execution on the same 50 episodes, a fixed global 5-NN selector achieves `52.7%` (Post-Slip 3-seed mean, vs. `43.3%` Expert) and the fixed reverse-open primitive achieves `60.0%`. C2 measures action-conditioned dynamics accuracy within each fork and is evaluated separately from downstream online selection.
-
----
-
-## Repository Structure
-
-```text
-Recal-DP/
-├── recal_dp/          # Core Diffusion Policy, visual encoder, LIBERO/Robomimic perturbation envs, and world model
-│   ├── controller/    # Execution wrappers and surprise monitor interfaces
-│   ├── env/           # LIBERO & Robomimic adapters with physics-triggered slip / impulse perturbations
-│   ├── models/        # Multi-view ResNet-18 Spatial-Softmax encoder & multi-horizon forward world model
-│   └── policy/        # Visual / low-dim Diffusion Policy architectures
-├── recovery/          # C1 diverse recovery proposals, C2 post-slip calibration & evaluation, and P1 workflow
-├── scripts/           # Official execution scripts (C1, C2, P1 workflow, environment activation, replay utilities)
-├── tests/             # Protocol, statistical, anti-leakage, and workflow unit tests
-├── docs/              # Paper-to-code map, reproduction runbook, P1 & P0-C reports, and source checksums
-├── evidence/          # Lightweight P1 read-only JSON/MD records (~2.1 MB; no checkpoints or trajectories)
-├── patches/           # Compatibility patches for upstream diffusion_policy and LIBERO
-├── study.py           # Zero-dependency standalone verification entry point
-├── MANIFEST.sha256    # SHA-256 manifest for standalone evidence/
-└── requirements.txt   # Python dependencies
-```
+> **Online interpretation.** C1 reports same-fork candidate-pool coverage (Oracle upper bound). Under single-intervention execution on the same 50 episodes, a fixed global 5-NN selector achieves `52.7%` (Post-Slip 3-seed mean, vs. `43.3%` Expert) and the fixed reverse-open primitive achieves `60.0%`. C2 measures action-conditioned dynamics accuracy within each fork and is evaluated separately from downstream online selection.
 
 ---
 
-## Environment Setup & Unit Tests
+## Reproduce the experiments
 
-Install dependencies into a Python 3.10 environment (see [docs/RUNBOOK.md](docs/RUNBOOK.md) and [docs/cluster_versions.txt](docs/cluster_versions.txt) for exact CUDA / MuJoCo / OSMesa / LIBERO setup):
+The [runbook](docs/RUNBOOK.md) covers Linux and CUDA setup, upstream revisions, dataset preparation, training, calibration and paired evaluation. The release includes per-episode records and aggregate reports. Model checkpoints, raw demonstrations and full simulator trajectories stay outside Git.
 
-```bash
-pip install -r requirements.txt
-# Optional: restore upstream diffusion_policy / robomimic / LIBERO with patches/
-bash scripts/setup_third_party.sh
-```
+| Directory | Contents |
+|---|---|
+| [recal_dp](recal_dp) | Visual policy, encoder training, world model and simulator adapters |
+| [recovery](recovery) | Recovery proposals, paired simulation, calibration, scoring and statistical tests |
+| [scripts](scripts) | Dependency installation, data preparation and Slurm entry points |
+| [tests](tests) | Protocol invariants, data checks and training controls |
+| [evidence](evidence) | Read-only records for the reported results |
 
-Run the unit test suite:
+## License
 
-```bash
-python3 -B -m unittest discover -s tests -p "test_*.py" -v
-```
-
----
-
-## Documentation
-
-- **[docs/CODE_MAP.md](docs/CODE_MAP.md)** — Mapping from paper sections, figures, and tables to exact source files and functions.
-- **[docs/RUNBOOK.md](docs/RUNBOOK.md)** — Step-by-step instructions for standalone verification and full end-to-end reproduction (C1, C2, P1).
-- **[docs/P1_REPORT.md](docs/P1_REPORT.md)** — Complete held-out LIBERO-5 & LIBERO-9 evaluation report (event funnel, C1/C2 gates, per-seed results).
-- **[docs/P0C_REPORT.md](docs/P0C_REPORT.md)** — Development-set data-source control (Post-Slip vs. Normal-Explore on LIBERO-2 & LIBERO-3).
-
----
-
-## Citation
-
-```bibtex
-@article{recaldp2026,
-  title   = {Diverse Recovery Actions and Post-Slip World Model Calibration for Diffusion Policies in Long-Horizon Robot Manipulation},
-  author  = {Anonymous Authors},
-  year    = {2026}
-}
-```
+The original code is available under the [MIT License](LICENSE). Third-party code, datasets and assets retain their respective licenses.

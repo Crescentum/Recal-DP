@@ -224,7 +224,7 @@ def main():
 
     torch.manual_seed(args.seed)
     np.random.seed(args.seed)
-    root = Path(os.environ.get("HSDP_ROOT", str(Path(__file__).resolve().parents[1])))
+    root = Path(os.environ.get("RECAL_DP_ROOT", str(Path(__file__).resolve().parents[1])))
     device = torch.device(args.device)
     horizons = (1, 4, 8)
 

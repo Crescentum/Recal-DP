@@ -43,7 +43,7 @@ class C1SuiteTests(unittest.TestCase):
         paths = []
         with patch.object(run, "digest", side_effect=lambda p: paths.append(p.name) or "test"):
             run.source_hash()
-        self.assertTrue({"c1_protocol.py","c1_reverse_ablation.py","stage2_collect.py"} <= set(paths))
+        self.assertTrue({"c1_protocol.py","c1_reverse_ablation.py","shared_fork.py"} <= set(paths))
         self.assertFalse({"a3_step1_audit.py","c1_metrics.py","run_c1_suite.sh"} & set(paths))
 
     def test_missing_training_prompt(self):
@@ -158,4 +158,3 @@ class C1SuiteTests(unittest.TestCase):
             path.unlink()
             with self.assertRaises(FileNotFoundError):
                 metrics.load_group(d)
-

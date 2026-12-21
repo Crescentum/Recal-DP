@@ -154,40 +154,12 @@ def report(dirs):
     return out
 
 
-def legacy():
-    ROOT = Path(__file__).resolve().parents[1]
-    RUNS = {
-        "L2": "stage2b_validation/libero2_slip_1121460",
-        "L3": "stage2b_validation/libero3_slip_1121461",
-        "L4_impulse": "stage2b_validation/libero4_eef_impulse_1121462",
-        "L4_slip": "stage2_validation/libero4_1121253",
-        "L8": "stage2_validation/libero8_1121254",
-        "ToolHang": "stage2_validation/tool_hang_1121252",
-    }
-    out = {}
-    for name, rel in RUNS.items():
-        d = ROOT/"results"/rel
-        cfg = read(d/"config.json")
-        seeds = list(range(cfg["start"], cfg["start"]+cfg["n"]))
-        if name == "L4_impulse":
-            seeds = list(range(25, 41))
-        out[name] = {}
-        for mode in cfg["modes"]:
-            rows = [read(d/f"{s}_{mode}.json") for s in seeds]
-            require(all((r["task"], r["seed"], r["mode"]) == (cfg["task"], s, mode)
-                        for s, r in zip(seeds, rows)), "Legacy metadata mismatch")
-            out[name][mode] = analyze(rows, mechanism=False)
-    return out
-
-
 if __name__ == "__main__":
     p = argparse.ArgumentParser(description=__doc__)
-    p.add_argument("dirs", nargs="*", type=Path)
-    p.add_argument("--legacy", action="store_true")
+    p.add_argument("dirs", nargs="+", type=Path)
     p.add_argument("--out", type=Path)
     args = p.parse_args()
-    require(bool(args.dirs) != args.legacy, "Choose --legacy or completed C1 task directories")
-    payload = json.dumps(legacy() if args.legacy else report(args.dirs), indent=2, allow_nan=False)
+    payload = json.dumps(report(args.dirs), indent=2, allow_nan=False)
     if args.out:
         args.out.parent.mkdir(parents=True, exist_ok=True)
         with args.out.open("x") as f:

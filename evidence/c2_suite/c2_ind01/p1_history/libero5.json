@@ -2,17 +2,17 @@
   "task": "libero5",
   "calibration_sha": "5ab76f1d03bf1f94136b3c7a9aff8821a86c320c0c8926d73abffc0ffa8039bb",
   "test_exposed": false,
-  "evidence": "Reviewed 2026-12-19T09:20:28Z | baseline_dp_eval=0..19 (final 0..24) | calibration=0..24 (usable_slip=25, tau=11.4415) | historical_file_hits=4 | c1_test_preexisted=False | reviewer_note: libero5, pre-collection review on 2026-12-19. Examined Final and Final2 results and log filenames and searched available JSON, JSONL, text and log content for task IDs/names. The Final libero_10_stage_stats.json hits for tasks 5 and 9 summarize demos. The Final2 phase2_b0_b3_report all_libero_5 group contains L2/L3/L4 impulse/L4 slip/L8 only. The current baseline logs contain 5x20 periodic and 1x25 final evaluation episodes and eval_closed_loop uses zero-based indices. No prior evaluation or selection on libero5 indices 25..49 found in these records. Scope is the available project records.",
+  "evidence": "Reviewed 2026-12-19T09:20:28Z | baseline_dp_eval=0..19 (final 0..24) | calibration=0..24 (usable_slip=25, tau=11.4415) | historical_file_hits=4 | c1_test_preexisted=False | reviewer_note: libero5, pre-collection review on 2026-12-19. Examined both project directories for results and log filenames and searched available JSON, JSONL, text and log content for task IDs/names. The Final libero_10_stage_stats.json hits for tasks 5 and 9 summarize demos. The phase2_b0_b3_report all_libero_5 group contains L2/L3/L4 impulse/L4 slip/L8 only. The current baseline logs contain 5x20 periodic and 1x25 final evaluation episodes and eval_closed_loop uses zero-based indices. No prior evaluation or selection on libero5 indices 25..49 found in these records. Scope is the available project records.",
   "reviewed_utc": "2026-12-19T09:20:28.624513+00:00",
   "baseline_eval_counts": [
     20,
     25
   ],
   "historical_file_hits": [
-    "/public/home/yangyx2023/CS290U/Final2/logs/c1_p1_l5_1127412.err",
-    "/public/home/yangyx2023/CS290U/Final2/logs/c1_p1_l5_1127412.out",
-    "/public/home/yangyx2023/CS290U/Final2/logs/p1_cal_libero5_1135628.err",
-    "/public/home/yangyx2023/CS290U/Final2/logs/p1_cal_libero5_1135628.out"
+    "logs/c1_p1_l5_1127412.err",
+    "logs/c1_p1_l5_1127412.out",
+    "logs/p1_cal_libero5_1135628.err",
+    "logs/p1_cal_libero5_1135628.out"
   ],
   "c1_test_preexisted": false
 }
