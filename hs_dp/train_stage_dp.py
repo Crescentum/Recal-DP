@@ -2,7 +2,7 @@
 # -*- coding: utf-8 -*-
 """
 [Member B - Task B2/B4/B5]
-Standalone Training Script for Low-Level Stage-Conditioned Diffusion Policy (with 10% Null-Stage Dropout).
+Standalone Training Script for Low-Level Stage-Conditioned Diffusion Policy (with CFSG Dropout).
 Trains on annotated Robomimic HDF5 (Square / Can, PH / MH) and saves EMA weights + normalizer.
 """
 import argparse
@@ -36,7 +36,7 @@ def main():
     parser.add_argument("--batch_size", type=int, default=256)
     parser.add_argument("--lr", type=float, default=1e-4)
     parser.add_argument("--stage_drop_prob", type=float, default=0.1)
-    parser.add_argument("--guidance_scale", type=float, default=1.0)
+    parser.add_argument("--guidance_scale", type=float, default=1.5)
     parser.add_argument("--save_every", type=int, default=100)
     parser.add_argument("--device", default="cuda:0" if torch.cuda.is_available() else "cpu")
     parser.add_argument("--seed", type=int, default=42)

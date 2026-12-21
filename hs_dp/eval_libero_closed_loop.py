@@ -155,7 +155,7 @@ def load_lowdim_models(
         n_obs_steps=2,
         num_inference_steps=16,
         stage_drop_prob=float(ll_args.get("stage_drop_prob", 0.1)),
-        guidance_scale=float(ll_args.get("guidance_scale", 1.0)),
+        guidance_scale=float(ll_args.get("guidance_scale", 1.5)),
     )
     state_dict = ll_data.get("ema_policy_state_dict", ll_data["policy_state_dict"])
     policy.load_state_dict(state_dict, strict=True)
@@ -233,7 +233,7 @@ def load_visual_models(
         n_obs_steps=2,
         num_inference_steps=16,
         stage_drop_prob=float(ll_args.get("stage_drop_prob", 0.1)),
-        guidance_scale=float(ll_args.get("guidance_scale", 1.0)),
+        guidance_scale=float(ll_args.get("guidance_scale", 1.5)),
     )
     state_dict = ll_data.get("ema_policy_state_dict", ll_data["policy_state_dict"])
     policy.load_state_dict(state_dict, strict=True)
@@ -606,7 +606,7 @@ def evaluate_loaded_models(hl_net, policy, args, tinfo: Optional[Dict] = None, w
     }
     out_json = out_dir / f"eval_{args.suite}_task{args.task_id}_{args.modality}_{args.variant}_{args.perturbation}_w{guidance_scale}{args.tag_suffix}.json"
     out_json.write_text(json.dumps(summary, indent=2), encoding="utf-8")
-    if (abs(guidance_scale - 1.0) < 1e-6 or args.variant == "ablation2_no_cfsg") and not args.tag_suffix:
+    if (abs(guidance_scale - 1.25) < 1e-6 or args.variant == "ablation2_no_cfsg") and not args.tag_suffix:
         canon = out_dir / f"eval_{args.suite}_task{args.task_id}_{args.modality}_{args.variant}_{args.perturbation}.json"
         canon.write_text(json.dumps(summary, indent=2), encoding="utf-8")
     print(f"[LIBERO Eval] Success Rate = {success_rate*100:.1f}% ({summary['successes']}/{len(ep_records)}) | RB={summary['avg_rollbacks_per_ep']:.2f} | Triggers={agg_triggers} | Subgoals = {subgoal_rates} | Saved -> {out_json}")

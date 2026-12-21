@@ -1,9 +1,11 @@
 #!/bin/bash
+#SBATCH --account=mayuexin-critical
 #SBATCH --partition=critical
 #SBATCH --nodes=1
 #SBATCH --ntasks=1
 #SBATCH --cpus-per-task=8
 #SBATCH --gres=gpu:1
+#SBATCH --exclude=ai_gpu28,ai_gpu29,ai_gpu30,ai_gpu31,ai_gpu32,ai_gpu33
 #SBATCH --time=12:00:00
 #SBATCH --output=logs/%x_%j.out
 #SBATCH --error=logs/%x_%j.err

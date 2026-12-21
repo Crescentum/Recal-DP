@@ -1,0 +1,26 @@
+{
+  "task": "libero5",
+  "seed": 41,
+  "mode": "slip",
+  "perturbation": "slip",
+  "reset": {
+    "scene": "f6c954dcaa1a21ab6e5e28dc3c8c493e8e4d27d1d4a4ae35e040e3cc4c66372f",
+    "obs": "487b5249d6ee137d42e0eed4a9ef07d0571516fed9626fb2392f9d5097559600",
+    "physics": "c0cb85c5663344f50e90f2ad0fe4cd4208520f8d273d61c330f970a3b1e43c6d"
+  },
+  "limit": 670,
+  "config_sha": "b7f0d7f870998a8bec11442e83f0a943e2d3e9b968427046ad874b0ca4a1df00",
+  "intervention": null,
+  "verified": false,
+  "trigger_mode": "falling_edge",
+  "threshold": 11.4415,
+  "prefix": "d447ef88dc5f07cdc97f1d4488bcef7dfe0744b314cd336a3a3852294a637861",
+  "onset": 80,
+  "continued": {
+    "success": false,
+    "steps": 670,
+    "scheduled_onset": 80,
+    "actual_perturbation_step": 80,
+    "actual_perturbed": true
+  }
+}

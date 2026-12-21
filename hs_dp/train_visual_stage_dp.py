@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""Trainer for Visual Low-Level Stage-Conditioned Diffusion Policy (ResNet-18 + Spatial Softmax + Stage Conditioning)."""
+"""Trainer for Visual Low-Level Stage-Conditioned Diffusion Policy (ResNet-18 + Spatial Softmax + CFSG)."""
 
 from __future__ import annotations
 
@@ -36,7 +36,7 @@ def main() -> None:
     parser.add_argument("--obs_feat_dim", type=int, default=256)
     parser.add_argument("--num_kp", type=int, default=32)
     parser.add_argument("--stage_drop_prob", type=float, default=0.1)
-    parser.add_argument("--guidance_scale", type=float, default=1.0)
+    parser.add_argument("--guidance_scale", type=float, default=1.5)
     parser.add_argument("--pretrained_vision", action="store_true")
     parser.add_argument("--share_rgb_backbone", action="store_true")
     parser.add_argument("--save_every", type=int, default=50)

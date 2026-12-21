@@ -44,3 +44,13 @@ wandb/
 
 # Additional third-party benchmark repos (LIBERO)
 third_party/
+
+/results/
+
+# Also ignore cluster symlinks (Git trailing-slash rules only match directories)
+/.runtime_cache
+/checkpoints
+/data
+/env
+/logs
+/results

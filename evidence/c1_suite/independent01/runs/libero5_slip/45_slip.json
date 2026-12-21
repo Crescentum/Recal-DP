@@ -1,0 +1,222 @@
+{
+  "task": "libero5",
+  "seed": 45,
+  "mode": "slip",
+  "perturbation": "slip",
+  "reset": {
+    "scene": "1f8fd1a8846bfc8348d1a9919a1edbda89ad03900c3de0ede0f1ea1cb7e0786d",
+    "obs": "1fee9212a0e901e221e1b95bf90ee9b06831755db4bc458b251c323604f4b240",
+    "physics": "c8bb6a09dfdc337ea9bb39f5d173dfe0a036d293cf8f5b9f1d3492d36641d319"
+  },
+  "limit": 670,
+  "config_sha": "b7f0d7f870998a8bec11442e83f0a943e2d3e9b968427046ad874b0ca4a1df00",
+  "intervention": 82,
+  "verified": true,
+  "trigger_mode": "falling_edge",
+  "threshold": 11.4415,
+  "first_alarm": 79,
+  "onset": 73,
+  "override_remaining": 0,
+  "prefix": "a3d32d5ff431710bb7846ee90f226e7ec28a93d493084fb1f367a35cccb34dd2",
+  "queue": 6,
+  "state_sha256": "3d82a66cbaf35f1c4b3bd99dc2a4b9f193a5fc1f664f0b636a5a2450c7a71588",
+  "dp12_candidates": [
+    {
+      "success": false,
+      "steps_from_fork": 588,
+      "name": "dp_0"
+    },
+    {
+      "success": false,
+      "steps_from_fork": 588,
+      "name": "dp_1"
+    },
+    {
+      "success": false,
+      "steps_from_fork": 588,
+      "name": "dp_2"
+    },
+    {
+      "success": false,
+      "steps_from_fork": 588,
+      "name": "dp_3"
+    },
+    {
+      "success": false,
+      "steps_from_fork": 588,
+      "name": "dp_4"
+    },
+    {
+      "success": false,
+      "steps_from_fork": 588,
+      "name": "dp_5"
+    },
+    {
+      "success": false,
+      "steps_from_fork": 588,
+      "name": "dp_6"
+    },
+    {
+      "success": false,
+      "steps_from_fork": 588,
+      "name": "dp_7"
+    },
+    {
+      "success": false,
+      "steps_from_fork": 588,
+      "name": "dp_8"
+    },
+    {
+      "success": false,
+      "steps_from_fork": 588,
+      "name": "dp_9"
+    },
+    {
+      "success": false,
+      "steps_from_fork": 588,
+      "name": "dp_10"
+    },
+    {
+      "success": false,
+      "steps_from_fork": 588,
+      "name": "dp_11"
+    }
+  ],
+  "div12_candidates": [
+    {
+      "success": false,
+      "steps_from_fork": 588,
+      "name": "dp_0",
+      "family": "dp_base",
+      "shared_with": "dp12_0"
+    },
+    {
+      "success": false,
+      "steps_from_fork": 588,
+      "name": "dp_1",
+      "family": "dp_base",
+      "shared_with": "dp12_1"
+    },
+    {
+      "success": false,
+      "steps_from_fork": 588,
+      "name": "noisy_s04_a",
+      "family": "dp_noisy",
+      "shared_with": null
+    },
+    {
+      "success": false,
+      "steps_from_fork": 588,
+      "name": "noisy_s04_open",
+      "family": "dp_noisy",
+      "shared_with": null
+    },
+    {
+      "success": false,
+      "steps_from_fork": 588,
+      "name": "noisy_s08_a",
+      "family": "dp_noisy",
+      "shared_with": null
+    },
+    {
+      "success": true,
+      "steps_from_fork": 114,
+      "name": "neg_fifo_repel",
+      "family": "dp_noisy",
+      "shared_with": null
+    },
+    {
+      "success": true,
+      "steps_from_fork": 192,
+      "name": "prim_retreat_open",
+      "family": "primitives",
+      "shared_with": null
+    },
+    {
+      "success": false,
+      "steps_from_fork": 588,
+      "name": "prim_lift_hold",
+      "family": "primitives",
+      "shared_with": null
+    },
+    {
+      "success": false,
+      "steps_from_fork": 588,
+      "name": "prim_descend_grasp",
+      "family": "primitives",
+      "shared_with": null
+    },
+    {
+      "success": false,
+      "steps_from_fork": 588,
+      "name": "prim_retract_xy",
+      "family": "primitives",
+      "shared_with": null
+    },
+    {
+      "success": true,
+      "steps_from_fork": 149,
+      "name": "prim_pause_settle",
+      "family": "primitives",
+      "shared_with": null
+    },
+    {
+      "success": false,
+      "steps_from_fork": 588,
+      "name": "prim_reverse_cmd",
+      "family": "primitives",
+      "shared_with": null
+    }
+  ],
+  "continued": {
+    "success": false,
+    "steps_from_fork": 588,
+    "scheduled_onset": 73,
+    "actual_perturbation_step": 73,
+    "actual_perturbed": true
+  },
+  "dp12_oracle": false,
+  "div12_oracle": true,
+  "controls": {
+    "forward_open": {
+      "success": true,
+      "steps_from_fork": 154
+    },
+    "forward_keep": {
+      "success": false,
+      "steps_from_fork": 588
+    },
+    "pause_keep": {
+      "success": false,
+      "steps_from_fork": 588
+    },
+    "reverse_keep": {
+      "success": false,
+      "steps_from_fork": 588
+    }
+  },
+  "before_rng_sha256": "5f3d73d134f1e04b338273fd7b12743ca48e214147789776af4f8d6898cdf5be",
+  "tail_rng_sha256": "ab8604a354f09baaabf995b46a854a0b2c2c95daff57960b10c9335c76c43428",
+  "last_cmd": [
+    0.030839864164590836,
+    -0.08489980548620224,
+    0.16533268988132477,
+    0.0066154394298791885,
+    0.023599375039339066,
+    -0.0668761357665062,
+    0.9911901354789734
+  ],
+  "reference_cmd": [
+    0.030839864164590836,
+    -0.08489980548620224,
+    0.16533268988132477,
+    0.0066154394298791885,
+    0.023599375039339066,
+    -0.0668761357665062,
+    0.9911901354789734
+  ],
+  "reference_source": "last_cmd",
+  "grip_distinct": true,
+  "translation_distinct": true,
+  "npz_sha256": "9a3e99e0f022658c1900e5e15c98fc0ac1c1f464871e1aa2b9f1aa9dd59c5349"
+}

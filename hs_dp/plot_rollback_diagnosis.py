@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-r"""
+"""
 [Member D - Task D5]
 Plots the Dual-Y-Axis Failure Recovery Trajectory Figure:
   - Left Y-axis : Predicted Intra-Stage Progress \hat{g}_t in [0, 1]

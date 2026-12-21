@@ -1,0 +1,50 @@
+{
+  "task": "libero5",
+  "seed": 123,
+  "arms": [
+    "expert",
+    "post_slip"
+  ],
+  "init_sha256": "ff08af3b9ff5956759663bcf6669573a2d42270a3884b0975c18c93ee63487c4",
+  "updates": 1440,
+  "epoch": 80,
+  "batch_size": 512,
+  "selection": "fixed_final",
+  "n_clean_tr": 8147,
+  "ood_seeds": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15,
+    16,
+    17,
+    18,
+    19
+  ],
+  "validation_ood_seeds": [
+    9,
+    14,
+    15
+  ],
+  "n_ood_tr": 1564,
+  "encoder_sha256": "f69a63a3a54ace968157d9bfbd128ba535d31294a6f6e92e9ec23151f0bf87dc",
+  "post_slip_source_sha256": "2bb99c750ea043480f6272b65e4e4a1ae4467fec1c9e21a1428c49d1e85a868f",
+  "normal_explore_source_sha256": null,
+  "budget_balanced": false,
+  "weights": {
+    "expert": "adb48f40dd87eba1be4ccbb945a0ad16a0ce721be3c03bfa8264cb7f5b26054b",
+    "post_slip": "0efbda4c073e3e228f191dc7ea925ed879fc95faeae24374e29587f09eb108e1"
+  }
+}

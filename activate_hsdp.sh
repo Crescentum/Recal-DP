@@ -4,6 +4,8 @@
 export HSDP_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 export PATH="$HSDP_ROOT/env/hsdp/bin:/opt/slurm/26.05.4/bin:$PATH"
 export PYTHONPATH="$HSDP_ROOT/diffusion_policy:$HSDP_ROOT/robomimic:$HSDP_ROOT:$PYTHONPATH"
+export PYTHONPATH="$HSDP_ROOT:$HSDP_ROOT/third_party/LIBERO:$PYTHONPATH"
+export PYTHONDONTWRITEBYTECODE=1
 
 # Clean LD_LIBRARY_PATH and expose torch/lib + env/lib so oneMKL dynamic dispatcher finds libtorch_cpu.so
 TORCH_LIB="$HSDP_ROOT/env/hsdp/lib/python3.10/site-packages/torch/lib"

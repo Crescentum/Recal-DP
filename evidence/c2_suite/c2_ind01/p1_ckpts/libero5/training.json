@@ -1,0 +1,17 @@
+{
+  "task": "libero5",
+  "weights": {
+    "dp": "78eaaf9c4a5682b21f8cad856e312a6945ad4859bb3d6694b6f961a1851732e0",
+    "encoder": "f69a63a3a54ace968157d9bfbd128ba535d31294a6f6e92e9ec23151f0bf87dc",
+    "wm": "a62cf16d18a782ead6ffaa6ffc8ade2ecc29ec85926f938fa6c54b560f95dd95"
+  },
+  "arms": [
+    "expert",
+    "post_slip"
+  ],
+  "post_slip": "2bb99c750ea043480f6272b65e4e4a1ae4467fec1c9e21a1428c49d1e85a868f",
+  "normal_explore": null,
+  "budget": null,
+  "split_seed": 42,
+  "trainer": "c20c8a42178b68c62cc288aad4a8d801b65fe4532d825d7ac111e7b39cd93fff"
+}
