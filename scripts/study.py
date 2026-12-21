@@ -1,4 +1,4 @@
-"""Read-only paper checks. Python 3.10+, no external packages or scheduler."""
+"""Read-only verification of archived outcomes. Only --bootstrap needs NumPy."""
 import argparse
 import hashlib
 import json
@@ -87,20 +87,23 @@ def coverage(rows):
     for row in rows.values():
         o = outcomes(row)
         counts.update(o)
+        counts["alarms"] += int(row["intervention"] is not None)
         counts["wins"] += int(o["diverse"] > o["dp"])
         counts["losses"] += int(o["diverse"] < o["dp"])
     return dict(counts, n=len(rows), p=p_exact(counts["wins"], counts["losses"]))
 
 
-def prediction(rows, saved):
+def prediction(rows, saved, arms=ARMS):
     # Pair by task, initial state and training seed, never by list position.
     eligible = {i for i, r in rows.items() if r["intervention"] is not None
                 and r["onset"] >= 0 and r["intervention"] >= r["onset"]
                 and r["override_remaining"] == 0}
-    means, chosen = {}, {}
+    means, factual, chosen, vectors = {}, {}, {}, {}
     require(saved.keys() == set(SEEDS), "Training seed mismatch")
-    for arm in ARMS:
-        values = {i: [] for i in eligible}
+    require(eligible, "No post-override forks")
+    for arm in arms:
+        values = {i: [] for i in sorted(eligible)}
+        singles = []
         totals = []
         for seed in SEEDS:
             episodes = saved[seed][arm]["perturbed"]["per_episode"]
@@ -116,14 +119,77 @@ def prediction(rows, saved):
                     v = e["div12_exo_k8_rel_diff_mse"]
                     require(math.isfinite(v) and v >= 0, "Invalid error")
                     values[i].append(v)
+                    single = e["div12_exo_k8_factual_mse"]
+                    require(math.isfinite(single) and single >= 0, "Invalid factual MSE")
+                    singles.append(single)
+                require(e["top1_13_success"] in (0, 1), "Invalid selection")
             totals.append(sum(e["top1_13_success"] for e in episodes))
+        vectors[arm] = values
+        factual[arm] = fmean(singles)
         means[arm] = fmean(fmean(v) for v in values.values())
         chosen[arm] = fmean(totals) / len(IDS)
     pct = 100 * (1 - means["post_slip"] / means["expert"])
-    return dict(means, n=len(eligible), reduction_pct=pct, selection=chosen)
+    result = dict(means, n=len(eligible), reduction_pct=pct, selection=chosen, factual_mse=factual)
+    if "normal_explore" in means:
+        result["vs_normal_pct"] = 100 * (1 - means["post_slip"] / means["normal_explore"])
+        result["normal_vs_expert_pct"] = 100 * (1 - means["normal_explore"] / means["expert"])
+    return result, vectors
 
 
-def summarize(base):
+def development(base):
+    archive = load(base/"development.json")
+    ranges = {
+        "libero2_slip": (25, 50), "libero3_slip": (25, 50),
+        "libero4_slip": (25, 41), "libero4_eef_impulse": (25, 41),
+        "libero2_slip_pilot": (25, 50), "libero3_slip_pilot": (25, 50),
+        "libero8_slip": (25, 41), "tool_hang_slip": (600000, 600030),
+    }
+    require(archive["runs"].keys() == ranges.keys(), "Development run list changed")
+    results, estimates, vectors = {}, {}, {}
+    for name, bounds in ranges.items():
+        source = archive["runs"][name]
+        rows = {}
+        for item in source["rows"]:
+            i = item["seed"]
+            require(i not in rows, f"{name}: duplicate state {i}")
+            row = dict(item, continued={"success": item["fifo"]})
+            size = 0 if item["intervention"] is None else 12
+            for key in ("dp12", "div12"):
+                require(len(item[key]) == size, f"{name}/{i}: invalid {key} branch count")
+                row[key+"_candidates"] = [
+                    {"name": NAMES[j] if key == "div12" else f"dp_{j}", "success": value}
+                    for j, value in enumerate(item[key])
+                ]
+            rows[i] = row
+        require(rows.keys() == set(range(*bounds)), f"{name}: missing or extra states")
+        results[name] = dict(coverage(rows), protocol=source["protocol"])
+        if name in ("libero2_slip", "libero3_slip"):
+            task = name.split("_")[0]
+            saved = {seed: {arm: {"perturbed": {"per_episode": records}}
+                            for arm, records in arms.items()}
+                     for seed, arms in archive["predictions"][task].items()}
+            estimates[task], vectors[task] = prediction(rows, saved, ARMS+("normal_explore",))
+    means = {key: fmean(v[key] for v in estimates.values()) for key in
+             ("expert", "normal_explore", "post_slip", "reduction_pct", "vs_normal_pct",
+              "normal_vs_expert_pct")}
+    return dict(coverage=results, prediction=estimates, equal_task=means), vectors
+
+
+def intervals(vectors, reference):
+    # Reuse the same training-seed pairing, RNG and resample order as C2 evaluation.
+    if str(ROOT) not in sys.path:
+        sys.path.insert(0, str(ROOT))
+    from recovery.bootstrap import paired_seed_averaged_bootstrap
+
+    def arm(key):
+        return {t: v[key] for t, v in vectors.items()}
+
+    stats = paired_seed_averaged_bootstrap(arm(reference), arm("post_slip"), n_boot=10000, seed=0)
+    return {k: {f: v[f] for f in ("diff_b_minus_a", "diff_ci95")}
+            for k, v in dict(stats["per_task"], equal_task=stats["equal_task_weighted"]).items()}
+
+
+def summarize(base, bootstrap=False):
     c1 = base/"c1_suite"/"independent01"
     c2 = base/"c2_suite"/"c2_ind01"
     ref = load(c1/"summary_libero5_slip-libero9_slip.json")
@@ -140,7 +206,7 @@ def summarize(base):
                     f"{task} history digest mismatch")
     contrast = report["contrasts"]["post_slip_vs_expert"]["perturbed__main_post_override"]
     primary = contrast["div12_exo_k8_rel_diff_mse"]
-    results, pooled = {}, {}
+    results, pooled, vectors = {}, {}, {}
     for task in TASKS:
         folder = c1/"runs"/f"{task}_slip"
         data = {}
@@ -153,7 +219,7 @@ def summarize(base):
                 require(data[mode][name] == correct[label], f"{task}/{mode}/{name}")
             if mode == "slip":
                 pooled.update({(task,i): r for i,r in rows.items()})
-                d = prediction(rows, report["per_task_per_seed"][task])
+                d, vectors[task] = prediction(rows, report["per_task_per_seed"][task])
                 expected = primary["per_task"][task]
                 # Per-episode values in the exported report have six decimal places.
                 require(d["n"] == expected["n_initial_states"] and
@@ -167,25 +233,35 @@ def summarize(base):
     reduction = fmean(d["prediction"]["reduction_pct"] for d in results.values())
     require(abs(reduction - primary["equal_task_weighted"]["rel_reduction_pct"]) < 0.0002,
             "Equal-task reduction mismatch")
-    return dict(tasks=results, pooled_slip=totals, mean_reduction_pct=reduction)
+    dev, dev_vectors = development(base)
+    result = dict(tasks=results, pooled_slip=totals, mean_reduction_pct=reduction, development=dev,
+                  selection={a: fmean(d["prediction"]["selection"][a] for d in results.values()) for a in ARMS})
+    if bootstrap:
+        result["intervals"] = intervals(vectors, "expert")
+        dev["vs_normal_intervals"] = intervals(dev_vectors, "normal_explore")
+        dev["vs_expert_intervals"] = intervals(dev_vectors, "expert")
+        for task, stats in result["intervals"].items():
+            saved = primary["equal_task_weighted"] if task == "equal_task" else primary["per_task"][task]
+            require(max(abs(a-b) for a, b in zip(stats["diff_ci95"], saved["diff_ci95"])) < 2e-6,
+                    f"{task}: bootstrap mismatch")
+    return result
 
 
 def main():
     cli = argparse.ArgumentParser(description=__doc__)
     cli.add_argument("command", choices=["summary", "verify", "map"], default="summary", nargs="?")
     cli.add_argument("--json", action="store_true", help="Emit machine-readable output")
+    cli.add_argument("--bootstrap", action="store_true", help="Recompute paired C2 95% intervals with NumPy")
     args = cli.parse_args()
     if args.command == "map":
         print((ROOT/"docs"/"CODE_MAP.md").read_text(encoding="utf-8"))
         return
-    portable = (ROOT/"evidence"/"c1_suite").is_dir()
-    data = ROOT/("evidence" if portable else "results")
+    data = ROOT/"evidence"
     counts = {}
     if args.command == "verify":
         counts["frozen_sources"] = check_files(ROOT, CHECKSUMS / "p1_sources.sha256")
-        if portable:
-            counts["archive_entries"] = check_files(ROOT, CHECKSUMS / "MANIFEST.sha256")
-    result = summarize(data)
+        counts["archive_entries"] = check_files(ROOT, CHECKSUMS / "MANIFEST.sha256")
+    result = summarize(data, args.bootstrap)
     if args.json:
         print(json.dumps(dict(result, checked=counts), indent=2))
         return
@@ -198,6 +274,25 @@ def main():
     print(f"C1 oracle coverage: {t['dp']}/{t['n']} -> {t['diverse']}/{t['n']}"
           f"  wins/losses={t['wins']}/{t['losses']}  exact p={t['p']:.8f}")
     print(f"C2 action difference error: {result['mean_reduction_pct']:.2f}% mean task reduction")
+    print(f"Online 5-NN: expert={result['selection']['expert']:.1%}, "
+          f"post-slip={result['selection']['post_slip']:.1%}, reverse-open={t['reverse']/t['n']:.1%}")
+    dev = result["development"]
+    print("Development coverage | reported separately by protocol")
+    for name, row in dev["coverage"].items():
+        print(f"{name}  n={row['n']}  FIFO={row['fifo']}  DP+FIFO={row['dp']}  "
+              f"Diverse+FIFO={row['diverse']}  gain={100*(row['diverse']-row['dp'])/row['n']:g} pp")
+    for task, v in dev["prediction"].items():
+        print(f"{task}  n={v['n']}  expert={v['expert']:.4f}  normal={v['normal_explore']:.4f}  "
+              f"post-slip={v['post_slip']:.4f}  reduction vs normal={v['vs_normal_pct']:.2f}%")
+    means = dev["equal_task"]
+    print(f"Post-slip reduction: vs expert={means['reduction_pct']:.2f}%, vs normal={means['vs_normal_pct']:.2f}%")
+    if args.bootstrap:
+        for cohort, table in (("P1 vs expert", result["intervals"]),
+                              ("Dev vs normal", dev["vs_normal_intervals"]),
+                              ("Dev vs expert", dev["vs_expert_intervals"])):
+            for name, entry in table.items():
+                lo, hi = entry["diff_ci95"]
+                print(f"{cohort} {name}: delta={entry['diff_b_minus_a']:.4f}, 95% CI [{lo:.3f}, {hi:.3f}]")
     if counts:
         print("Verified:", counts)
 
@@ -205,5 +300,5 @@ def main():
 if __name__ == "__main__":
     try:
         main()
-    except (ValueError, KeyError, OSError, TypeError) as exc:
+    except (ValueError, KeyError, OSError, TypeError, ImportError) as exc:
         sys.exit(f"Check failed: {exc}")

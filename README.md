@@ -11,14 +11,16 @@ We developed the candidate pool and calibration procedure on **LIBERO-2 and LIBE
 
 ## Verify archived results
 
-Python 3.10+ and the standard library suffice. These commands verify file hashes and recompute the held-out P1 metrics from saved records. They do not train a policy or rerun a simulator.
+Python 3.10+ is sufficient to recompute coverage and prediction errors from the archived episode records. The optional bootstrap step uses NumPy. All commands below run on CPU without model weights, demonstrations or a simulator.
 
 ```bash
 git clone https://github.com/Crescentum/Recal-DP.git
 cd Recal-DP
 python3 scripts/study.py verify
 python3 scripts/study.py summary --json
-python3 scripts/study.py map
+# Optional: recompute 95% confidence intervals with 10,000 paired resamples
+python3 -m pip install numpy==1.26.4
+python3 scripts/study.py verify --bootstrap
 ```
 
 ## Held-Out P1 Results (LIBERO-5 & LIBERO-9)
@@ -76,7 +78,7 @@ See the [development protocols](docs/RUNBOOK.md#5-development-controls) for the 
 
 ## Reproduce the experiments
 
-The [runbook](docs/RUNBOOK.md) covers Linux and CUDA setup, upstream revisions, dataset preparation, training, calibration and paired evaluation. The release includes per-episode records and aggregate reports. Model checkpoints, raw demonstrations and full simulator trajectories stay outside Git.
+The [runbook](docs/RUNBOOK.md) covers Linux and CUDA setup, upstream revisions, dataset preparation, training, calibration and paired evaluation. The [development archive](evidence/development.json) and [held-out records](evidence/c1_suite/independent01) support numerical verification. Training and generating new trajectories require external demonstrations and the simulation environment. The repository excludes checkpoints and raw trajectories. New runs can vary across software and hardware configurations.
 
 | Directory | Contents |
 |---|---|

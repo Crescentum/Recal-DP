@@ -2,9 +2,17 @@
 
 ## 1. Check the release
 
-Run `python3 scripts/study.py verify` from the repository root with Python 3.10 or later. It verifies the release sources, archived evidence and links between audit records, reports and the summary. It recomputes C1 outcomes for 50 slip and 50 clean episodes and C2 relative-error reductions from stored per-fork statistics for matched seeds 42, 123 and 456.
+Run `python3 scripts/study.py verify` from the repository root on Python 3.10+. The command checks both manifests, linked audit records and P1 input reports before recomputing results. Use `python3 scripts/study.py summary --json` for the individual counts, selection rates, factual errors and paired tests.
 
-The evidence uses relative paths and refreshed checksums for the redacted records. Original model and collection hashes identify the historical runs. The [release manifests](checksums/) describe the reorganized sources and evidence. Verification uses LF line endings for text files. Start fresh cohort tags for new simulations. The verifier does not reconstruct predictions from raw actions or recompute bootstrap intervals.
+| Source | What can be recomputed |
+|---|---|
+| P1 episode files | Paired C1 outcomes on 50 slip and 50 clean episodes, including untriggered episodes |
+| P1 per-seed predictions | C2 errors over 32 post-override forks, selection success and equal-task reductions |
+| [Development records](../evidence/development.json) | Eight separate C1 conditions and the P0-C three-arm comparison on 31 post-override forks |
+
+For the intervals printed in the README, install `numpy==1.26.4` and run `python3 scripts/study.py verify --bootstrap`. This uses the [evaluation bootstrap](../recovery/bootstrap.py) with seed 0 and 10,000 resamples. Predictions are paired by initial state and training seed (42, 123, 456). The bootstrap averages the seed values per state before resampling states separately within each task. Exported per-fork errors have six decimal places, so the least significant digits can differ from the full-precision reports.
+
+The evidence uses relative paths and refreshed checksums for the redacted records. Original model and collection hashes identify the historical runs. The [release manifests](checksums/) describe the reorganized sources and evidence. Verification uses LF line endings for text files. Start fresh cohort tags for new simulations. Numerical checks use recorded branch outcomes and per-fork errors. Repeating inference or generating new branches requires models and trajectories from the workflow below.
 
 ## 2. Install the simulation environment
 
@@ -31,6 +39,8 @@ The downloader uses [LIBERO-datasets](https://huggingface.co/datasets/yifengzhu-
 python scripts/download_libero.py --suite libero_10
 python scripts/annotate_libero_stages.py --suite libero_10 --tasks 5 9
 ```
+
+If the official endpoint is unreachable, the downloader accepts a compatible mirror. For example, run `python scripts/download_libero.py --suite libero_10 --mirror https://hf-mirror.com` before annotation. Use only a mirror you trust. Alternatively, copy the original demonstrations into the expected directory and run the annotation command directly.
 
 Expected files follow `data/libero/libero_10/<task_name>_demo.hdf5`. The two training entry points share the multimodal loader. Stage supervision trains the encoder used by the world model. The online base policy does not receive stage labels or simulator predicates.
 
@@ -111,4 +121,4 @@ bash scripts/run_c1_suite.sh report dev04 libero4_eef_impulse
 
 The [README](../README.md#development-results) uses the earlier Stage 2 slip and Stage 2B impulse runs for LIBERO-4. The impulse row uses the primary subset (25–40) of the 25–49 run. A fresh-scene rerun can give different counts. Earlier Stage 2B slip runs on LIBERO-2 and LIBERO-3 each gave 19/25 for DP-12 + FIFO and 22/25 for Diverse-12 + FIFO. The README uses the later OSMesa runs for those two tasks. Earlier paired comparisons also found ties on LIBERO-8 (10/16 for each pool) and ToolHang (21/30 for each pool).
 
-The release includes the P0-C development report and P1 episode records. Development C1 counts were computed from the original episode logs. Those logs are outside the release, so `python scripts/study.py verify` recomputes P1 only.
+The development archive stores the original ordered branch success flags for DP-12 and Diverse-12, the FIFO outcome, disturbance timing and verification flags. Empty candidate lists indicate no intervention. The two arrays follow the [candidate order](../recovery/proposals.py). Each C2 record carries the training seed, arm and initial-state identifier through its JSON keys or fields. The compact archive omits simulator states, full trajectories and model weights.

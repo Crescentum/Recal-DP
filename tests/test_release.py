@@ -71,3 +71,37 @@ class ReleaseTests(unittest.TestCase):
             self.assertLessEqual(np.abs(draw(k)).max(), 1)
         self.assertEqual(select_from_scores(np.ones(13), True), 12)
         self.assertEqual(select_from_scores(np.eye(13)[3], True), 3)
+
+
+class ArchiveTests(unittest.TestCase):
+    def test_reported_results(self):
+        from scripts.study import ROOT, summarize
+
+        result = summarize(ROOT / "evidence", bootstrap=True)
+        pooled = result["pooled_slip"]
+        self.assertEqual([pooled[k] for k in ("n", "alarms", "fifo", "dp", "diverse", "wins", "losses")],
+                         [50, 38, 14, 23, 38, 15, 0])
+        self.assertEqual(round(result["mean_reduction_pct"], 2), 28.85)
+        self.assertEqual([round(x, 3) for x in result["intervals"]["equal_task"]["diff_ci95"]],
+                         [-0.322, -0.229])
+        dev = result["development"]
+        for key, expected in {
+            "libero2_slip": (25, 11, 17, 20), "libero3_slip": (25, 5, 15, 23),
+            "libero4_slip": (16, 1, 4, 8), "libero4_eef_impulse": (16, 1, 1, 6),
+        }.items():
+            self.assertEqual(tuple(dev["coverage"][key][k] for k in ("n", "fifo", "dp", "diverse")), expected)
+        self.assertEqual([dev["prediction"][t]["n"] for t in ("libero2", "libero3")], [16, 15])
+        self.assertEqual(round(dev["equal_task"]["reduction_pct"], 2), 22.35)
+        self.assertEqual(round(dev["equal_task"]["vs_normal_pct"], 2), 14.99)
+        self.assertEqual([round(x, 3) for x in dev["vs_normal_intervals"]["equal_task"]["diff_ci95"]],
+                         [-0.163, -0.092])
+
+    def test_incomplete_development_pool_rejected(self):
+        from scripts import study
+
+        archive = study.load(study.ROOT / "evidence" / "development.json")
+        row = next(x for x in archive["runs"]["libero4_slip"]["rows"] if x["dp12"])
+        row["dp12"].pop()
+        with patch.object(study, "load", return_value=archive):
+            with self.assertRaisesRegex(ValueError, "invalid dp12 branch count"):
+                study.development(study.ROOT / "evidence")

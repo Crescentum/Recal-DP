@@ -21,7 +21,7 @@
 | 3 | `recal_dp/models/forward_world_model.py` | Multi-horizon (`K=1,4,8`) heteroscedastic forward world model and `CausalWorldModelMonitor` |
 | 4 | `recovery/c2_train_collect.py` (`run_train_matched`, `balance_segment_budgets`) | Matched-budget training (435 shared expert + 77 source-specific windows per update, fixed epoch 80, seeds `42, 123, 456`) |
 | 5 | `recovery/c2_eval.py` (`evaluate_one_model_on_rows`) | Evaluates matched predictor arms on identical held-out forks with shared valid-target masks |
-| 6 | `recovery/c2_metrics.py` (`compute_fork_dynamics_metrics`, `paired_seed_averaged_bootstrap`, `evaluate_c2_decision_gate`) | Within-fork pairwise visual action-difference MSE, off-diagonal mismatch check, seed-averaged stratified bootstrap, and decision gate |
+| 6 | `recovery/c2_metrics.py` and `recovery/bootstrap.py` (`paired_seed_averaged_bootstrap`) | Within-fork pairwise visual action-difference MSE, off-diagonal mismatch check, seed-averaged stratified bootstrap, and decision gate |
 | 7 | `recovery/p1_workflow.py` (`check_task_models_ready`, `write_history_audit_record`, `build_p1_final_summary`) | Held-out readiness audit, exposure-history lock, event funnel, and unified C1+C2 report |
 
 ## Core Infrastructure (`recal_dp/` & `scripts/`)
@@ -32,7 +32,7 @@
 - `recal_dp/env/libero_adapter.py` & `recal_dp/env/perturbation_wrapper.py` — Physics-triggered slip and lateral impulse perturbation environments.
 - `scripts/settled_replay.py` & `recovery/scene.py` — Exact MuJoCo integration state snapshot/restore (`ForkState`) and isolated per-episode OSMesa environment reset.
 - `scripts/run_c1_suite.sh`, `scripts/run_c2_suite.sh`, `scripts/run_p1_workflow.sh` — Official Slurm/CLI entry points for C1, C2, and P1.
-- `scripts/study.py` — Zero-dependency read-only verification entry point (`python3 scripts/study.py verify`).
+- `scripts/study.py` — Read-only verification for P1 and development cohorts. Add `--bootstrap` to recompute paired intervals with NumPy.
 
 - `scripts/download_libero.py` and `scripts/annotate_libero_stages.py` prepare the demonstrations.
 - `recal_dp/runtime.py` loads the frozen policy. `recovery/transitions.py` validates perturbation timing and calibration caches.
