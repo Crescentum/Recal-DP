@@ -93,3 +93,22 @@ sbatch scripts/run_c2_suite.sh p0c_train c2_dev01 "$T"
 ```
 
 After both tasks complete, run `sbatch scripts/run_c2_suite.sh p0c_eval c2_dev01`. The [development report](../evidence/c2_suite/c2_dev01/p0c_eval/c2_p0c_report.md) compares matched clean exploration and post-slip calibration. Exclude these development tasks from the held-out pool.
+
+### C1 coverage and the LIBERO-4 disturbance comparison
+
+After both development C1 collections finish, run `bash scripts/run_c1_suite.sh report dev01 libero2_slip libero3_slip`. The release uses `c1_fresh_v2` with fresh scenes and OSMesa. It retains the paired comparison with the original policy and the pending action queue.
+
+For a **new** LIBERO-4 comparison under this protocol, annotate task 4 and run the commands below. Wait for each job before advancing. Both disturbances use states 25–40 and the same frozen threshold (11.7853). Keep the two reports separate because they reuse initial states.
+
+```bash
+python scripts/annotate_libero_stages.py --suite libero_10 --tasks 4
+sbatch scripts/run_c1_suite.sh train dev04 libero4 all
+sbatch scripts/run_c1_suite.sh collect dev04 libero4
+sbatch scripts/run_c1_suite.sh collect dev04 libero4 --impulse
+bash scripts/run_c1_suite.sh report dev04 libero4_slip
+bash scripts/run_c1_suite.sh report dev04 libero4_eef_impulse
+```
+
+The [README](../README.md#development-results) uses the earlier Stage 2 slip and Stage 2B impulse runs for LIBERO-4. The impulse row uses the primary subset (25–40) of the 25–49 run. A fresh-scene rerun can give different counts. Earlier Stage 2B slip runs on LIBERO-2 and LIBERO-3 each gave 19/25 for DP-12 + FIFO and 22/25 for Diverse-12 + FIFO. The README uses the later OSMesa runs for those two tasks. Earlier paired comparisons also found ties on LIBERO-8 (10/16 for each pool) and ToolHang (21/30 for each pool).
+
+The release includes the P0-C development report and P1 episode records. Development C1 counts were computed from the original episode logs. Those logs are outside the release, so `python scripts/study.py verify` recomputes P1 only.
