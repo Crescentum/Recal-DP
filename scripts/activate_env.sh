@@ -1,10 +1,11 @@
 #!/usr/bin/env bash
 # Usage: source scripts/activate_env.sh
 
-export RECAL_DP_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+RECAL_DP_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+export RECAL_DP_ROOT
 
 if [ -d "$RECAL_DP_ROOT/env/hsdp/bin" ]; then
-    export PATH="$RECAL_DP_ROOT/env/hsdp/bin:$PATH"
+  export PATH="$RECAL_DP_ROOT/env/hsdp/bin:$PATH"
 fi
 
 export PYTHONPATH="$RECAL_DP_ROOT:$RECAL_DP_ROOT/diffusion_policy:$RECAL_DP_ROOT/robomimic:$RECAL_DP_ROOT/third_party/LIBERO${PYTHONPATH:+:$PYTHONPATH}"
@@ -14,11 +15,11 @@ export PYTHONDONTWRITEBYTECODE=1
 TORCH_LIB="$RECAL_DP_ROOT/env/hsdp/lib/python3.10/site-packages/torch/lib"
 ENV_LIB="$RECAL_DP_ROOT/env/hsdp/lib"
 if [ -d "$TORCH_LIB" ]; then
-    CLEAN_LD=""
-    if [ -n "${LD_LIBRARY_PATH:-}" ]; then
-        CLEAN_LD=$(echo "$LD_LIBRARY_PATH" | tr ':' '\n' | grep -vE 'anaconda|intel|mkl' | paste -sd: -)
-    fi
-    export LD_LIBRARY_PATH="$TORCH_LIB:$ENV_LIB${CLEAN_LD:+:$CLEAN_LD}"
+  CLEAN_LD=""
+  if [ -n "${LD_LIBRARY_PATH:-}" ]; then
+    CLEAN_LD=$(echo "$LD_LIBRARY_PATH" | tr ':' '\n' | grep -vE 'anaconda|intel|mkl' | paste -sd: -)
+  fi
+  export LD_LIBRARY_PATH="$TORCH_LIB:$ENV_LIB${CLEAN_LD:+:$CLEAN_LD}"
 fi
 
 # Keep caches and logs inside $RECAL_DP_ROOT
@@ -39,7 +40,7 @@ export PYOPENGL_PLATFORM="${PYOPENGL_PLATFORM:-osmesa}"
 export LIBERO_CONFIG_PATH="$RECAL_DP_ROOT/.runtime_cache/libero"
 mkdir -p "$LIBERO_CONFIG_PATH" "$RECAL_DP_ROOT/logs" "$RECAL_DP_ROOT/results/c1_suite"
 if [ ! -f "$LIBERO_CONFIG_PATH/config.yaml" ] && [ -d "$RECAL_DP_ROOT/third_party/LIBERO/libero/libero" ]; then
-cat << EOF_LCFG > "$LIBERO_CONFIG_PATH/config.yaml"
+  cat <<EOF_LCFG >"$LIBERO_CONFIG_PATH/config.yaml"
 benchmark_root: $RECAL_DP_ROOT/third_party/LIBERO/libero/libero
 bddl_files: $RECAL_DP_ROOT/third_party/LIBERO/libero/libero/bddl_files
 init_states: $RECAL_DP_ROOT/third_party/LIBERO/libero/libero/init_files

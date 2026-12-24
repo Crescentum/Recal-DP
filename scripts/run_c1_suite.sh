@@ -28,9 +28,12 @@ case "$action" in
       [[ "$name" =~ ^(libero[234589]|tool_hang)_(slip|eef_impulse)$ ]] || exit 2
       dirs+=("$base/runs/$name")
     done
-    python -m recovery.c1_metrics "${dirs[@]}" --out "$base/summary_$(IFS=-;echo "$*").json"
+    python -m recovery.c1_metrics "${dirs[@]}" --out "$base/summary_$(
+      IFS=-
+      echo "$*"
+    ).json"
     ;;
-  audit|calibrate|collect)
+  audit | calibrate | collect)
     task="${1:?task}"
     shift
     python -m recovery.c1_experiments "$action" "$task" "$base" "$@"
@@ -38,7 +41,9 @@ case "$action" in
   train)
     [[ $# -ge 1 && $# -le 2 && "$1" =~ ^libero[234589]$ ]] || exit 2
     stage="${2:-all}"
-    [[ "$stage" =~ ^(all|dp|encoder|wm)$ ]] || { echo "Expected all, dp, encoder or wm" >&2; exit 2; }
+    [[ "$stage" =~ ^(all|dp|encoder|wm)$ ]] || {
+      echo "Expected all, dp, encoder or wm" >&2; exit 2
+    }
     id="${1#libero}"
     if [[ "$1" =~ ^libero[59]$ ]]; then
       ck="$base/models/$1/checkpoints"
@@ -51,14 +56,18 @@ case "$action" in
     mkdir -p "$ck"
     exec 9>"$lock"
     flock -n 9
-    [[ ! -e "$base/models/$1/calibration.json" ]] || { echo "Frozen run"; exit 2; }
+    [[ ! -e "$base/models/$1/calibration.json" ]] || {
+      echo "Frozen run"; exit 2
+    }
     dp="$ck/baseline1_dp_libero_10_task${id}_visual"
     enc="$ck/visual_stage_dp_libero_10_task${id}"
     wm="$ck/world_model_libero_10_task${id}_stage_dp_seed42"
     # A completion marker is created only after a successful training process.
     if [[ "$stage" == all || "$stage" == dp ]]; then
       if [[ -f "$dp/.done" ]]; then
-        test -s "$dp/best.pt" || { echo "Missing completed dp checkpoint" >&2; exit 2; }
+        test -s "$dp/best.pt" || {
+          echo "Missing completed dp checkpoint" >&2; exit 2
+        }
       else
         python -m recal_dp.train_libero_baseline_dp --task_id "$id" --suite libero_10 --modality visual \
           --num_epochs 300 --batch_size 64 --num_workers 4 --eval_every 50 --seed 42 \
@@ -69,9 +78,13 @@ case "$action" in
     fi
     if [[ "$stage" == all || "$stage" == encoder ]]; then
       if [[ -f "$enc/.done" ]]; then
-        test -s "$enc/latest.pt" || { echo "Missing completed enc checkpoint" >&2; exit 2; }
+        test -s "$enc/latest.pt" || {
+          echo "Missing completed enc checkpoint" >&2; exit 2
+        }
       else
-        [[ ! -e "$wm/.done" ]] || { echo "Existing WM depends on the encoder. Use a new tag." >&2; exit 2; }
+        [[ ! -e "$wm/.done" ]] || {
+          echo "Existing WM depends on the encoder. Use a new tag." >&2; exit 2
+        }
         python -m recal_dp.train_visual_stage_dp --benchmark libero --libero_suite libero_10 \
           --libero_task_id "$id" --seed 42 --num_epochs 300 --batch_size 64 --num_workers 4 \
           --stage_drop_prob 0.1 --guidance_scale 1.25 --output_dir "$enc"
@@ -80,9 +93,13 @@ case "$action" in
       fi
     fi
     if [[ "$stage" == all || "$stage" == wm ]]; then
-      [[ -f "$enc/.done" && -s "$enc/latest.pt" ]] || { echo "Train encoder before wm" >&2; exit 2; }
+      [[ -f "$enc/.done" && -s "$enc/latest.pt" ]] || {
+        echo "Train encoder before wm" >&2; exit 2
+      }
       if [[ -f "$wm/.done" ]]; then
-        test -s "$wm/best.pt" || { echo "Missing completed wm checkpoint" >&2; exit 2; }
+        test -s "$wm/best.pt" || {
+          echo "Missing completed wm checkpoint" >&2; exit 2
+        }
       else
         python -m recal_dp.train_world_model --benchmark libero --suite libero_10 --task_id "$id" \
           --encoder_source stage_dp --visual_ckpt "$enc/latest.pt" --epochs 120 --seed 42 --output_dir "$wm"
@@ -91,5 +108,7 @@ case "$action" in
       fi
     fi
     ;;
-  *) echo "Unknown action $action" >&2; exit 2 ;;
+  *)
+    echo "Unknown action $action" >&2; exit 2
+    ;;
 esac

@@ -1,4 +1,5 @@
 """Regression checks for the public data path and extracted recovery helpers."""
+
 import tempfile
 import unittest
 from pathlib import Path
@@ -43,14 +44,32 @@ class ReleaseTests(unittest.TestCase):
     def test_heldout_training_provenance(self):
         from recovery.c2_metrics import file_sha256, verify_matched_arm_metas
 
-        common = dict(seed=123, init_sha256="a"*64, updates=1920, epoch=80, batch_size=512,
-                      selection="fixed_final", n_clean_tr=10774, encoder_ckpt=__file__,
-                      encoder_sha256=file_sha256(Path(__file__)), split_seed=42, lr=1e-3,
-                      ood_seeds=[0, 1, 2, 3, 4], validation_ood_seeds=[4])
-        expert = dict(common, matched_arm="expert", tag="libero5_c2_expert",
-                      ood_ratio=0., train_ood_seeds=[])
-        slip = dict(common, matched_arm="post_slip", tag="libero5_c2_post_slip",
-                    ood_ratio=77/512, n_ood_tr=10, train_ood_seeds=[0, 1, 2, 3])
+        common = dict(
+            seed=123,
+            init_sha256="a" * 64,
+            updates=1920,
+            epoch=80,
+            batch_size=512,
+            selection="fixed_final",
+            n_clean_tr=10774,
+            encoder_ckpt=__file__,
+            encoder_sha256=file_sha256(Path(__file__)),
+            split_seed=42,
+            lr=1e-3,
+            ood_seeds=[0, 1, 2, 3, 4],
+            validation_ood_seeds=[4],
+        )
+        expert = dict(
+            common, matched_arm="expert", tag="libero5_c2_expert", ood_ratio=0.0, train_ood_seeds=[]
+        )
+        slip = dict(
+            common,
+            matched_arm="post_slip",
+            tag="libero5_c2_post_slip",
+            ood_ratio=77 / 512,
+            n_ood_tr=10,
+            train_ood_seeds=[0, 1, 2, 3],
+        )
         arms = {"expert": expert, "post_slip": slip}
         self.assertEqual(verify_matched_arm_metas("libero5", 123, arms)["seed"], 123)
         slip["split_seed"] = 123
@@ -66,6 +85,7 @@ class ReleaseTests(unittest.TestCase):
     def test_repeated_exploration_draws_and_fifo_ties(self):
         def draw(k):
             return sample_explore_chunk(np.random.default_rng(42), np.zeros((8, 7)), np.ones(7), k)
+
         for k in range(4):
             np.testing.assert_array_equal(draw(k), draw(k))
             self.assertLessEqual(np.abs(draw(k)).max(), 1)
@@ -79,22 +99,28 @@ class ArchiveTests(unittest.TestCase):
 
         result = summarize(ROOT / "evidence", bootstrap=True)
         pooled = result["pooled_slip"]
-        self.assertEqual([pooled[k] for k in ("n", "alarms", "fifo", "dp", "diverse", "wins", "losses")],
-                         [50, 38, 14, 23, 38, 15, 0])
+        self.assertEqual(
+            [pooled[k] for k in ("n", "alarms", "fifo", "dp", "diverse", "wins", "losses")],
+            [50, 38, 14, 23, 38, 15, 0],
+        )
         self.assertEqual(round(result["mean_reduction_pct"], 2), 28.85)
-        self.assertEqual([round(x, 3) for x in result["intervals"]["equal_task"]["diff_ci95"]],
-                         [-0.322, -0.229])
+        self.assertEqual(
+            [round(x, 3) for x in result["intervals"]["equal_task"]["diff_ci95"]], [-0.322, -0.229]
+        )
         dev = result["development"]
         for key, expected in {
-            "libero2_slip": (25, 11, 17, 20), "libero3_slip": (25, 5, 15, 23),
-            "libero4_slip": (16, 1, 4, 8), "libero4_eef_impulse": (16, 1, 1, 6),
+            "libero2_slip": (25, 11, 17, 20),
+            "libero3_slip": (25, 5, 15, 23),
+            "libero4_slip": (16, 1, 4, 8),
+            "libero4_eef_impulse": (16, 1, 1, 6),
         }.items():
             self.assertEqual(tuple(dev["coverage"][key][k] for k in ("n", "fifo", "dp", "diverse")), expected)
         self.assertEqual([dev["prediction"][t]["n"] for t in ("libero2", "libero3")], [16, 15])
         self.assertEqual(round(dev["equal_task"]["reduction_pct"], 2), 22.35)
         self.assertEqual(round(dev["equal_task"]["vs_normal_pct"], 2), 14.99)
-        self.assertEqual([round(x, 3) for x in dev["vs_normal_intervals"]["equal_task"]["diff_ci95"]],
-                         [-0.163, -0.092])
+        self.assertEqual(
+            [round(x, 3) for x in dev["vs_normal_intervals"]["equal_task"]["diff_ci95"]], [-0.163, -0.092]
+        )
 
     def test_incomplete_development_pool_rejected(self):
         from scripts import study

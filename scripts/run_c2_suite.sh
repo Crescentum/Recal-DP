@@ -39,22 +39,28 @@ export OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 PYTHONUNBUFFER
 
 action="${1:?p0c_collect|p0c_train|p0c_eval|p1_collect|p1_train|p1_eval}"
 tag="${2:?unique c2 cohort tag}"
-[[ "$tag" =~ ^[A-Za-z0-9][A-Za-z0-9_-]*$ ]] || { echo "Invalid tag: $tag" >&2; exit 2; }
+[[ "$tag" =~ ^[A-Za-z0-9][A-Za-z0-9_-]*$ ]] || {
+  echo "Invalid tag: $tag" >&2; exit 2
+}
 base="$PWD/results/c2_suite/$tag"
 shift 2
 case "$action" in
   p0c_eval) [[ $# == 0 ]] || exit 2 ;;
-  p0c_collect|p0c_train) [[ $# == 1 ]] || exit 2 ;;
-  p1_collect|p1_train) [[ $# == 2 && "$2" =~ ^[A-Za-z0-9][A-Za-z0-9_-]*$ ]] || exit 2 ;;
+  p0c_collect | p0c_train) [[ $# == 1 ]] || exit 2 ;;
+  p1_collect | p1_train) [[ $# == 2 && "$2" =~ ^[A-Za-z0-9][A-Za-z0-9_-]*$ ]] || exit 2 ;;
   p1_eval) [[ $# == 1 && "$1" =~ ^[A-Za-z0-9][A-Za-z0-9_-]*$ ]] || exit 2 ;;
-  *) echo "Unknown action: $action" >&2; exit 2 ;;
+  *)
+    echo "Unknown action: $action" >&2; exit 2
+    ;;
 esac
 mkdir -p "$base"
 
 case "$action" in
   p0c_collect)
     task="${1:?libero2|libero3}"
-    [[ "$task" =~ ^libero[23]$ ]] || { echo "P0-C supports libero2/libero3" >&2; exit 2; }
+    [[ "$task" =~ ^libero[23]$ ]] || {
+      echo "P0-C supports libero2/libero3" >&2; exit 2
+    }
     # The old Gate 3 cache has neither branch IDs nor a verified fresh-scene onset.
     python -m recovery.c2_train_collect collect_post_slip "$task" \
       --out "$base/p0c_cache/${task}/post_slip_rollouts.npz"
@@ -65,7 +71,9 @@ case "$action" in
 
   p0c_train)
     task="${1:?libero2|libero3}"
-    [[ "$task" =~ ^libero[23]$ ]] || { echo "P0-C supports libero2/libero3" >&2; exit 2; }
+    [[ "$task" =~ ^libero[23]$ ]] || {
+      echo "P0-C supports libero2/libero3" >&2; exit 2
+    }
     python -m recovery.c2_train_collect train_matched "$task" \
       --post_slip_cache "$base/p0c_cache/${task}/post_slip_rollouts.npz" \
       --normal_explore_cache "$base/p0c_cache/${task}/normal_explore_rollouts.npz" \
@@ -88,7 +96,9 @@ case "$action" in
   p1_collect)
     task="${1:?libero5|libero9}"
     c1_tag="${2:?c1 independent tag e.g. independent01}"
-    [[ "$task" =~ ^libero[59]$ ]] || { echo "P1 supports libero5/libero9" >&2; exit 2; }
+    [[ "$task" =~ ^libero[59]$ ]] || {
+      echo "P1 supports libero5/libero9" >&2; exit 2
+    }
     python -m recovery.c2_train_collect collect_post_slip "$task" \
       --model_root "$PWD/results/c1_suite/${c1_tag}/models/${task}" \
       --start 0 --stop 25 --target_slips 20 --n_branches 4 --post_steps 32 \
@@ -98,7 +108,9 @@ case "$action" in
   p1_train)
     task="${1:?libero5|libero9}"
     c1_tag="${2:?c1 independent tag e.g. independent01}"
-    [[ "$task" =~ ^libero[59]$ ]] || { echo "P1 supports libero5/libero9" >&2; exit 2; }
+    [[ "$task" =~ ^libero[59]$ ]] || {
+      echo "P1 supports libero5/libero9" >&2; exit 2
+    }
     python -m recovery.c2_train_collect train_matched "$task" \
       --model_root "$PWD/results/c1_suite/${c1_tag}/models/${task}" \
       --post_slip_cache "$base/p1_cache/${task}/post_slip_rollouts.npz" \

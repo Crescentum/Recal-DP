@@ -1,15 +1,17 @@
 """Paired offline evaluation of P0-C development controls and held-out P1 cohorts."""
+
 from __future__ import annotations
 
 import argparse
 import json
 from pathlib import Path
-from typing import Dict, List, Optional, Sequence, Tuple
+from typing import Dict, List, Tuple
 
 import numpy as np
 import torch
 
 from recal_dp.models.forward_world_model import load_world_model
+from recovery.c1_metrics import load_group
 from recovery.c2_metrics import (
     C1_SUBGROUPS,
     DEV_TASKS,
@@ -30,13 +32,17 @@ from recovery.c2_metrics import (
     verify_matched_arm_metas,
     verify_run_and_model_compatibility,
 )
-from recovery.scoring import (
-    build_expert_bank, concordance, knn_distance, predict_horizon_batch,
-    resolve_wm_path, save_json, select_from_scores,
-)
-from recovery.proposals import build_causal_fifo_proxy
-from recovery.c1_metrics import load_group
 from recovery.c2_train_collect import frozen_weights, locked, resolve_task_checkpoints
+from recovery.proposals import build_causal_fifo_proxy
+from recovery.scoring import (
+    build_expert_bank,
+    concordance,
+    knn_distance,
+    predict_horizon_batch,
+    resolve_wm_path,
+    save_json,
+    select_from_scores,
+)
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -62,7 +68,8 @@ def load_c1_run_for_c2(run_dir: Path):
             if r["intervention"] is None:
                 continue
             require(
-                r["override_remaining"] == (max(0, r["onset"] + 8 - r["intervention"]) if r["onset"] >= 0 else 0),
+                r["override_remaining"]
+                == (max(0, r["onset"] + 8 - r["intervention"]) if r["onset"] >= 0 else 0),
                 "Inconsistent intervention timing",
             )
             path = run_dir / f"{r['seed']}_{r['mode']}.npz"
@@ -142,7 +149,8 @@ def build_expert_bank_from_root(
     """Build clean expert bank using the task's frozen visual encoder (works for both DEV and P1 NEW tasks)."""
     if task not in NEW_TASKS:
         return build_expert_bank(task, det_wm, device)
-    import triton  # noqa: F401
+    import triton  # noqa: F401 - Initialize LLVM before LIBERO imports Numba.
+
     from recal_dp.train_world_model import load_libero_visual_episodes, split_episodes
 
     tid = int(task[-1])
@@ -192,12 +200,18 @@ def evaluate_one_model_on_rows(
     strata_names = ("clean_alarm",) if is_clean else PERTURBED_STRATA
     # Collect fork metrics by (stratum, pool, k, space)
     dyn_store: Dict[str, Dict[str, Dict[int, Dict[str, List[Tuple[int, dict]]]]]] = {
-        st: {pool: {k: {sp: [] for sp in ("exo", "prop", "joint")} for k in HORIZONS} for pool in ("div12", "dp12")}
+        st: {
+            pool: {k: {sp: [] for sp in ("exo", "prop", "joint")} for k in HORIZONS}
+            for pool in ("div12", "dp12")
+        }
         for st in strata_names
     }
     incomplete_counts: Dict[str, Dict[str, Dict[int, dict]]] = {
         st: {
-            pool: {k: {"n_forks_total": 0, "n_incomplete_branches": 0, "n_excluded_forks_lt2": 0} for k in HORIZONS}
+            pool: {
+                k: {"n_forks_total": 0, "n_incomplete_branches": 0, "n_excluded_forks_lt2": 0}
+                for k in HORIZONS
+            }
             for pool in ("div12", "dp12")
         }
         for st in strata_names
@@ -322,7 +336,9 @@ def evaluate_one_model_on_rows(
                 per_state_maps[st][pool][f"k{k}"] = {}
                 for sp in ("exo", "prop", "joint"):
                     items = dyn_store[st][pool][k][sp]
-                    strata_summary[st]["dynamics"][pool][f"k{k}"][sp] = aggregate_fork_dicts([m for _, m in items])
+                    strata_summary[st]["dynamics"][pool][f"k{k}"][sp] = aggregate_fork_dicts(
+                        [m for _, m in items]
+                    )
                     per_state_maps[st][pool][f"k{k}"][sp] = {
                         "rel_diff_mse": {s: m["rel_diff_mse"] for s, m in items},
                         "factual_mse": {s: m["factual_mse"] for s, m in items},
@@ -333,8 +349,12 @@ def evaluate_one_model_on_rows(
                 gname: {
                     "n_forks": len(mlist),
                     "total_pairs": int(sum(m["n_valid_pairs"] for m in mlist)),
-                    "factual_mse": round(float(np.mean([m["factual_mse"] for m in mlist])), 6) if mlist else None,
-                    "rel_diff_mse": round(float(np.mean([m["rel_diff_mse"] for m in mlist])), 6) if mlist else None,
+                    "factual_mse": round(float(np.mean([m["factual_mse"] for m in mlist])), 6)
+                    if mlist
+                    else None,
+                    "rel_diff_mse": round(float(np.mean([m["rel_diff_mse"] for m in mlist])), 6)
+                    if mlist
+                    else None,
                     "const_pred_rel_diff_mse": round(
                         float(np.mean([m["const_pred_rel_diff_mse"] for m in mlist])), 6
                     )
@@ -359,7 +379,9 @@ def evaluate_one_model_on_rows(
                     "pair_names": list(plist[0]["pair_names"])
                     if plist
                     else [NAMES[NAMED_PAIRS[pname][0]], NAMES[NAMED_PAIRS[pname][1]]],
-                    "rel_diff_mse": round(float(np.mean([p["rel_diff_mse"] for p in plist])), 6) if plist else None,
+                    "rel_diff_mse": round(float(np.mean([p["rel_diff_mse"] for p in plist])), 6)
+                    if plist
+                    else None,
                     "const_pred_rel_diff_mse": round(
                         float(np.mean([p["const_pred_rel_diff_mse"] for p in plist])), 6
                     )
@@ -377,7 +399,9 @@ def evaluate_one_model_on_rows(
         "top1_13way_vs_fifo": exact_mcnemar(top1_13_vec.tolist(), fifo_vec.tolist()),
         "pair_acc_12_all_alarm": round(float(np.mean(pair_accs_all)), 4) if pair_accs_all else None,
         "n_mixed_forks_all_alarm": len(pair_accs_all),
-        "pair_acc_12_main_post_override": round(float(np.mean(pair_accs_main)), 4) if pair_accs_main else None,
+        "pair_acc_12_main_post_override": round(float(np.mean(pair_accs_main)), 4)
+        if pair_accs_main
+        else None,
         "n_mixed_forks_main_post_override": len(pair_accs_main),
         "_top1_13_vec": top1_13_vec.tolist(),
         "_fifo_vec": fifo_vec.tolist(),
@@ -393,7 +417,11 @@ def evaluate_one_model_on_rows(
 
 def _strip_private(obj):
     if isinstance(obj, dict):
-        return {str(k): _strip_private(v) for k, v in obj.items() if not (isinstance(k, str) and k.startswith("_"))}
+        return {
+            str(k): _strip_private(v)
+            for k, v in obj.items()
+            if not (isinstance(k, str) and k.startswith("_"))
+        }
     if isinstance(obj, list):
         return [_strip_private(v) for v in obj]
     return obj
@@ -484,7 +512,8 @@ def _evaluate_cohort_core(
     tasks = [e["task"] for e in task_entries]
     require(len(set(tasks)) == len(tasks), "Duplicate tasks in evaluation cohort")
     require(
-        not (set(tasks) & DEV_TASKS and set(tasks) & NEW_TASKS), "Development and held-out tasks cannot be pooled!"
+        not (set(tasks) & DEV_TASKS and set(tasks) & NEW_TASKS),
+        "Development and held-out tasks cannot be pooled!",
     )
 
     require(phase_label in ("p0c", "p1"), "Unknown evaluation phase")
@@ -561,7 +590,9 @@ def _evaluate_cohort_core(
                 all_loaded_metas[f"s{tr_seed}_{aname}"] = meta
 
             prov = verify_matched_arm_metas(task, tr_seed, arm_metas)
-            provenance_audits[task].append(check_pair_files(task, arm_paths, prov, arm_metas, phase_label, weights))
+            provenance_audits[task].append(
+                check_pair_files(task, arm_paths, prov, arm_metas, phase_label, weights)
+            )
         compat_audits[task] = verify_run_and_model_compatibility(
             cfg, det_wm, det_meta, all_loaded_models, all_loaded_metas, sample_npz=sample_npz
         )
@@ -582,8 +613,12 @@ def _evaluate_cohort_core(
             task_evals[task][tr_seed] = {}
             for aname in arm_paths:
                 m = all_loaded_models[f"s{tr_seed}_{aname}"]
-                pert_res = evaluate_one_model_on_rows(m, det_wm, bank, pert_rows, is_clean=False, device=device)
-                clean_res = evaluate_one_model_on_rows(m, det_wm, bank, clean_rows, is_clean=True, device=device)
+                pert_res = evaluate_one_model_on_rows(
+                    m, det_wm, bank, pert_rows, is_clean=False, device=device
+                )
+                clean_res = evaluate_one_model_on_rows(
+                    m, det_wm, bank, clean_rows, is_clean=True, device=device
+                )
                 task_evals[task][tr_seed][aname] = {"perturbed": pert_res, "clean": clean_res}
 
     # Compute paired seed-averaged bootstrap contrasts
@@ -591,7 +626,11 @@ def _evaluate_cohort_core(
     for arm_a, arm_b in arm_contrasts:
         cname = f"{arm_b}_vs_{arm_a}"
         c_dict = {}
-        for cond, st in (("perturbed", "main_post_override"), ("perturbed", "all_alarm"), ("clean", "clean_alarm")):
+        for cond, st in (
+            ("perturbed", "main_post_override"),
+            ("perturbed", "all_alarm"),
+            ("clean", "clean_alarm"),
+        ):
             c_dict[f"{cond}__{st}"] = {}
             for pool in ("div12", "dp12"):
                 for sp in ("exo", "prop", "joint"):
@@ -600,8 +639,8 @@ def _evaluate_cohort_core(
                         mb = _collect_seed_averaged_maps(task_evals, cond, st, pool, "k8", sp, metric, arm_b)
                         require(set(ma) == set(mb), "Unpaired task masks")
                         if ma:
-                            c_dict[f"{cond}__{st}"][f"{pool}_{sp}_k8_{metric}"] = paired_seed_averaged_bootstrap(
-                                ma, mb, n_boot=n_boot, seed=0
+                            c_dict[f"{cond}__{st}"][f"{pool}_{sp}_k8_{metric}"] = (
+                                paired_seed_averaged_bootstrap(ma, mb, n_boot=n_boot, seed=0)
                             )
         # Downstream 13-way paired McNemar per seed and seed-averaged SR
         ds_per_seed = {}
@@ -639,7 +678,9 @@ def _evaluate_cohort_core(
         set(main.get("per_task", {})) == set(tasks),
         "Insufficient post-override forks: cannot decide using a partial cohort",
     )
-    primary_rel_boot = contrasts_out[primary_key]["perturbed__main_post_override"]["div12_exo_k8_rel_diff_mse"]
+    primary_rel_boot = contrasts_out[primary_key]["perturbed__main_post_override"][
+        "div12_exo_k8_rel_diff_mse"
+    ]
     single_act_boot = contrasts_out[primary_key]["perturbed__main_post_override"]["div12_exo_k8_factual_mse"]
 
     factual_beats_by_task = {}
@@ -647,21 +688,21 @@ def _evaluate_cohort_core(
     for t in tasks:
         tr_seeds = sorted(task_evals[t].keys())
         f_vals = [
-            task_evals[t][ts][p_b]["perturbed"]["strata"]["main_post_override"]["dynamics"]["div12"]["k8"]["exo"][
-                "factual_mse"
-            ]
+            task_evals[t][ts][p_b]["perturbed"]["strata"]["main_post_override"]["dynamics"]["div12"]["k8"][
+                "exo"
+            ]["factual_mse"]
             for ts in tr_seeds
         ]
         m_vals = [
-            task_evals[t][ts][p_b]["perturbed"]["strata"]["main_post_override"]["dynamics"]["div12"]["k8"]["exo"][
-                "all_mismatch_mse"
-            ]
+            task_evals[t][ts][p_b]["perturbed"]["strata"]["main_post_override"]["dynamics"]["div12"]["k8"][
+                "exo"
+            ]["all_mismatch_mse"]
             for ts in tr_seeds
         ]
         r2_vals = [
-            task_evals[t][ts][p_b]["perturbed"]["strata"]["main_post_override"]["dynamics"]["div12"]["k8"]["exo"][
-                "pooled_ratio_rel_diff_r2"
-            ]
+            task_evals[t][ts][p_b]["perturbed"]["strata"]["main_post_override"]["dynamics"]["div12"]["k8"][
+                "exo"
+            ]["pooled_ratio_rel_diff_r2"]
             for ts in tr_seeds
         ]
         factual_beats_by_task[t] = bool(float(np.mean(f_vals)) < float(np.mean(m_vals)))
@@ -712,9 +753,11 @@ def _evaluate_cohort_core(
         f"# C2 evaluation ({phase_label} | {cohort_type})",
         "",
         f"**主判定（Section 4 Gate）**：`{decision_gate['verdict']}`（`claim_scope={decision_gate['claim_scope']}`）",
-        f"- 主指标（Diverse-12, `main_post_override`, `exo K8 rel_diff_mse`）任务等权相对降幅："
-        f"**{pct(decision_gate['equal_task_primary_rel_reduction_pct'])}**，"
-        f"配对差值 95% CI = `{decision_gate['equal_task_primary_diff_ci95']}`",
+        (
+            f"- 主指标（Diverse-12, `main_post_override`, `exo K8 rel_diff_mse`）任务等权相对降幅："
+            f"**{pct(decision_gate['equal_task_primary_rel_reduction_pct'])}**，"
+            f"配对差值 95% CI = `{decision_gate['equal_task_primary_diff_ci95']}`"
+        ),
         "",
     ]
     md.append(
@@ -756,7 +799,7 @@ def _evaluate_cohort_core(
         # Clean side-effect summary if clean_alarm exists
         c_cln = cdata.get("clean__clean_alarm", {}).get("div12_joint_k8_factual_mse")
         if c_cln:
-            md.append(f"### 无扰动副作用检查（`clean_alarm`，Diverse-12 Joint K8 Single-Action MSE）")
+            md.append("### 无扰动副作用检查（`clean_alarm`，Diverse-12 Joint K8 Single-Action MSE）")
             for t, v in c_cln["per_task"].items():
                 md.append(
                     f"- `{t}` (n_clean_forks={v['n_initial_states']}): {v['mean_a']:.4f} → {v['mean_b']:.4f} (Δ={v['diff_b_minus_a']:+.4f})"
@@ -796,7 +839,9 @@ def run_multi_seed(args) -> None:
     device = torch.device(args.device)
     torch.set_num_threads(1)
     arms = list(args.arms)
-    require(len(set(arms)) == len(arms) and len(set(args.seeds)) == len(args.seeds), "Duplicate arms or seeds")
+    require(
+        len(set(arms)) == len(arms) and len(set(args.seeds)) == len(args.seeds), "Duplicate arms or seeds"
+    )
     require("expert" in arms and "post_slip" in arms, "Arms must include 'expert' and 'post_slip'")
     contrasts = [("expert", "post_slip")]
     if "normal_explore" in arms:
@@ -811,7 +856,12 @@ def run_multi_seed(args) -> None:
             sdir = args.ckpt_root / task / f"seed_{s}"
             seed_ckpts[s] = {a: sdir / f"{a}.pt" for a in arms}
         entries.append(
-            {"task": task, "run_dir": run_dir, "model_root": model_root, "seed_ckpts": seed_ckpts,}
+            {
+                "task": task,
+                "run_dir": run_dir,
+                "model_root": model_root,
+                "seed_ckpts": seed_ckpts,
+            }
         )
     _evaluate_cohort_core(entries, contrasts, args.out_dir, args.phase, args.n_boot, device)
 

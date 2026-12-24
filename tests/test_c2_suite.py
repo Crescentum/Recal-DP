@@ -1,15 +1,17 @@
 """Unit tests for the C2 Experimental Suite (P0-A, P0-B, P0-C, P1)."""
+
 from __future__ import annotations
 
-from pathlib import Path
-import tempfile
 import json
+import tempfile
 import unittest
+from pathlib import Path
 
 import numpy as np
 import torch
 
 from recal_dp.models.forward_world_model import ActionConditionedWorldModel
+from recovery.c2_eval import _evaluate_cohort_core, _strip_private, check_arrays, exposure_audit
 from recovery.c2_metrics import (
     classify_fork_stratum,
     compute_fork_dynamics_metrics,
@@ -18,9 +20,12 @@ from recovery.c2_metrics import (
     paired_seed_averaged_bootstrap,
     verify_matched_arm_metas,
 )
-from recovery.c2_eval import exposure_audit, _strip_private, check_arrays, _evaluate_cohort_core
-from recovery.c2_train_collect import checked_cache, save_segment_cache
-from recovery.c2_train_collect import _train_single_arm, balance_segment_budgets
+from recovery.c2_train_collect import (
+    _train_single_arm,
+    balance_segment_budgets,
+    checked_cache,
+    save_segment_cache,
+)
 
 
 class TestC2Suite(unittest.TestCase):
@@ -70,7 +75,15 @@ class TestC2Suite(unittest.TestCase):
 
     def test_primary_rel_diff_mse_const_pred_and_no_zero_imputation(self):
         # 3 valid candidates + 1 NaN candidate (must be excluded via valid_mask, NEVER zero-imputed!)
-        target = np.array([[0.0, 0.0], [2.0, 0.0], [0.0, 4.0], [np.nan, np.nan],], dtype=np.float64)
+        target = np.array(
+            [
+                [0.0, 0.0],
+                [2.0, 0.0],
+                [0.0, 4.0],
+                [np.nan, np.nan],
+            ],
+            dtype=np.float64,
+        )
         pred_perfect = target.copy()
         pred_perfect[3] = [100.0, 100.0]  # ignored by valid_mask
         mask = np.isfinite(target).all(axis=1)
@@ -92,7 +105,9 @@ class TestC2Suite(unittest.TestCase):
         self.assertAlmostEqual(m_const["rel_diff_r2"], 0.0, places=9)
 
         # Fewer than 2 valid candidates -> returns None
-        self.assertIsNone(compute_fork_dynamics_metrics(pred_const, target, np.array([True, False, False, False])))
+        self.assertIsNone(
+            compute_fork_dynamics_metrics(pred_const, target, np.array([True, False, False, False]))
+        )
 
     def test_c1_subgroups_and_named_pairs(self):
         rng = np.random.default_rng(7)
@@ -131,7 +146,10 @@ class TestC2Suite(unittest.TestCase):
     def test_decision_gate_verdicts(self):
         def _mk_boot(d5, d9, rel, excl):
             return {
-                "per_task": {"libero5": {"diff_b_minus_a": d5}, "libero9": {"diff_b_minus_a": d9},},
+                "per_task": {
+                    "libero5": {"diff_b_minus_a": d5},
+                    "libero9": {"diff_b_minus_a": d9},
+                },
                 "equal_task_weighted": {
                     "rel_reduction_pct": rel,
                     "diff_ci95": [-0.2, -0.05] if excl else [-0.2, 0.05],
@@ -209,10 +227,14 @@ class TestC2Suite(unittest.TestCase):
             verify_matched_arm_metas("libero2", 42, {"expert": exp, "post_slip": dict(ps, lambda_rel=0.5)})
         # Reject train/val seed overlap
         with self.assertRaises(ValueError):
-            verify_matched_arm_metas("libero2", 42, {"expert": exp, "post_slip": dict(ps, train_ood_seeds=[1, 2])})
+            verify_matched_arm_metas(
+                "libero2", 42, {"expert": exp, "post_slip": dict(ps, train_ood_seeds=[1, 2])}
+            )
         # Reject seed >= 25 (test set leakage!)
         with self.assertRaises(ValueError):
-            verify_matched_arm_metas("libero2", 42, {"expert": exp, "post_slip": dict(ps, train_ood_seeds=[2, 25])})
+            verify_matched_arm_metas(
+                "libero2", 42, {"expert": exp, "post_slip": dict(ps, train_ood_seeds=[2, 25])}
+            )
 
     def test_p0c_balance_segment_budgets(self):
         def _seg(seed, L, branch=0):
@@ -348,7 +370,9 @@ class TestC2Suite(unittest.TestCase):
             ("p0c", ["libero2", "libero2"]),
         ):
             with self.assertRaises(ValueError):
-                _evaluate_cohort_core([dict(task=t) for t in tasks], [], Path("."), phase, 10, torch.device("cpu"))
+                _evaluate_cohort_core(
+                    [dict(task=t) for t in tasks], [], Path("."), phase, 10, torch.device("cpu")
+                )
 
     def test_branch_cache_matching_after_early_termination(self):
         def segment(seed, b):
@@ -360,7 +384,9 @@ class TestC2Suite(unittest.TestCase):
         normal = [segment(i, b) for i in (1, 0) for b in (2, 0)]
         with tempfile.TemporaryDirectory() as folder:
             p = Path(folder) / "post.npz"
-            meta = dict(task="libero2", protocol="c2_post_slip_collect_v2", renderer="osmesa", weights_sha256={})
+            meta = dict(
+                task="libero2", protocol="c2_post_slip_collect_v2", renderer="osmesa", weights_sha256={}
+            )
             save_segment_cache(p, "libero2", slip, 0, 25, 20, 4, 32, meta)
             cached, _ = checked_cache(p, "libero2", {})
             with self.assertRaises(ValueError):
@@ -378,7 +404,9 @@ class TestC2Suite(unittest.TestCase):
                 balance_segment_budgets(cached, normal + [normal[0]])
 
     def test_all_fork_shapes_scales_and_masks(self):
-        wm = ActionConditionedWorldModel(exo_dim=8, prop_dim=4, action_dim=7, horizons=(1, 4, 8), hidden_dim=32)
+        wm = ActionConditionedWorldModel(
+            exo_dim=8, prop_dim=4, action_dim=7, horizons=(1, 4, 8), hidden_dim=32
+        )
         d = dict(context=np.zeros(24), pending=np.zeros((8, 7)))
         for k in (1, 4, 8):
             d[f"scale{k}"] = np.ones(12)

@@ -4,6 +4,7 @@
 The five stage labels supervise visual encoder pretraining. Goal predicates and
 simulator state are never provided to the online recovery selector.
 """
+
 from __future__ import annotations
 
 import argparse
@@ -11,12 +12,13 @@ import json
 import os
 import time
 from pathlib import Path
-from typing import Dict, List, Tuple
+from typing import Dict, List
 
 import h5py
 import numpy as np
+import triton  # noqa: F401 - Initialize LLVM before LIBERO imports Numba.
 
-import triton  # Initialize LLVM before LIBERO imports Numba.
+# isort: split
 from libero.libero import benchmark, get_libero_path
 from libero.libero.envs import OffScreenRenderEnv
 

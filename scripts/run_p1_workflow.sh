@@ -26,7 +26,9 @@ action="${1:?check_ready|submit_calibrate|verify|write_history|submit_c1_collect
 shift
 
 check_task() {
-  [[ "${1:-}" =~ ^libero[59]$ ]] || { echo "Expected libero5 or libero9, got: ${1:-}" >&2; exit 2; }
+  [[ "${1:-}" =~ ^libero[59]$ ]] || {
+    echo "Expected libero5 or libero9, got: ${1:-}" >&2; exit 2
+  }
 }
 
 check_tags() {
@@ -37,7 +39,9 @@ submit_one() {
   local label="$1" queue
   shift
   queue=$(squeue -u "$USER" -h -o '%j')
-  if grep -Fxq "$label" <<<"$queue"; then echo "Already queued: $label" >&2; exit 2; fi
+  if grep -Fxq "$label" <<<"$queue"; then
+    echo "Already queued: $label" >&2; exit 2
+  fi
   local opts=()
   if [[ -n "${RECAL_GRES:-}" ]]; then opts+=("--gres=$RECAL_GRES"); fi
   if [[ -n "${RECAL_PARTITION:-}" ]]; then opts+=("--partition=$RECAL_PARTITION"); fi
@@ -84,7 +88,9 @@ case "$action" in
     check_task "$task"
     check_tags "$c1_tag" "$c2_tag"
     python -m recovery.p1_workflow verify_stage models "$task" --c1_tag "$c1_tag" --c2_tag "$c2_tag"
-    test ! -e "results/c1_suite/$c1_tag/models/$task/calibration.json" || { echo "Already calibrated" >&2; exit 2; }
+    test ! -e "results/c1_suite/$c1_tag/models/$task/calibration.json" || {
+      echo "Already calibrated" >&2; exit 2
+    }
     bash scripts/run_c1_suite.sh audit "$c1_tag" "$task"
     submit_one "p1_cal_${task}" scripts/run_c1_suite.sh calibrate "$c1_tag" "$task"
     ;;
@@ -136,8 +142,8 @@ case "$action" in
   summarize)
     c1_tag="${1:-independent01}"
     c2_tag="${2:-c2_ind01}"
-    if (( $# > 0 )); then shift; fi
-    if (( $# > 0 )); then shift; fi
+    if (($# > 0)); then shift; fi
+    if (($# > 0)); then shift; fi
     check_tags "$c1_tag" "$c2_tag"
     python -m recovery.p1_workflow summarize_p1 --c1_tag "$c1_tag" --c2_tag "$c2_tag" --job_ids "$@"
     ;;

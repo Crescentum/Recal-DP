@@ -1,4 +1,5 @@
 """C1 mechanism actions. Execute the six-arm experiment via run_c1_suite.sh."""
+
 from typing import Optional
 
 import numpy as np
@@ -48,9 +49,10 @@ def controls(last, dp0):
     fwd_keep[:, 6] = keep[:, 6]
     pause_keep = build_pause_open_chunk()
     pause_keep[:, 6] = keep[:, 6]
-    return dict(forward_open=fwd, forward_keep=fwd_keep,
-                pause_keep=pause_keep, reverse_keep=keep)
+    return dict(forward_open=fwd, forward_keep=fwd_keep, pause_keep=pause_keep, reverse_keep=keep)
 
 
 if __name__ == "__main__":
-    raise SystemExit("Retired four-arm CLI. Use bash scripts/run_c1_suite.sh collect TAG TASK for all six arms.")
+    raise SystemExit(
+        "Retired four-arm CLI. Use bash scripts/run_c1_suite.sh collect TAG TASK for all six arms."
+    )

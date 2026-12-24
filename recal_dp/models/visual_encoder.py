@@ -17,7 +17,7 @@ from typing import Dict, List, Optional, Tuple
 import torch
 import torch.nn as nn
 import torch.nn.functional as F
-from torchvision.models import resnet18, ResNet18_Weights
+from torchvision.models import ResNet18_Weights, resnet18
 
 
 def replace_bn_with_gn(module: nn.Module, features_per_group: int = 16) -> nn.Module:
@@ -81,7 +81,9 @@ class SpatialSoftmax(nn.Module):
         super().__init__()
         self.in_channels = in_channels
         self.num_kp = num_kp
-        self.conv_kp = nn.Conv2d(in_channels, num_kp, kernel_size=1) if num_kp != in_channels else nn.Identity()
+        self.conv_kp = (
+            nn.Conv2d(in_channels, num_kp, kernel_size=1) if num_kp != in_channels else nn.Identity()
+        )
         if learnable_temperature:
             self.log_temp = nn.Parameter(torch.log(torch.tensor(float(temperature))))
         else:

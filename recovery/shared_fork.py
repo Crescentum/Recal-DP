@@ -1,6 +1,7 @@
 """Paired execution with a common simulator snapshot and continuation RNG."""
-from collections import deque
+
 import hashlib
+from collections import deque
 from typing import Dict, Optional
 
 import numpy as np
@@ -37,7 +38,7 @@ def execute_shared_fork(
         policy, hist, q, last_cmd, act_std, seed, device
     )
 
-    dp12_arr = np.stack(dp12, axis=0)   # (12, 8, 7)
+    dp12_arr = np.stack(dp12, axis=0)  # (12, 8, 7)
     div12_arr = np.stack(div12, axis=0)  # (12, 8, 7)
     assert np.array_equal(dp12_arr[:2], div12_arr[:2]), "dp_0/dp_1 sharing invariant violated"
 
@@ -55,9 +56,7 @@ def execute_shared_fork(
 
     state_dim = origin.shape[0]
     for k in KS:
-        sc = torch.cat(
-            [getattr(model, f"d_exo_std_{k}"), getattr(model, f"d_prop_std_{k}")]
-        ).cpu().numpy()
+        sc = torch.cat([getattr(model, f"d_exo_std_{k}"), getattr(model, f"d_prop_std_{k}")]).cpu().numpy()
         data[f"scale{k}"] = sc
         data[f"dp12_target{k}"] = np.full((12, state_dim), np.nan, dtype=np.float32)
         data[f"div12_target{k}"] = np.full((12, state_dim), np.nan, dtype=np.float32)
@@ -97,7 +96,9 @@ def execute_shared_fork(
 
     for i in range(2, len(div12)):
         snap.restore()
-        res, realized = branch(env, policy, hist, div12[i], tail_rng, remaining, encoder, device, capture=True)
+        res, realized = branch(
+            env, policy, hist, div12[i], tail_rng, remaining, encoder, device, capture=True
+        )
         res["name"] = DIVERSE_SPECS[i][0]
         res["family"] = DIVERSE_SPECS[i][1]
         res["shared_with"] = None

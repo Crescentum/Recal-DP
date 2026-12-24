@@ -17,10 +17,10 @@ Implements the exact evaluation protocol from the C2 Experimental Plan:
     stratified per-task paired bootstrap (equal task weighting) with 95% CI.
   - Pre-registered Section 4 decision gate (never selects predictor checkpoints using test SR).
 """
+
 from __future__ import annotations
 
 import hashlib
-import json
 import math
 from pathlib import Path
 from typing import Dict, List, Optional, Sequence, Tuple
@@ -28,7 +28,7 @@ from typing import Dict, List, Optional, Sequence, Tuple
 import numpy as np
 import torch
 
-from recovery.bootstrap import paired_seed_averaged_bootstrap
+from recovery.bootstrap import paired_seed_averaged_bootstrap as paired_seed_averaged_bootstrap
 from recovery.proposals import DIVERSE_SPECS
 
 NAMES = [nm for nm, _ in DIVERSE_SPECS]
@@ -56,7 +56,7 @@ PERTURBED_STRATA = ("main_post_override", "all_alarm", "in_override", "early_pre
 def file_sha256(path: Path) -> str:
     h = hashlib.sha256()
     with Path(path).open("rb") as f:
-        for block in iter(lambda: f.read(2 ** 20), b""):
+        for block in iter(lambda: f.read(2**20), b""):
             h.update(block)
     return h.hexdigest()
 
@@ -71,7 +71,7 @@ def exact_mcnemar(a: Sequence[int], b: Sequence[int]) -> dict:
     wins = sum(int(x) > int(y) for x, y in zip(a, b))
     losses = sum(int(x) < int(y) for x, y in zip(a, b))
     m = wins + losses
-    p = min(1.0, 2.0 * sum(math.comb(m, i) for i in range(min(wins, losses) + 1)) / (2 ** m)) if m > 0 else 1.0
+    p = min(1.0, 2.0 * sum(math.comb(m, i) for i in range(min(wins, losses) + 1)) / (2**m)) if m > 0 else 1.0
     return {
         "n": len(a),
         "wins": wins,
@@ -124,7 +124,16 @@ def verify_matched_arm_metas(task: str, seed: int, arm_metas: Dict[str, dict]) -
     ref_name = arm_names[0]
     ref = arm_metas[ref_name]
 
-    for key in ("seed", "init_sha256", "updates", "epoch", "batch_size", "selection", "n_clean_tr", "encoder_ckpt"):
+    for key in (
+        "seed",
+        "init_sha256",
+        "updates",
+        "epoch",
+        "batch_size",
+        "selection",
+        "n_clean_tr",
+        "encoder_ckpt",
+    ):
         require(key in ref, f"Missing metadata key '{key}' in {task}/{ref_name}")
 
     require(int(ref["seed"]) == int(seed), f"Seed mismatch: {ref['seed']} vs {seed}")
@@ -134,7 +143,10 @@ def verify_matched_arm_metas(task: str, seed: int, arm_metas: Dict[str, dict]) -
     require(int(ref["updates"]) > 0, f"Invalid updates={ref['updates']}")
     require(len(str(ref["init_sha256"])) == 64, "Invalid init_sha256")
     # Guard against accidentally loading A2 relative-loss checkpoints
-    require(float(ref.get("lambda_rel", 0.0)) == 0.0, f"Forbidden A2 relative-loss checkpoint in {task}/{ref_name}")
+    require(
+        float(ref.get("lambda_rel", 0.0)) == 0.0,
+        f"Forbidden A2 relative-loss checkpoint in {task}/{ref_name}",
+    )
 
     require(
         set(arm_names) in ({"expert", "post_slip"}, {"expert", "post_slip", "normal_explore"}),
@@ -147,7 +159,9 @@ def verify_matched_arm_metas(task: str, seed: int, arm_metas: Dict[str, dict]) -
         2 <= len(ids) <= 20 and sorted(set(ids)) == ids and all(type(i) is int and 0 <= i < 25 for i in ids),
         "Invalid calibration states",
     )
-    expected_val = sorted(np.random.default_rng(42).permutation(ids)[: max(1, round(len(ids) * 0.15))].tolist())
+    expected_val = sorted(
+        np.random.default_rng(42).permutation(ids)[: max(1, round(len(ids) * 0.15))].tolist()
+    )
     legacy = ref.get("matched_arm") == "clean"
     require(
         not legacy or (task in {"libero2", "libero3"} and seed == 42 and len(arm_names) == 2),
@@ -158,7 +172,8 @@ def verify_matched_arm_metas(task: str, seed: int, arm_metas: Dict[str, dict]) -
 
     for aname, meta in arm_metas.items():
         require(
-            float(meta.get("lambda_rel", 0.0)) == 0.0, f"Forbidden A2 relative-loss checkpoint in {task}/{aname}"
+            float(meta.get("lambda_rel", 0.0)) == 0.0,
+            f"Forbidden A2 relative-loss checkpoint in {task}/{aname}",
         )
         for key in ("seed", "init_sha256", "updates", "epoch", "batch_size", "selection", "n_clean_tr"):
             require(
@@ -167,13 +182,16 @@ def verify_matched_arm_metas(task: str, seed: int, arm_metas: Dict[str, dict]) -
             )
         arm_id = {"expert": "clean", "post_slip": "ood"}[aname] if legacy else aname
         tag = f"{task}_post_slip_ood_dyn" if legacy else f"{task}_c2_{aname}"
-        require(meta.get("tag") == tag and meta.get("matched_arm") == arm_id, f"Wrong task/arm: {task}/{aname}")
+        require(
+            meta.get("tag") == tag and meta.get("matched_arm") == arm_id, f"Wrong task/arm: {task}/{aname}"
+        )
         require(
             meta.get("ood_seeds") == ids and meta.get("validation_ood_seeds") == expected_val,
             "Different OOD data or validation split",
         )
         require(
-            meta.get("train_ood_seeds") == ([] if aname == "expert" else sorted(set(ids) - set(expected_val))),
+            meta.get("train_ood_seeds")
+            == ([] if aname == "expert" else sorted(set(ids) - set(expected_val))),
             "Unexpected training split",
         )
         if not legacy:
@@ -189,7 +207,8 @@ def verify_matched_arm_metas(task: str, seed: int, arm_metas: Dict[str, dict]) -
         require(enc_files[enc_file] == ref_enc_sha, "Different encoder weights")
         if aname != "expert":
             require(
-                meta["n_ood_tr"] == arm_metas["post_slip"]["n_ood_tr"] > 0, "Different calibration window counts"
+                meta["n_ood_tr"] == arm_metas["post_slip"]["n_ood_tr"] > 0,
+                "Different calibration window counts",
             )
         # Validate arm-specific mixing ratios & split hygiene
         if aname in ("expert", "clean"):
@@ -263,7 +282,9 @@ def verify_run_and_model_compatibility(
 
     if sample_npz is not None:
         exo_dim, prop_dim = det_wm.exo_dim, det_wm.prop_dim
-        require(sample_npz["context"].shape == (2 * (exo_dim + prop_dim),), "Context feature dimension mismatch")
+        require(
+            sample_npz["context"].shape == (2 * (exo_dim + prop_dim),), "Context feature dimension mismatch"
+        )
         require(sample_npz["div12_actions"].shape == (12, 8, 7), "div12_actions shape mismatch")
         require(sample_npz["dp12_actions"].shape == (12, 8, 7), "dp12_actions shape mismatch")
         for k in HORIZONS:
@@ -292,7 +313,11 @@ def verify_run_and_model_compatibility(
     }
 
 
-def compute_fork_dynamics_metrics(pred: np.ndarray, target: np.ndarray, valid_mask: np.ndarray,) -> Optional[dict]:
+def compute_fork_dynamics_metrics(
+    pred: np.ndarray,
+    target: np.ndarray,
+    valid_mask: np.ndarray,
+) -> Optional[dict]:
     """Compute exact C2 dynamics metrics for one fork using a shared boolean `valid_mask`.
 
     Never imputes zeros for missing/non-finite branches. Returns None if fewer than 2
@@ -313,12 +338,12 @@ def compute_fork_dynamics_metrics(pred: np.ndarray, target: np.ndarray, valid_ma
 
     # 1. Single-action checks
     factual_mse = float(np.mean((p - t) ** 2))
-    static_mse = float(np.mean(t ** 2))
+    static_mse = float(np.mean(t**2))
     shifted_mse = float(np.mean((np.roll(p, shift=1, axis=0) - t) ** 2))
 
     # All off-diagonal mismatched actions (i != j): pred_j vs target_i
     diff_ij = p[None, :, :] - t[:, None, :]  # (n, n, D)
-    mse_ij = np.mean(diff_ij ** 2, axis=-1)  # (n, n)
+    mse_ij = np.mean(diff_ij**2, axis=-1)  # (n, n)
     off_mask = ~np.eye(n, dtype=bool)
     all_mismatch_mse = float(np.mean(mse_ij[off_mask]))
     gain_vs_mismatch_pct = (
@@ -331,7 +356,7 @@ def compute_fork_dynamics_metrics(pred: np.ndarray, target: np.ndarray, valid_ma
     dp = p[iu] - p[ju]  # (P, D)
     dt = t[iu] - t[ju]  # (P, D)
     pair_sq_err = np.mean((dp - dt) ** 2, axis=-1)  # (P,)
-    pair_const_err = np.mean(dt ** 2, axis=-1)  # (P,) constant predictor (dp == 0)
+    pair_const_err = np.mean(dt**2, axis=-1)  # (P,) constant predictor (dp == 0)
 
     rel_diff_mse = float(np.mean(pair_sq_err))
     const_pred_rel_diff_mse = float(np.mean(pair_const_err))
@@ -362,13 +387,18 @@ def compute_fork_dynamics_metrics(pred: np.ndarray, target: np.ndarray, valid_ma
     }
 
 
-def compute_subgroup_and_pair_diagnostics(pred: np.ndarray, target: np.ndarray, valid_mask: np.ndarray,) -> dict:
+def compute_subgroup_and_pair_diagnostics(
+    pred: np.ndarray,
+    target: np.ndarray,
+    valid_mask: np.ndarray,
+) -> dict:
     """Compute C1-linked family subgroup metrics and named recovery pair errors for one Diverse-12 fork."""
     pred = np.asarray(pred, dtype=np.float64)
     target = np.asarray(target, dtype=np.float64)
     mask = np.asarray(valid_mask, dtype=bool)
     require(
-        pred.shape[0] == 12 and target.shape[0] == 12, "Subgroup diagnostics require 12-candidate Diverse-12 pool"
+        pred.shape[0] == 12 and target.shape[0] == 12,
+        "Subgroup diagnostics require 12-candidate Diverse-12 pool",
     )
 
     subgroups = {}
@@ -393,7 +423,7 @@ def compute_subgroup_and_pair_diagnostics(pred: np.ndarray, target: np.ndarray, 
             dp = pred[ia] - pred[ib]
             dt = target[ia] - target[ib]
             err = float(np.mean((dp - dt) ** 2))
-            const_err = float(np.mean(dt ** 2))
+            const_err = float(np.mean(dt**2))
             named_pairs[pname] = {
                 "pair_indices": [ia, ib],
                 "pair_names": [NAMES[ia], NAMES[ib]],

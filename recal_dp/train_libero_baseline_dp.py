@@ -13,29 +13,28 @@ Pure unconditional Diffusion Policy (NO stage embedding, NO CFSG, NO rollback) u
 from __future__ import annotations
 
 import argparse
-from collections import deque
 import copy
 import json
 import os
-from pathlib import Path
 import time
+from collections import deque
+from pathlib import Path
 from typing import Dict, Optional
 
 import numpy as np
 import torch
 import torch.nn as nn
 import torch.nn.functional as F
-from torch.utils.data import DataLoader
 from diffusers.schedulers.scheduling_ddim import DDIMScheduler
-
 from diffusion_policy.model.common.lr_scheduler import get_scheduler
 from diffusion_policy.model.common.normalizer import LinearNormalizer
 from diffusion_policy.model.diffusion.conditional_unet1d import ConditionalUnet1D
 from diffusion_policy.model.diffusion.ema_model import EMAModel
+from torch.utils.data import DataLoader
 
 from recal_dp.env.libero_adapter import (
-    LiberoRecoveryWrapper,
     LiberoMultimodalDataset,
+    LiberoRecoveryWrapper,
     LiberoStageLowdimDataset,
     get_libero_task_info,
 )
@@ -186,14 +185,16 @@ def eval_closed_loop(
             if len(action_queue) == 0:
                 if modality == "visual":
                     inp = {
-                        "agentview_rgb": torch.from_numpy(np.stack(list(ag_buf), axis=0)).unsqueeze(0).to(device),
-                        "eye_in_hand_rgb": torch.from_numpy(np.stack(list(ey_buf), axis=0)).unsqueeze(0).to(device),
+                        "agentview_rgb": torch.from_numpy(np.stack(list(ag_buf), axis=0))
+                        .unsqueeze(0)
+                        .to(device),
+                        "eye_in_hand_rgb": torch.from_numpy(np.stack(list(ey_buf), axis=0))
+                        .unsqueeze(0)
+                        .to(device),
                         "proprio": torch.from_numpy(np.stack(list(pr_buf), axis=0)).unsqueeze(0).to(device),
                     }
                 else:
-                    inp = {
-                        "obs": torch.from_numpy(np.stack(list(obs_buf), axis=0)).unsqueeze(0).to(device)
-                    }
+                    inp = {"obs": torch.from_numpy(np.stack(list(obs_buf), axis=0)).unsqueeze(0).to(device)}
                 chunk = policy.predict_action(inp).squeeze(0).cpu().numpy()
                 for a in chunk:
                     action_queue.append(a)
@@ -258,8 +259,7 @@ def main() -> None:
     root = os.environ.get("RECAL_DP_ROOT", str(Path(__file__).resolve().parents[1]))
     tinfo = get_libero_task_info(args.suite, args.task_id)
     out_dir = Path(
-        args.output_dir
-        or f"{root}/checkpoints/baseline1_dp_{args.suite}_task{args.task_id}_{args.modality}"
+        args.output_dir or f"{root}/checkpoints/baseline1_dp_{args.suite}_task{args.task_id}_{args.modality}"
     )
     out_dir.mkdir(parents=True, exist_ok=True)
 
@@ -332,9 +332,13 @@ def main() -> None:
     device = torch.device(args.device)
     policy.to(device)
     ema_policy = copy.deepcopy(policy)
-    ema = EMAModel(model=ema_policy, update_after_step=0, inv_gamma=1.0, power=0.75, min_value=0.0, max_value=0.9999)
+    ema = EMAModel(
+        model=ema_policy, update_after_step=0, inv_gamma=1.0, power=0.75, min_value=0.0, max_value=0.9999
+    )
 
-    train_loader = DataLoader(train_ds, batch_size=args.batch_size, shuffle=True, num_workers=args.num_workers, pin_memory=True)
+    train_loader = DataLoader(
+        train_ds, batch_size=args.batch_size, shuffle=True, num_workers=args.num_workers, pin_memory=True
+    )
     val_loader = DataLoader(val_ds, batch_size=args.batch_size, shuffle=False, num_workers=2, pin_memory=True)
 
     optimizer = torch.optim.AdamW(policy.parameters(), lr=args.lr, betas=(0.95, 0.999), weight_decay=1e-6)
@@ -422,7 +426,7 @@ def main() -> None:
                 rec["best_success_rate"] = best_score
                 print(
                     f"Epoch {epoch:4d}/{args.num_epochs} | train={avg_train_loss:.5f} | val={avg_val_loss:.5f} | "
-                    f"test_sr={ev['success_rate']*100:.1f}% ({n_ep}ep, best={best_score*100:.1f}%) | "
+                    f"test_sr={ev['success_rate'] * 100:.1f}% ({n_ep}ep, best={best_score * 100:.1f}%) | "
                     f"subgoals={ev['subgoal_rates']}",
                     flush=True,
                 )
@@ -435,7 +439,10 @@ def main() -> None:
             with log_path.open("a", encoding="utf-8") as lf:
                 lf.write(json.dumps(rec) + "\n")
 
-    print(f"[LIBERO Baseline DP] Done! Best closed-loop success rate = {best_score*100:.1f}% -> {out_dir / 'best.pt'}", flush=True)
+    print(
+        f"[LIBERO Baseline DP] Done! Best closed-loop success rate = {best_score * 100:.1f}% -> {out_dir / 'best.pt'}",
+        flush=True,
+    )
 
 
 if __name__ == "__main__":

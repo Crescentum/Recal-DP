@@ -9,14 +9,14 @@ Combines:
 
 from __future__ import annotations
 
-from typing import Dict, Optional, Tuple
+from typing import Dict, Optional
 
 import torch
 import torch.nn as nn
 import torch.nn.functional as F
 from diffusers.schedulers.scheduling_ddim import DDIMScheduler
-
 from diffusion_policy.model.common.normalizer import LinearNormalizer
+
 from recal_dp.models.stage_conditioned_unet1d import StageConditionedUnet1D
 from recal_dp.models.visual_encoder import MultiViewVisualObsEncoder
 
@@ -144,11 +144,7 @@ class StageDiffusionUnetVisualPolicy(nn.Module):
         # Active stage at current observation index (To - 1)
         stage_seq = batch["stage_id"]
         stage_idx = self.n_obs_steps - 1 if self.oa_step_convention else 0
-        stage_id = (
-            stage_seq[:, stage_idx].long()
-            if stage_seq.ndim == 2
-            else stage_seq.long()
-        )
+        stage_id = stage_seq[:, stage_idx].long() if stage_seq.ndim == 2 else stage_seq.long()
 
         # Classifier-Free Stage Dropout during training
         if self.training and self.stage_drop_prob > 0.0:

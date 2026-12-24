@@ -18,32 +18,32 @@ Subcommands:
                        independent downstream 5NN metrics, and provenance into an immutable
                        `p1_final_summary.{json,md}`.
 """
+
 from __future__ import annotations
 
 import argparse
-import re
+import json
 import os
+import re
 import tempfile
 from datetime import datetime, timezone
-import json
 from pathlib import Path
-from typing import Dict, List, Optional, Sequence, Tuple
+from typing import Dict, List, Optional, Sequence
 
 import numpy as np
 import torch
 
-from recovery.c1_protocol import check_record, digest as file_sha256, read as read_json, require
-from recovery.c2_eval import check_arrays, exposure_audit, load_c1_run_for_c2
+from recovery.c1_metrics import report as c1_report
+from recovery.c1_protocol import digest as file_sha256
+from recovery.c1_protocol import read as read_json
+from recovery.c1_protocol import require
+from recovery.c2_eval import check_arrays, check_pair_files, exposure_audit, load_c1_run_for_c2
 from recovery.c2_metrics import (
-    NEW_TASKS,
     classify_fork_stratum,
+    evaluate_c2_decision_gate,
     verify_matched_arm_metas,
 )
 from recovery.c2_train_collect import checked_cache, frozen_weights, resolve_task_checkpoints
-from recovery.c1_metrics import report as c1_report
-from recovery.c2_eval import check_pair_files
-from recovery.c2_train_collect import locked
-from recovery.c2_metrics import evaluate_c2_decision_gate
 
 
 def publish(path, text):
@@ -81,7 +81,10 @@ TASK_KEYWORDS = {
 
 
 def scan_historical_clues(
-    task: str, roots: Sequence[Path], exclude_subpaths: Sequence[Path] = (), limit: Optional[int] = None,
+    task: str,
+    roots: Sequence[Path],
+    exclude_subpaths: Sequence[Path] = (),
+    limit: Optional[int] = None,
 ) -> List[str]:
     """Scan historical result/log trees for filename clues referencing `task`."""
     require(task in TASK_KEYWORDS, f"Unsupported P1 task: {task}")
@@ -152,7 +155,9 @@ def check_task_models_ready(task: str, model_root: Path) -> dict:
                 f"Baseline DP identity mismatch: task_id={a.get('task_id')}, suite={a.get('suite')}, mod={a.get('modality')}"
             )
         if (ev_ep, fin_ep, a.get("seed"), a.get("num_epochs"), a.get("eval_every")) != (20, 25, 42, 300, 50):
-            errors.append(f"Invalid baseline training or evaluation schedule: eval={ev_ep}, final_eval={fin_ep}")
+            errors.append(
+                f"Invalid baseline training or evaluation schedule: eval={ev_ep}, final_eval={fin_ep}"
+            )
         logs_p = dp_p.parent / "logs.jsonl"
         if logs_p.is_file():
             max_logged_eval = 0
@@ -168,7 +173,9 @@ def check_task_models_ready(task: str, model_root: Path) -> dict:
                 errors.append("Incomplete or changed baseline evaluation schedule")
             details["dp"]["max_logged_eval_episodes"] = max_logged_eval
             if max_logged_eval > 25:
-                errors.append(f"Baseline DP logs.jsonl shows eval_episodes={max_logged_eval} > 25 (test exposure!)")
+                errors.append(
+                    f"Baseline DP logs.jsonl shows eval_episodes={max_logged_eval} > 25 (test exposure!)"
+                )
 
         else:
             errors.append("Missing DP logs.jsonl")
@@ -295,7 +302,11 @@ def compute_c1_event_funnel(pert_rows: Sequence[dict], clean_rows: Sequence[dict
             "incomplete_k8_branches_post_override": incomplete_k8_branches_post_ov,
             "incomplete_k8_branches_all_alarm": incomplete_k8_branches_all_alarm,
         },
-        "clean": {"total_episodes": n_clean, "fifo_successes": clean_fifo_ok, "false_alarms": clean_alarms,},
+        "clean": {
+            "total_episodes": n_clean,
+            "fifo_successes": clean_fifo_ok,
+            "false_alarms": clean_alarms,
+        },
     }
 
 
@@ -341,7 +352,8 @@ def write_history_audit_record(
     require(task in P1_TASKS, f"Unsupported P1 task: {task}")
     require(isinstance(test_exposed, bool), "test_exposed must be a boolean")
     require(
-        isinstance(review_note, str) and len(review_note.strip()) >= 8, "Provide a concrete non-empty --review_note"
+        isinstance(review_note, str) and len(review_note.strip()) >= 8,
+        "Provide a concrete non-empty --review_note",
     )
 
     model_root = c1_base / "models" / task
@@ -366,7 +378,7 @@ def write_history_audit_record(
     dp_d = readiness["models"]["dp"]
     evidence_str = (
         f"Reviewed {datetime.now(timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ')} | "
-        f"baseline_dp_eval=0..{dp_d['eval_episodes']-1} (final 0..{dp_d['final_eval_episodes']-1}) | "
+        f"baseline_dp_eval=0..{dp_d['eval_episodes'] - 1} (final 0..{dp_d['final_eval_episodes'] - 1}) | "
         f"calibration=0..24 (usable_slip={cal_info['usable_slip']}, tau={cal_info['threshold']}) | "
         f"historical_file_hits={len(hits)} | c1_test_preexisted={run_preexisted} | "
         f"reviewer_note: {review_note.strip()}"
@@ -387,9 +399,14 @@ def write_history_audit_record(
 
     # Immediately cross-verify using c2_eval.exposure_audit to guarantee 100% schema compatibility
     verified = exposure_audit(
-        task, cal_info["calibration_sha"], (dp_d["eval_episodes"], dp_d["final_eval_episodes"]), out_path.parent,
+        task,
+        cal_info["calibration_sha"],
+        (dp_d["eval_episodes"], dp_d["final_eval_episodes"]),
+        out_path.parent,
     )
-    require(verified["status"] in ("reviewed_unexposed", "replication"), f"Unexpected exposure status: {verified}")
+    require(
+        verified["status"] in ("reviewed_unexposed", "replication"), f"Unexpected exposure status: {verified}"
+    )
     return out_path
 
 
@@ -490,7 +507,8 @@ def validate_reports(c1_base, c2_base, c1_sum, c2_rep):
         require(
             compat["verified"]
             and all(
-                compat[k] == cfg[k] for k in ("protocol", "renderer", "weights", "source_sha", "calibration_sha")
+                compat[k] == cfg[k]
+                for k in ("protocol", "renderer", "weights", "source_sha", "calibration_sha")
             ),
             "Wrong C2 model or run",
         )
@@ -498,19 +516,23 @@ def validate_reports(c1_base, c2_base, c1_sum, c2_rep):
         require(prov == c2_rep["matched_training_provenance"][task], "C2 training provenance changed")
         seeds = c2_rep["per_task_per_seed"][task]
         require(
-            set(seeds) == {"42", "123", "456"} and all(set(a) == {"expert", "post_slip"} for a in seeds.values()),
+            set(seeds) == {"42", "123", "456"}
+            and all(set(a) == {"expert", "post_slip"} for a in seeds.values()),
             "Missing P1 arm or seed",
         )
         for a in seeds.values():
             for ev in a.values():
                 require(
-                    all(ev[k]["downstream_global_5nn_exo_k8"]["n_episodes"] == 25 for k in ("perturbed", "clean")),
+                    all(
+                        ev[k]["downstream_global_5nn_exo_k8"]["n_episodes"] == 25
+                        for k in ("perturbed", "clean")
+                    ),
                     "Incomplete Top-1 cohort",
                 )
         stats = [
-            seeds[str(seed)]["post_slip"]["perturbed"]["strata"]["main_post_override"]["dynamics"]["div12"]["k8"][
-                "exo"
-            ]
+            seeds[str(seed)]["post_slip"]["perturbed"]["strata"]["main_post_override"]["dynamics"]["div12"][
+                "k8"
+            ]["exo"]
             for seed in (42, 123, 456)
         ]
         factual[task] = bool(
@@ -519,7 +541,10 @@ def validate_reports(c1_base, c2_base, c1_sum, c2_rep):
         vals = [x["pooled_ratio_rel_diff_r2"] for x in stats]
         r2[task] = float(np.mean(vals)) if None not in vals else None
         for b in (rel, fac):
-            require(b["n_boot"] == 10000 and b["per_task"][task]["n_training_seeds"] == 3, "Wrong bootstrap cohort")
+            require(
+                b["n_boot"] == 10000 and b["per_task"][task]["n_training_seeds"] == 3,
+                "Wrong bootstrap cohort",
+            )
     gate = evaluate_c2_decision_gate(rel, fac, factual, r2)
     gate.update(primary_contrast="post_slip_vs_expert", confirmatory=independent)
     require(
@@ -531,7 +556,9 @@ def validate_reports(c1_base, c2_base, c1_sum, c2_rep):
 
 def evaluate_p1_c1_gate(c1_summary: dict, tasks: Sequence[str] = P1_TASKS) -> dict:
     """Evaluate Section 4 pre-registered C1 coverage replication standard on LIBERO-5 + LIBERO-9."""
-    require(c1_summary.get("independent_pair_complete") is True, "C1 summary is not a complete independent pair")
+    require(
+        c1_summary.get("independent_pair_complete") is True, "C1 summary is not a complete independent pair"
+    )
     per_task = {}
     for t in tasks:
         p = c1_summary["tasks"][t]["perturbed"]
@@ -596,7 +623,10 @@ def evaluate_p1_c1_gate(c1_summary: dict, tasks: Sequence[str] = P1_TASKS) -> di
 
 
 def build_p1_final_summary(
-    c1_base: Path, c2_base: Path, out_dir: Path, job_ids: Optional[Dict[str, str]] = None,
+    c1_base: Path,
+    c2_base: Path,
+    out_dir: Path,
+    job_ids: Optional[Dict[str, str]] = None,
 ) -> dict:
     """Assemble the complete Section 4 unified P1 summary from frozen C1 + C2 reports."""
     c1_sum_p = c1_base / "summary_libero5_slip-libero9_slip.json"
@@ -689,7 +719,10 @@ def build_p1_final_summary(
             for t, seeds in c2_rep["per_task_per_seed"].items()
         },
         "c2_primary_contrast": c2_rep["contrasts"].get("post_slip_vs_expert", {}),
-        "inputs_sha256": {"c1_summary": file_sha256(c1_sum_p), "c2_report": file_sha256(c2_rep_p),},
+        "inputs_sha256": {
+            "c1_summary": file_sha256(c1_sum_p),
+            "c2_report": file_sha256(c2_rep_p),
+        },
         "job_ids": job_ids or {},
     }
 
@@ -737,8 +770,16 @@ def build_p1_final_summary(
             f"{f_p['valid_k8_ge2_post_override']} | {f_p['incomplete_k8_branches_post_override']} | {f_c['false_alarms']}/{f_c['total_episodes']} |"
         )
 
-    rel_b = summary["c2_primary_contrast"].get("perturbed__main_post_override", {}).get("div12_exo_k8_rel_diff_mse")
-    fac_b = summary["c2_primary_contrast"].get("perturbed__main_post_override", {}).get("div12_exo_k8_factual_mse")
+    rel_b = (
+        summary["c2_primary_contrast"]
+        .get("perturbed__main_post_override", {})
+        .get("div12_exo_k8_rel_diff_mse")
+    )
+    fac_b = (
+        summary["c2_primary_contrast"]
+        .get("perturbed__main_post_override", {})
+        .get("div12_exo_k8_factual_mse")
+    )
     if rel_b and fac_b:
         md.extend(
             [
@@ -801,7 +842,11 @@ def build_p1_final_summary(
 def cmd_check_ready(args) -> None:
     c1_base = ROOT / "results/c1_suite" / args.c1_tag
     c2_base = ROOT / "results/c2_suite" / args.c2_tag
-    scan_roots = [ROOT / "results", ROOT / "logs", *map(Path, filter(None, os.getenv("RECAL_HISTORY_DIRS", "").split(os.pathsep)))]
+    scan_roots = [
+        ROOT / "results",
+        ROOT / "logs",
+        *map(Path, filter(None, os.getenv("RECAL_HISTORY_DIRS", "").split(os.pathsep))),
+    ]
     out = {"c1_tag": args.c1_tag, "c2_tag": args.c2_tag, "tasks": {}}
 
     for task in args.tasks:
@@ -846,7 +891,11 @@ def cmd_check_ready(args) -> None:
 def cmd_write_history(args) -> None:
     c1_base = ROOT / "results/c1_suite" / args.c1_tag
     c2_base = ROOT / "results/c2_suite" / args.c2_tag
-    scan_roots = [ROOT / "results", ROOT / "logs", *map(Path, filter(None, os.getenv("RECAL_HISTORY_DIRS", "").split(os.pathsep)))]
+    scan_roots = [
+        ROOT / "results",
+        ROOT / "logs",
+        *map(Path, filter(None, os.getenv("RECAL_HISTORY_DIRS", "").split(os.pathsep))),
+    ]
     exposed = args.test_exposed.lower() == "true"
     p = write_history_audit_record(
         args.task,
@@ -907,7 +956,8 @@ def cmd_verify_stage(args) -> None:
         segs, meta = verify_cache(task, c2_base, weights)
         uniq_seeds = sorted({int(s["seed"]) for s in segs})
         require(
-            len(uniq_seeds) >= 2, f"Need >=2 valid slip initial states for train/val split, got {len(uniq_seeds)}"
+            len(uniq_seeds) >= 2,
+            f"Need >=2 valid slip initial states for train/val split, got {len(uniq_seeds)}",
         )
         max_h = 8
         n_win = sum(max(0, len(s["action"]) - max_h - 1) for s in segs)
@@ -948,7 +998,9 @@ def cmd_summarize_p1(args) -> None:
 
 
 def main() -> None:
-    p = argparse.ArgumentParser(description="P1 Workflow Gatekeeper, History Audit, Verifier & Unified Summary")
+    p = argparse.ArgumentParser(
+        description="P1 Workflow Gatekeeper, History Audit, Verifier & Unified Summary"
+    )
     sub = p.add_subparsers(dest="cmd", required=True)
 
     pr = sub.add_parser("check_ready")
@@ -965,7 +1017,9 @@ def main() -> None:
     ph.add_argument("--allow_post_collect_review", action="store_true")
 
     pv = sub.add_parser("verify_stage")
-    pv.add_argument("stage", choices=("models", "history", "calibration", "c1_collect", "c2_collect", "c2_train"))
+    pv.add_argument(
+        "stage", choices=("models", "history", "calibration", "c1_collect", "c2_collect", "c2_train")
+    )
     pv.add_argument("task", choices=P1_TASKS)
     pv.add_argument("--c1_tag", default="independent01")
     pv.add_argument("--c2_tag", default="c2_ind01")

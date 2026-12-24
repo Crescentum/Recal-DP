@@ -1,4 +1,5 @@
 """Paired, task-stratified intervals shared by simulation and archive verification."""
+
 from typing import Dict, Sequence, Tuple
 
 import numpy as np
@@ -77,7 +78,10 @@ def paired_seed_averaged_bootstrap(
             ],
             "rel_reduction_pct": rel_red,
             "rel_reduction_ci95_pct": (
-                [round(float(np.percentile(b_rel_fin, 2.5)), 3), round(float(np.percentile(b_rel_fin, 97.5)), 3)]
+                [
+                    round(float(np.percentile(b_rel_fin, 2.5)), 3),
+                    round(float(np.percentile(b_rel_fin, 97.5)), 3),
+                ]
                 if len(b_rel_fin) > 0
                 else None
             ),
@@ -120,7 +124,10 @@ def paired_seed_averaged_bootstrap(
             "diff_ci95": [diff_lo, diff_hi],
             "rel_reduction_pct": eq_rel,
             "rel_reduction_ci95_pct": (
-                [round(float(np.percentile(eq_rel_fin, 2.5)), 3), round(float(np.percentile(eq_rel_fin, 97.5)), 3)]
+                [
+                    round(float(np.percentile(eq_rel_fin, 2.5)), 3),
+                    round(float(np.percentile(eq_rel_fin, 97.5)), 3),
+                ]
                 if len(eq_rel_fin) > 0
                 else None
             ),

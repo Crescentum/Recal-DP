@@ -12,13 +12,13 @@ zero test or perturbation trajectories) for:
              [agentview_kp(128), eye_in_hand_kp(128)] from frozen policy obs_encoder
        prop = 8-D [ee_pos(3), ee_ori(3), gripper_states(2)]
 """
+
 from __future__ import annotations
 
 import argparse
-import json
 import os
-from pathlib import Path
 import time
+from pathlib import Path
 from typing import Dict, List, Tuple
 
 import h5py
@@ -118,7 +118,9 @@ def load_frozen_libero_obs_encoder(
     visual_ckpt_override: str = None,
 ) -> Tuple[MultiViewVisualObsEncoder, str]:
     if encoder_source == "stage_dp":
-        ckpt_path = visual_ckpt_override or str(root / f"checkpoints/visual_stage_dp_{suite}_task{task_id}/latest.pt")
+        ckpt_path = visual_ckpt_override or str(
+            root / f"checkpoints/visual_stage_dp_{suite}_task{task_id}/latest.pt"
+        )
     else:
         base_dir = root / f"checkpoints/baseline1_dp_{suite}_task{task_id}_visual"
         default_p = base_dir / "best.pt"
@@ -163,7 +165,9 @@ def load_libero_visual_episodes(
     from recal_dp.env.libero_adapter import get_libero_task_info
 
     info = get_libero_task_info(suite_name=suite, task_id=task_id)
-    enc, ckpt_used = load_frozen_libero_obs_encoder(root, suite, task_id, encoder_source, device, visual_ckpt_override)
+    enc, ckpt_used = load_frozen_libero_obs_encoder(
+        root, suite, task_id, encoder_source, device, visual_ckpt_override
+    )
     t0 = time.time()
     episodes: List[Dict[str, np.ndarray]] = []
     with h5py.File(info["hdf5_path"], "r") as f:
@@ -176,8 +180,12 @@ def load_libero_visual_episodes(
             T = len(ag_raw)
             kps_list = []
             for s in range(0, T, encode_batch):
-                ag = torch.from_numpy(np.transpose(ag_raw[s : s + encode_batch], (0, 3, 1, 2)).astype(np.float32) / 255.0).to(device)
-                ey = torch.from_numpy(np.transpose(ey_raw[s : s + encode_batch], (0, 3, 1, 2)).astype(np.float32) / 255.0).to(device)
+                ag = torch.from_numpy(
+                    np.transpose(ag_raw[s : s + encode_batch], (0, 3, 1, 2)).astype(np.float32) / 255.0
+                ).to(device)
+                ey = torch.from_numpy(
+                    np.transpose(ey_raw[s : s + encode_batch], (0, 3, 1, 2)).astype(np.float32) / 255.0
+                ).to(device)
                 kps_list.append(extract_visual_keypoints_batch(enc, ag, ey).cpu().numpy())
             exo = np.concatenate(kps_list, axis=0).astype(np.float32)
             prop = np.concatenate(
@@ -190,7 +198,10 @@ def load_libero_visual_episodes(
             )
             act = grp["actions"][:].astype(np.float32)
             episodes.append({"exo": exo[:T], "prop": prop[:T], "action": act[:T]})
-    print(f"[WM-Encode] Encoded {len(episodes)} LIBERO {suite} task{task_id} demos ({encoder_source}) in {time.time()-t0:.1f}s | exo_dim={episodes[0]['exo'].shape[-1]}", flush=True)
+    print(
+        f"[WM-Encode] Encoded {len(episodes)} LIBERO {suite} task{task_id} demos ({encoder_source}) in {time.time() - t0:.1f}s | exo_dim={episodes[0]['exo'].shape[-1]}",
+        flush=True,
+    )
     return episodes, int(episodes[0]["exo"].shape[-1]), int(episodes[0]["prop"].shape[-1]), ckpt_used
 
 
@@ -233,7 +244,11 @@ def main():
         episodes, exo_dim, prop_dim = load_robomimic_episodes(ds_path)
         wrist_slice = None
         encoder_ckpt_used = None
-        out_dir = Path(args.output_dir) if args.output_dir else (root / f"checkpoints/world_model_{args.task}_{args.dtype}_seed{args.seed}")
+        out_dir = (
+            Path(args.output_dir)
+            if args.output_dir
+            else (root / f"checkpoints/world_model_{args.task}_{args.dtype}_seed{args.seed}")
+        )
         tag = f"{args.task}_{args.dtype}"
     else:
         episodes, exo_dim, prop_dim, encoder_ckpt_used = load_libero_visual_episodes(
@@ -241,7 +256,14 @@ def main():
         )
         half = exo_dim // 2
         wrist_slice = (half, exo_dim)
-        out_dir = Path(args.output_dir) if args.output_dir else (root / f"checkpoints/world_model_{args.suite}_task{args.task_id}_{args.encoder_source}_seed{args.seed}")
+        out_dir = (
+            Path(args.output_dir)
+            if args.output_dir
+            else (
+                root
+                / f"checkpoints/world_model_{args.suite}_task{args.task_id}_{args.encoder_source}_seed{args.seed}"
+            )
+        )
         tag = f"{args.suite}_task{args.task_id}_{args.encoder_source}"
 
     out_dir.mkdir(parents=True, exist_ok=True)
@@ -252,8 +274,13 @@ def main():
     va_loader = DataLoader(va_ds, batch_size=args.batch_size, shuffle=False, num_workers=1, pin_memory=True)
 
     model = ActionConditionedWorldModel(
-        exo_dim=exo_dim, prop_dim=prop_dim, action_dim=7,
-        horizons=horizons, hidden_dim=args.hidden_dim, dropout=0.05, wrist_slice=wrist_slice,
+        exo_dim=exo_dim,
+        prop_dim=prop_dim,
+        action_dim=7,
+        horizons=horizons,
+        hidden_dim=args.hidden_dim,
+        dropout=0.05,
+        wrist_slice=wrist_slice,
     ).to(device)
 
     exo_all = np.concatenate([e["exo"] for e in tr_eps], axis=0)
@@ -263,7 +290,10 @@ def main():
     model.set_stats(exo_all, prop_all, act_all, d_exo_by_k, d_prop_by_k)
 
     n_params = sum(p.numel() for p in model.parameters())
-    print(f"[TrainWM | {tag}] tr_demos={len(tr_eps)} va_demos={len(va_eps)} tr_samples={len(tr_ds)} | params={n_params:,}", flush=True)
+    print(
+        f"[TrainWM | {tag}] tr_demos={len(tr_eps)} va_demos={len(va_eps)} tr_samples={len(tr_ds)} | params={n_params:,}",
+        flush=True,
+    )
 
     optimizer = torch.optim.AdamW(model.parameters(), lr=args.lr, weight_decay=1e-4)
     scheduler = torch.optim.lr_scheduler.CosineAnnealingLR(optimizer, T_max=args.epochs)
@@ -278,8 +308,14 @@ def main():
             loss = 0.0
             for k in horizons:
                 lk, _, _ = model.compute_horizon_loss(
-                    k, batch[f"v_prev_{k}"], batch[f"v_curr_{k}"], batch["v_next"],
-                    batch[f"p_prev_{k}"], batch[f"p_curr_{k}"], batch["p_next"], batch[f"acts_{k}"],
+                    k,
+                    batch[f"v_prev_{k}"],
+                    batch[f"v_curr_{k}"],
+                    batch["v_next"],
+                    batch[f"p_prev_{k}"],
+                    batch[f"p_curr_{k}"],
+                    batch["p_next"],
+                    batch[f"acts_{k}"],
                 )
                 loss = loss + lk
             optimizer.zero_grad()
@@ -300,8 +336,14 @@ def main():
                     bmse = 0.0
                     for k in horizons:
                         lk, me, mp = model.compute_horizon_loss(
-                            k, batch[f"v_prev_{k}"], batch[f"v_curr_{k}"], batch["v_next"],
-                            batch[f"p_prev_{k}"], batch[f"p_curr_{k}"], batch["p_next"], batch[f"acts_{k}"],
+                            k,
+                            batch[f"v_prev_{k}"],
+                            batch[f"v_curr_{k}"],
+                            batch["v_next"],
+                            batch[f"p_prev_{k}"],
+                            batch[f"p_curr_{k}"],
+                            batch["p_next"],
+                            batch[f"acts_{k}"],
                         )
                         loss = loss + lk
                         bmse += 0.5 * (me + mp)
@@ -317,25 +359,33 @@ def main():
             va_p4 /= max(1, len(va_loader))
             if va_mse < best_val:
                 best_val = va_mse
-                torch.save({
-                    "epoch": ep,
-                    "benchmark": args.benchmark,
-                    "tag": tag,
-                    "exo_dim": exo_dim,
-                    "prop_dim": prop_dim,
-                    "action_dim": 7,
-                    "horizons": horizons,
-                    "hidden_dim": args.hidden_dim,
-                    "dropout": 0.05,
-                    "wrist_slice": wrist_slice,
-                    "encoder_source": args.encoder_source if args.benchmark == "libero" else None,
-                    "encoder_ckpt": encoder_ckpt_used,
-                    "best_val_mse": best_val,
-                    "model_state_dict": model.state_dict(),
-                }, out_dir / "best.pt")
-            print(f"[TrainWM | {tag}] Ep {ep:3d}/{args.epochs} | tr={tr_loss:.4f} | va_nll={va_loss:.4f} | va_mse={va_mse:.4f} | e8={va_e8:.4f} | p4={va_p4:.4f} | best_mse={best_val:.4f}", flush=True)
+                torch.save(
+                    {
+                        "epoch": ep,
+                        "benchmark": args.benchmark,
+                        "tag": tag,
+                        "exo_dim": exo_dim,
+                        "prop_dim": prop_dim,
+                        "action_dim": 7,
+                        "horizons": horizons,
+                        "hidden_dim": args.hidden_dim,
+                        "dropout": 0.05,
+                        "wrist_slice": wrist_slice,
+                        "encoder_source": args.encoder_source if args.benchmark == "libero" else None,
+                        "encoder_ckpt": encoder_ckpt_used,
+                        "best_val_mse": best_val,
+                        "model_state_dict": model.state_dict(),
+                    },
+                    out_dir / "best.pt",
+                )
+            print(
+                f"[TrainWM | {tag}] Ep {ep:3d}/{args.epochs} | tr={tr_loss:.4f} | va_nll={va_loss:.4f} | va_mse={va_mse:.4f} | e8={va_e8:.4f} | p4={va_p4:.4f} | best_mse={best_val:.4f}",
+                flush=True,
+            )
 
-    print(f"[TrainWM | {tag}] Done in {time.time()-t_start:.1f}s | saved -> {out_dir / 'best.pt'}", flush=True)
+    print(
+        f"[TrainWM | {tag}] Done in {time.time() - t_start:.1f}s | saved -> {out_dir / 'best.pt'}", flush=True
+    )
 
 
 if __name__ == "__main__":

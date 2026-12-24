@@ -13,28 +13,32 @@ Subcommands:
                                Enforces identical init_sha256, expert normalization, first 435
                                windows per update, fixed epoch 80, and grouped seed split.
 """
+
 from __future__ import annotations
 
 import argparse
-from collections import deque
-from contextlib import contextmanager
 import fcntl
-from recovery.c1_protocol import obs_sha256
 import hashlib
 import json
 import os
-from pathlib import Path
 import random
 import time
-from typing import Dict, List, Optional, Sequence, Tuple
+from collections import deque
+from contextlib import contextmanager
+from pathlib import Path
+from typing import Dict, List, Optional, Tuple
 
 import numpy as np
 import torch
 from torch.utils.data import DataLoader, RandomSampler
 
 from recal_dp.models.forward_world_model import ActionConditionedWorldModel, load_world_model
-from recal_dp.train_world_model import MultiHorizonTransitionDataset, load_libero_visual_episodes, split_episodes
-from recovery.scene import new_visual_env
+from recal_dp.train_world_model import (
+    MultiHorizonTransitionDataset,
+    load_libero_visual_episodes,
+    split_episodes,
+)
+from recovery.c1_protocol import obs_sha256
 from recovery.c2_metrics import (
     DEV_TASKS,
     HORIZONS,
@@ -43,7 +47,6 @@ from recovery.c2_metrics import (
     require,
     verify_matched_arm_metas,
 )
-from recovery.collect import features, sample, step, write_json
 from recovery.calibration import (
     copy_norm_buffers,
     eval_loader,
@@ -51,6 +54,8 @@ from recovery.calibration import (
     sample_explore_chunk,
     split_segments_by_seed,
 )
+from recovery.collect import features, sample, step, write_json
+from recovery.scene import new_visual_env
 from recovery.transitions import check_seeds, read_segments
 from scripts.settled_replay import ForkState
 
@@ -121,7 +126,8 @@ def checked_cache(path, task, weights, normal=False, post_sha=None):
 
 
 def load_task_policy_encoder_wm(task: str, model_root: Path, device: torch.device):
-    import triton  # noqa: F401
+    import triton  # noqa: F401 - Initialize LLVM before LIBERO imports Numba.
+
     from recal_dp.runtime import load_libero_b1
     from recal_dp.train_world_model import load_frozen_libero_obs_encoder
 
@@ -344,7 +350,7 @@ def run_collect_post_slip(args) -> None:
                 )
                 print(
                     f"[C2-PostSlip | {task}] {slipped_seeds}/{args.target_slips} seed={seed} "
-                    f"onset={env.perturbation_step} fork_t={fork_t} segs={len(segments)} ({time.time()-t0:.1f}s)",
+                    f"onset={env.perturbation_step} fork_t={fork_t} segs={len(segments)} ({time.time() - t0:.1f}s)",
                     flush=True,
                 )
             else:
@@ -383,7 +389,10 @@ def run_collect_post_slip(args) -> None:
         args.post_steps,
         meta_payload=meta,
     )
-    print(f"[C2-PostSlip | {task}] Done: {slipped_seeds} seeds, {len(segments)} segments -> {args.out}", flush=True)
+    print(
+        f"[C2-PostSlip | {task}] Done: {slipped_seeds} seeds, {len(segments)} segments -> {args.out}",
+        flush=True,
+    )
 
 
 # ---------------------------------------------------------------------------
@@ -392,7 +401,9 @@ def run_collect_post_slip(args) -> None:
 
 
 def balance_segment_budgets(
-    post_slip_segs: List[Dict], normal_explore_segs: List[Dict], min_len: int = max(HORIZONS) + 3,
+    post_slip_segs: List[Dict],
+    normal_explore_segs: List[Dict],
+    min_len: int = max(HORIZONS) + 3,
 ) -> Tuple[List[Dict], List[Dict], dict]:
     """Deterministically match BOTH segment pools to exact common seeds, branch counts, and lengths.
 
@@ -406,13 +417,18 @@ def balance_segment_budgets(
         ne_by_s.setdefault(int(s["seed"]), []).append(s)
 
     common_seeds = sorted(set(ps_by_s.keys()) & set(ne_by_s.keys()))
-    require(len(common_seeds) >= 2, f"Too few common seeds between post_slip and normal_explore: {common_seeds}")
+    require(
+        len(common_seeds) >= 2, f"Too few common seeds between post_slip and normal_explore: {common_seeds}"
+    )
 
     bal_ps, bal_ne = [], []
     per_seed_audit = {}
     for seed in common_seeds:
         p_list, n_list = ps_by_s[seed], ne_by_s[seed]
-        by_id = lambda seq: {s["branch"]: s for s in seq}
+
+        def by_id(seq):
+            return {s["branch"]: s for s in seq}
+
         ps, ne = by_id(p_list), by_id(n_list)
         require(len(ps) == len(p_list) and len(ne) == len(n_list), "Duplicate branch per seed")
         matched = sorted(ps.keys() & ne.keys())
@@ -557,7 +573,7 @@ def run_collect_normal_explore(args) -> None:
                 )
                 print(
                     f"[C2-NormalExplore | {task}] seed={seed} fork_t={matched_fork_t} "
-                    f"segs={len(segments)} ({time.time()-t0:.1f}s)",
+                    f"segs={len(segments)} ({time.time() - t0:.1f}s)",
                     flush=True,
                 )
             else:
@@ -585,7 +601,9 @@ def run_collect_normal_explore(args) -> None:
         "weights_sha256": {k: file_sha256(p) for k, p in ckpts.items()},
         "seed_records": seed_records,
     }
-    save_segment_cache(args.out, task, segments, 0, 25, 20, args.n_branches, args.post_steps, meta_payload=meta)
+    save_segment_cache(
+        args.out, task, segments, 0, 25, 20, args.n_branches, args.post_steps, meta_payload=meta
+    )
     print(
         f"[C2-NormalExplore | {task}] Done: {len(segments)} raw segments | "
         f"common_seeds={budget_audit['n_common_seeds']} matched_windows={budget_audit['n_matched_windows_each']} -> {args.out}",
@@ -630,7 +648,8 @@ def _train_single_arm(
 
     # Freeze data membership across initialization seeds.
     require(
-        extra_segments is not None and len(extra_segments) > 0, "Matched training requires reference extra_segments"
+        extra_segments is not None and len(extra_segments) > 0,
+        "Matched training requires reference extra_segments",
     )
     tr_ood, va_ood = split_segments_by_seed(extra_segments, val_ratio=0.15, seed=42)
     ds_tr_ood = MultiHorizonTransitionDataset(tr_ood, horizons=HORIZONS)
@@ -717,7 +736,8 @@ def _train_single_arm(
         for b_clean in clean_loader:
             b_ood = next(ood_iter)
             batch = {
-                key: torch.cat([b_clean[key], b_ood[key]], dim=0).to(device, non_blocking=True) for key in b_clean
+                key: torch.cat([b_clean[key], b_ood[key]], dim=0).to(device, non_blocking=True)
+                for key in b_clean
             }
             loss = 0.0
             for k in HORIZONS:
@@ -748,7 +768,7 @@ def _train_single_arm(
             require(np.isfinite(vc) and np.isfinite(vo), f"Non-finite validation loss at ep={ep}")
             print(
                 f"[C2-Train | {task} | s={seed} | {arm_name:14s}] Ep {ep:2d}/{epochs} | "
-                f"tr={tr_loss:.4f} | va_clean={vc:.4f} | va_extra={vo:.4f} ({time.time()-t0:.1f}s)",
+                f"tr={tr_loss:.4f} | va_clean={vc:.4f} | va_extra={vo:.4f} ({time.time() - t0:.1f}s)",
                 flush=True,
             )
 
@@ -813,7 +833,9 @@ def run_train_matched(args) -> None:
     has_ne = "normal_explore" in arms
 
     require((args.epochs, args.batch_size, args.lr) == (80, 512, 1e-3), "Use frozen training settings")
-    require(len(set(args.seeds)) == len(args.seeds) and set(args.seeds) <= {42, 123, 456}, "Bad training seeds")
+    require(
+        len(set(args.seeds)) == len(args.seeds) and set(args.seeds) <= {42, 123, 456}, "Bad training seeds"
+    )
     require(
         sorted(arms) == sorted(["expert", "post_slip"] + (["normal_explore"] if has_ne else [])),
         "Unexpected training arms",
@@ -844,7 +866,7 @@ def run_train_matched(args) -> None:
     ckpts = resolve_task_checkpoints(task, model_root)
     base_wm, base_meta = load_world_model(str(ckpts["wm"]), device)
     tid = int(task[-1])
-    import triton  # Load before LIBERO/LLVM, as in Gate 3.
+    import triton  # noqa: F401 - Initialize LLVM before LIBERO imports Numba.
 
     clean_eps, _, _, enc_used = load_libero_visual_episodes(
         ROOT, "libero_10", tid, "stage_dp", device, visual_ckpt_override=str(ckpts["encoder"])
@@ -877,7 +899,9 @@ def run_train_matched(args) -> None:
         pair_meta_p = sdir / "pair.json"
 
         if pair_meta_p.is_file():
-            print(f"[C2-Train | {task} | s={seed}] Already completed ({pair_meta_p}), verifying...", flush=True)
+            print(
+                f"[C2-Train | {task} | s={seed}] Already completed ({pair_meta_p}), verifying...", flush=True
+            )
             pair = json.loads(pair_meta_p.read_text())
             require(
                 pair["post_slip_source_sha256"] == ps_sha
@@ -983,7 +1007,8 @@ def main() -> None:
             run_train_matched(args)
         return
     require(
-        os.environ.get("MUJOCO_GL") == os.environ.get("PYOPENGL_PLATFORM") == "osmesa", "Collection requires OSMesa"
+        os.environ.get("MUJOCO_GL") == os.environ.get("PYOPENGL_PLATFORM") == "osmesa",
+        "Collection requires OSMesa",
     )
     require((args.n_branches, args.post_steps) == (4, 32), "Frozen collection budget is 4 x 32")
     torch.set_num_threads(1)

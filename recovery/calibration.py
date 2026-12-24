@@ -1,4 +1,5 @@
 """Exploration and training helpers for paired post-slip calibration."""
+
 from typing import Dict, List, Optional, Tuple
 
 import numpy as np
@@ -55,7 +56,9 @@ def sample_explore_chunk(
     return np.clip(out, -1.0, 1.0).astype(np.float32)
 
 
-def split_segments_by_seed(segments: List[Dict], val_ratio: float = 0.15, seed: int = 42) -> Tuple[List[Dict], List[Dict]]:
+def split_segments_by_seed(
+    segments: List[Dict], val_ratio: float = 0.15, seed: int = 42
+) -> Tuple[List[Dict], List[Dict]]:
     uniq_seeds = sorted({int(s["seed"]) for s in segments})
     rng = np.random.default_rng(seed)
     perm = rng.permutation(uniq_seeds)

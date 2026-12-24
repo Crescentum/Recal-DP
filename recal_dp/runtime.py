@@ -1,4 +1,5 @@
 """Policy loading, development thresholds and the low-dimensional simulator."""
+
 from pathlib import Path
 
 import torch
@@ -21,17 +22,20 @@ def create_lowdim_env(task, pert, limit):
     """Build a fresh simulator without loading policy weights."""
     import robomimic.utils.file_utils as files
     from diffusion_policy.env.robomimic.robomimic_lowdim_wrapper import RobomimicLowdimWrapper
-    from recal_dp.env.perturbation_wrapper import PerturbationEnvWrapper
     from diffusion_policy.env_runner.robomimic_lowdim_runner import create_env
+
+    from recal_dp.env.perturbation_wrapper import PerturbationEnvWrapper
 
     ds = str(ROOT / f"data/robomimic/datasets/{task}/ph/low_dim.hdf5")
     keys = ["object", "robot0_eef_pos", "robot0_eef_quat", "robot0_gripper_qpos"]
-    base = create_env(env_meta=files.get_env_metadata_from_dataset(ds), obs_keys=keys,
-                      enable_render=False)
+    base = create_env(env_meta=files.get_env_metadata_from_dataset(ds), obs_keys=keys, enable_render=False)
     if hasattr(base, "horizon"):
         base.horizon = max(int(base.horizon), limit)
-    env = PerturbationEnvWrapper(RobomimicLowdimWrapper(env=base, obs_keys=keys),
-                                 mode=pert, obj_z_index=16 if task == "tool_hang" else 2)
+    env = PerturbationEnvWrapper(
+        RobomimicLowdimWrapper(env=base, obs_keys=keys),
+        mode=pert,
+        obj_z_index=16 if task == "tool_hang" else 2,
+    )
     return env
 
 
@@ -74,7 +78,12 @@ def load_tool_hang_policy(path, device):
     if ckpt.get("obs_norm") != "per_dim":
         raise ValueError(f"Expected per_dim checkpoint: {path}")
     policy = FairVanillaDiffusionLowdimPolicy(
-        obs_dim=int(ckpt["obs_dim"]), action_dim=7, horizon=16, n_action_steps=8,
-        n_obs_steps=2, num_inference_steps=16)
+        obs_dim=int(ckpt["obs_dim"]),
+        action_dim=7,
+        horizon=16,
+        n_action_steps=8,
+        n_obs_steps=2,
+        num_inference_steps=16,
+    )
     policy.load_state_dict(ckpt["ema_policy_state_dict"], strict=True)
     return policy.to(device).eval()

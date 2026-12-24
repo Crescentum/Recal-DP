@@ -21,12 +21,11 @@ from typing import Dict, List, Optional, Tuple
 import h5py
 import numpy as np
 import torch
-from torch.utils.data import Dataset
-
 from diffusion_policy.model.common.normalizer import (
     LinearNormalizer,
     SingleFieldLinearNormalizer,
 )
+from torch.utils.data import Dataset
 
 try:
     from robosuite.utils.transform_utils import quat2axisangle
@@ -48,9 +47,7 @@ def get_libero_task_info(
 
     suite = benchmark.get_benchmark_dict()[suite_name]()
     task = suite.get_task(task_id)
-    bddl_file = os.path.join(
-        get_libero_path("bddl_files"), task.problem_folder, task.bddl_file
-    )
+    bddl_file = os.path.join(get_libero_path("bddl_files"), task.problem_folder, task.bddl_file)
     root = Path(data_root) if data_root is not None else (get_recal_root() / "data" / "libero")
     hdf5_path = root / suite_name / f"{task.name}_demo.hdf5"
     init_states = suite.get_task_init_states(task_id)
@@ -387,7 +384,8 @@ class LiberoRecoveryWrapper:
                     tkeys.append(cand)
         if not tkeys:
             tkeys = [
-                k for k in sorted(obs_dict.keys())
+                k
+                for k in sorted(obs_dict.keys())
                 if k.endswith("_pos") and not k.startswith("robot0") and "_to_robot0" not in k
             ]
         self.target_pos_keys = tkeys
@@ -419,7 +417,9 @@ class LiberoRecoveryWrapper:
                 eef_pos = np.asarray(obs_dict["robot0_eef_pos"], dtype=np.float64)
                 for k in self.target_pos_keys:
                     obj_p = np.asarray(obs_dict[k], dtype=np.float64)
-                    if (obj_p[2] - self.init_obj_z[k]) >= self.lift_thresh_dz and np.linalg.norm(eef_pos - obj_p) < 0.22:
+                    if (obj_p[2] - self.init_obj_z[k]) >= self.lift_thresh_dz and np.linalg.norm(
+                        eef_pos - obj_p
+                    ) < 0.22:
                         self.perturb_triggered = True
                         self.perturbation_step = self.step_count
                         self.slip_steps_remaining = max(8, self.perturb_duration)

@@ -1,25 +1,31 @@
 """Unit tests for the P1 Workflow Gatekeeper, History Audit, Event Funnel & Unified Summary."""
+
 from __future__ import annotations
 
 import json
-from pathlib import Path
 import tempfile
-from unittest.mock import patch
-from recovery.c1_experiments import calibration_record, source_hash
-from recovery.p1_workflow import verify_cache, verify_history, verify_calibration_artifact, valid_tag, publish
 import unittest
+from pathlib import Path
+from unittest.mock import patch
 
 import numpy as np
 import torch
 
-from recovery.c1_protocol import NAMES, VERSION, digest as file_sha256, fingerprint
+from recovery.c1_experiments import calibration_record, source_hash
+from recovery.c1_protocol import NAMES, VERSION, fingerprint
+from recovery.c1_protocol import digest as file_sha256
 from recovery.c2_eval import exposure_audit
 from recovery.p1_workflow import (
     build_p1_final_summary,
     check_task_models_ready,
     compute_c1_event_funnel,
     evaluate_p1_c1_gate,
+    publish,
     scan_historical_clues,
+    valid_tag,
+    verify_cache,
+    verify_calibration_artifact,
+    verify_history,
     write_history_audit_record,
 )
 
@@ -141,8 +147,12 @@ class TestP1Workflow(unittest.TestCase):
                 },
             }
 
-        self.assertEqual(evaluate_p1_c1_gate(_mk_c1(12.0, 16.0, 14.0, 0.0156))["verdict"], "STRONG_REPLICATION")
-        self.assertEqual(evaluate_p1_c1_gate(_mk_c1(8.0, 4.0, 6.0, 0.25))["verdict"], "DIRECTIONAL_EVIDENCE_ONLY")
+        self.assertEqual(
+            evaluate_p1_c1_gate(_mk_c1(12.0, 16.0, 14.0, 0.0156))["verdict"], "STRONG_REPLICATION"
+        )
+        self.assertEqual(
+            evaluate_p1_c1_gate(_mk_c1(8.0, 4.0, 6.0, 0.25))["verdict"], "DIRECTIONAL_EVIDENCE_ONLY"
+        )
         self.assertEqual(evaluate_p1_c1_gate(_mk_c1(8.0, -4.0, 2.0, 0.625))["verdict"], "NOT_SUPPORTED")
 
     def test_event_funnel_exact_counts_and_incomplete_k8(self):
@@ -251,7 +261,9 @@ class TestP1Workflow(unittest.TestCase):
             hist_root = t / "old_results"
             hist_root.mkdir()
             (hist_root / "notes_libero5.txt").write_text("old")
-            clues = scan_historical_clues("libero5", [hist_root, c1_base], exclude_subpaths=[c1_base, c2_base])
+            clues = scan_historical_clues(
+                "libero5", [hist_root, c1_base], exclude_subpaths=[c1_base, c2_base]
+            )
             self.assertEqual(len(clues), 1)
 
             hp = write_history_audit_record(
@@ -484,7 +496,10 @@ class TestP1Workflow(unittest.TestCase):
                                     }
                                 },
                                 "clean": {
-                                    "downstream_global_5nn_exo_k8": {"top1_13way_successes": 24, "n_episodes": 25}
+                                    "downstream_global_5nn_exo_k8": {
+                                        "top1_13way_successes": 24,
+                                        "n_episodes": 25,
+                                    }
                                 },
                             }
                         }
@@ -505,22 +520,25 @@ class TestP1Workflow(unittest.TestCase):
             # Exercise report rendering separately, including a zero-denominator case.
             boot_blk["per_task"]["libero5"]["rel_reduction_pct"] = None
             (p1_eval / "c2_p1_report.json").write_text(json.dumps(c2_rep))
-            with patch("recovery.p1_workflow.validate_reports"), patch(
-                "recovery.p1_workflow.compute_c1_event_funnel",
-                return_value={
-                    "perturbed": dict(
-                        total_episodes=25,
-                        actual_slip=22,
-                        alarm_triggered=20,
-                        post_override=15,
-                        in_override=3,
-                        early_pre_onset=2,
-                        no_alarm=5,
-                        valid_k8_ge2_post_override=15,
-                        incomplete_k8_branches_post_override=0,
-                    ),
-                    "clean": dict(false_alarms=1, total_episodes=25),
-                },
+            with (
+                patch("recovery.p1_workflow.validate_reports"),
+                patch(
+                    "recovery.p1_workflow.compute_c1_event_funnel",
+                    return_value={
+                        "perturbed": dict(
+                            total_episodes=25,
+                            actual_slip=22,
+                            alarm_triggered=20,
+                            post_override=15,
+                            in_override=3,
+                            early_pre_onset=2,
+                            no_alarm=5,
+                            valid_k8_ge2_post_override=15,
+                            incomplete_k8_branches_post_override=0,
+                        ),
+                        "clean": dict(false_alarms=1, total_episodes=25),
+                    },
+                ),
             ):
                 summ = build_p1_final_summary(c1_base, c2_base, out_dir, job_ids={"stage": "123"})
                 self.assertEqual(summ["job_ids"]["stage"], "123")

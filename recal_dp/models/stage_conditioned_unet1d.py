@@ -3,6 +3,7 @@
 [Member B - Task B1]
 Stage-Conditioned 1D Temporal U-Net with FiLM Stage Modulation & Null-Stage Token for CFSG.
 """
+
 import torch
 import torch.nn as nn
 from diffusion_policy.model.diffusion.conditional_unet1d import ConditionalUnet1D
@@ -14,6 +15,7 @@ class StageConditionedUnet1D(nn.Module):
     (plus index K as the null token \varnothing for Classifier-Free Stage Guidance)
     and concatenating the projected stage embedding into global_cond for FiLM modulation.
     """
+
     def __init__(
         self,
         input_dim: int,

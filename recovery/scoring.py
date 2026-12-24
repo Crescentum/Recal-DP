@@ -1,4 +1,5 @@
 """Within-fork dynamics predictions and the fixed nearest-neighbor diagnostic."""
+
 import json
 from pathlib import Path
 from typing import Dict, Optional
@@ -53,13 +54,11 @@ def build_expert_bank(
         episodes, _, _ = load_robomimic_episodes(ds_path)
     else:
         try:
-            import triton  # noqa: F401
+            import triton  # noqa: F401 - Initialize LLVM before LIBERO imports Numba.
         except Exception:
             pass
         tid = int(task[-1])
-        episodes, _, _, _ = load_libero_visual_episodes(
-            ROOT, "libero_10", tid, "stage_dp", device
-        )
+        episodes, _, _, _ = load_libero_visual_episodes(ROOT, "libero_10", tid, "stage_dp", device)
     tr_eps, _ = split_episodes(episodes, val_ratio=0.1, seed=seed)
     exo = np.concatenate([e["exo"] for e in tr_eps], axis=0).astype(np.float32)
     prop = np.concatenate([e["prop"] for e in tr_eps], axis=0).astype(np.float32)

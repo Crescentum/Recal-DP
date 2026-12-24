@@ -14,10 +14,11 @@ At closed-loop inference step t (strictly causal, zero future leakage):
     joint surprise (wm_full_*) so physical object drops can be audited independently
     of any proprioceptive action-override mismatch.
 """
+
 from __future__ import annotations
 
 from collections import deque
-from typing import Dict, Iterable, List, Optional, Sequence, Tuple
+from typing import Dict, Optional, Sequence, Tuple
 
 import numpy as np
 import torch
@@ -311,7 +312,9 @@ class CausalWorldModelMonitor:
                 p_next = torch.from_numpy(self.p_buf[-1]).unsqueeze(0).to(self.device)
                 acts_np = np.stack(list(self.a_buf)[-k:], axis=0)
                 acts = torch.from_numpy(acts_np).unsqueeze(0).to(self.device)
-                res = self.model.compute_horizon_surprise(k, v_prev, v_curr, v_next, p_prev, p_curr, p_next, acts)
+                res = self.model.compute_horizon_surprise(
+                    k, v_prev, v_curr, v_next, p_prev, p_curr, p_next, acts
+                )
                 if k == 1:
                     scores["wm_exo_k1"] = res["exo"]
                 elif k == 4:

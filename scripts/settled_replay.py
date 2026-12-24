@@ -1,12 +1,15 @@
 """Save and restore the state needed to branch a LIBERO rollout."""
-from copy import deepcopy
+
 import random
+from copy import deepcopy
+
 import numpy as np
 
 
 class ForkState:
     def __init__(self, env):
         import mujoco as mj
+
         self.source = env
         visual = hasattr(env, "extract_visual_obs")
         base = env.env.env if visual else env.env.env.env
@@ -22,29 +25,57 @@ class ForkState:
             self.fields.append((obj, {k: deepcopy(getattr(obj, k)) for k in keys}))
 
         if visual:
-            remember(env, ("step_count", "perturb_triggered", "perturbation_step",
-                           "slip_steps_remaining", "init_obj_z", "target_pos_keys"))
+            remember(
+                env,
+                (
+                    "step_count",
+                    "perturb_triggered",
+                    "perturbation_step",
+                    "slip_steps_remaining",
+                    "init_obj_z",
+                    "target_pos_keys",
+                ),
+            )
         else:
-            remember(env, ("step_count", "perturbed_this_ep", "second_perturbed",
-                           "perturbation_step", "perturbation_steps", "slip_steps_remaining",
-                           "init_obj_z", "init_obj_xy", "min_tool_z", "min_obj_z"))
+            remember(
+                env,
+                (
+                    "step_count",
+                    "perturbed_this_ep",
+                    "second_perturbed",
+                    "perturbation_step",
+                    "perturbation_steps",
+                    "slip_steps_remaining",
+                    "init_obj_z",
+                    "init_obj_xy",
+                    "min_tool_z",
+                    "min_obj_z",
+                ),
+            )
         remember(base, ("timestep", "cur_time", "done", "_obs_cache"))
         for obs in base._observables.values():
-            remember(obs, ("_time_since_last_sample", "_current_delay", "_sampled",
-                           "_current_observed_value"))
+            remember(
+                obs, ("_time_since_last_sample", "_current_delay", "_sampled", "_current_observed_value")
+            )
         for robot in base.robots:
             remember(robot.gripper, ("current_action",))
             ctrl = robot.controller
-            if any(getattr(ctrl, k, None) is not None
-                   for k in ("interpolator_pos", "interpolator_ori")):
+            if any(getattr(ctrl, k, None) is not None for k in ("interpolator_pos", "interpolator_ori")):
                 raise RuntimeError("Unsupported joint interpolator")
-            remember(ctrl, [k for k, v in vars(ctrl).items()
-                            if isinstance(v, (np.ndarray, int, float, bool, np.number))])
+            remember(
+                ctrl,
+                [
+                    k
+                    for k, v in vars(ctrl).items()
+                    if isinstance(v, (np.ndarray, int, float, bool, np.number))
+                ],
+            )
         self.rng = (random.getstate(), np.random.get_state())
         self.rgba = model.site_rgba.copy()
 
     def read_state(self):
         import mujoco as mj
+
         model, data, state, spec = self.physics
         live = np.empty_like(state)
         mj.mj_getState(model, data, live, spec)
@@ -52,6 +83,7 @@ class ForkState:
 
     def restore(self):
         import mujoco as mj
+
         py_state, np_state = self.rng
         model, data, state, spec = self.physics
         mj.mj_setState(model, data, state, spec)
@@ -69,6 +101,7 @@ class ForkState:
 
 class SettledReplay:
     """Original full episode diagnostic mode."""
+
     def __init__(self, env):
         self.source = env
         self.saved = None

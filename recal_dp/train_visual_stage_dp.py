@@ -8,15 +8,15 @@ import argparse
 import copy
 import json
 import os
-from pathlib import Path
 import time
+from pathlib import Path
 
 import torch
-from torch.utils.data import DataLoader
 from diffusers.schedulers.scheduling_ddim import DDIMScheduler
-
 from diffusion_policy.model.common.lr_scheduler import get_scheduler
 from diffusion_policy.model.diffusion.ema_model import EMAModel
+from torch.utils.data import DataLoader
+
 from recal_dp.env.libero_adapter import LiberoMultimodalDataset, get_libero_task_info
 from recal_dp.models.stage_conditioned_unet1d import StageConditionedUnet1D
 from recal_dp.models.visual_encoder import MultiViewVisualObsEncoder
@@ -49,14 +49,30 @@ def main() -> None:
     root = os.environ.get("RECAL_DP_ROOT", str(Path(__file__).resolve().parents[1]))
     tinfo = get_libero_task_info(args.libero_suite, args.libero_task_id)
     ds_path = args.dataset_path or tinfo["hdf5_path"]
-    out_dir = args.output_dir or f"{root}/checkpoints/visual_stage_dp_{args.libero_suite}_task{args.libero_task_id}"
+    out_dir = (
+        args.output_dir or f"{root}/checkpoints/visual_stage_dp_{args.libero_suite}_task{args.libero_task_id}"
+    )
     os.makedirs(out_dir, exist_ok=True)
 
     train_ds = LiberoMultimodalDataset(
-        ds_path, horizon=16, n_obs_steps=2, pad_before=1, pad_after=7, split="train", val_ratio=0.1, seed=args.seed
+        ds_path,
+        horizon=16,
+        n_obs_steps=2,
+        pad_before=1,
+        pad_after=7,
+        split="train",
+        val_ratio=0.1,
+        seed=args.seed,
     )
     val_ds = LiberoMultimodalDataset(
-        ds_path, horizon=16, n_obs_steps=2, pad_before=1, pad_after=7, split="val", val_ratio=0.1, seed=args.seed
+        ds_path,
+        horizon=16,
+        n_obs_steps=2,
+        pad_before=1,
+        pad_after=7,
+        split="val",
+        val_ratio=0.1,
+        seed=args.seed,
     )
     normalizer = train_ds.get_normalizer()
 
@@ -108,9 +124,13 @@ def main() -> None:
     device = torch.device(args.device)
     policy.to(device)
     ema_policy = copy.deepcopy(policy)
-    ema = EMAModel(model=ema_policy, update_after_step=0, inv_gamma=1.0, power=0.75, min_value=0.0, max_value=0.9999)
+    ema = EMAModel(
+        model=ema_policy, update_after_step=0, inv_gamma=1.0, power=0.75, min_value=0.0, max_value=0.9999
+    )
 
-    train_loader = DataLoader(train_ds, batch_size=args.batch_size, shuffle=True, num_workers=args.num_workers, pin_memory=True)
+    train_loader = DataLoader(
+        train_ds, batch_size=args.batch_size, shuffle=True, num_workers=args.num_workers, pin_memory=True
+    )
     val_loader = DataLoader(val_ds, batch_size=args.batch_size, shuffle=False, num_workers=2, pin_memory=True)
 
     optimizer = torch.optim.AdamW(policy.parameters(), lr=args.lr, betas=(0.95, 0.999), weight_decay=1e-6)
@@ -125,7 +145,10 @@ def main() -> None:
     amp_dtype = torch.bfloat16 if (use_amp and torch.cuda.is_bf16_supported()) else torch.float16
     scaler = torch.amp.GradScaler("cuda", enabled=(use_amp and amp_dtype == torch.float16))
     log_path = os.path.join(out_dir, "train_visual_stage_dp_log.jsonl")
-    print(f"[Visual Stage-DP] Training on {tinfo['task_name']} | Epochs={args.num_epochs} | Device={device} | AMP={amp_dtype}", flush=True)
+    print(
+        f"[Visual Stage-DP] Training on {tinfo['task_name']} | Epochs={args.num_epochs} | Device={device} | AMP={amp_dtype}",
+        flush=True,
+    )
 
     for epoch in range(1, args.num_epochs + 1):
         t0 = time.time()
@@ -162,7 +185,10 @@ def main() -> None:
             }
             with open(log_path, "a") as lf:
                 lf.write(json.dumps(rec) + "\n")
-            print(f"Epoch {epoch:4d}/{args.num_epochs} | train_loss={avg_train_loss:.5f} | val_loss={avg_val_loss:.5f}", flush=True)
+            print(
+                f"Epoch {epoch:4d}/{args.num_epochs} | train_loss={avg_train_loss:.5f} | val_loss={avg_val_loss:.5f}",
+                flush=True,
+            )
 
         if epoch % args.save_every == 0 or epoch == args.num_epochs:
             ckpt = {

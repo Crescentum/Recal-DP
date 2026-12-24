@@ -66,9 +66,7 @@ def download_one(mirror: str, item: Dict, out_root: Path) -> Tuple[str, int, str
 
     actual_size = part.stat().st_size
     if expected_size > 0 and actual_size != expected_size:
-        raise RuntimeError(
-            f"Size mismatch for {rel_path}: got {actual_size}, expected {expected_size}"
-        )
+        raise RuntimeError(f"Size mismatch for {rel_path}: got {actual_size}, expected {expected_size}")
     part.rename(dst)
     return (rel_path, actual_size, "DOWNLOADED")
 
@@ -90,7 +88,9 @@ def main() -> None:
     if not items or any(Path(it["path"]).parent != Path(args.suite) for it in items):
         raise ValueError("No demos found or unexpected dataset paths")
     total_gb = sum(int(it.get("size", 0)) for it in items) / (1024**3)
-    print(f"[LIBERO] Suite '{args.suite}': {len(items)} HDF5 files ({total_gb:.2f} GB) -> {args.out_dir / args.suite}")
+    print(
+        f"[LIBERO] Suite '{args.suite}': {len(items)} HDF5 files ({total_gb:.2f} GB) -> {args.out_dir / args.suite}"
+    )
 
     completed = 0
     with concurrent.futures.ThreadPoolExecutor(max_workers=max(1, args.workers)) as pool:
@@ -98,7 +98,9 @@ def main() -> None:
         for fut in concurrent.futures.as_completed(futs):
             path, size, status = fut.result()
             completed += 1
-            print(f"[{completed}/{len(items)}] {status:23s} | {size/1024/1024:7.1f} MB | {path}", flush=True)
+            print(
+                f"[{completed}/{len(items)}] {status:23s} | {size / 1024 / 1024:7.1f} MB | {path}", flush=True
+            )
 
     print(f"[LIBERO] All {len(items)} files for '{args.suite}' processed.")
 

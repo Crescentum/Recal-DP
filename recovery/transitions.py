@@ -1,4 +1,5 @@
 """Read and validate transition caches and record realized disturbance timing."""
+
 import json
 
 import numpy as np
@@ -34,9 +35,10 @@ def read_segments(path, task, start, stop, target, branches, steps):
         segments = []
         for i, seed in enumerate(seeds):
             x, p, a = (z[f"{k}_{i}"] for k in ("exo", "prop", "act"))
-            if not 10 < len(a) <= steps or a.shape != (len(a), 7) or any(
-                arr.ndim != 2 or len(arr) != len(a) or not np.isfinite(arr).all()
-                for arr in (x, p, a)
+            if (
+                not 10 < len(a) <= steps
+                or a.shape != (len(a), 7)
+                or any(arr.ndim != 2 or len(arr) != len(a) or not np.isfinite(arr).all() for arr in (x, p, a))
             ):
                 raise ValueError(f"Invalid segment {i} in {path}")
             segments.append(dict(seed=int(seed), exo=x, prop=p, action=a))
@@ -48,5 +50,4 @@ def record_event(env, outcome):
     # overridden only if the episode actually continues for another step.
     scheduled = int(env.perturbation_step)
     actual = scheduled if 0 <= scheduled < int(env.step_count) else -1
-    outcome.update(scheduled_onset=scheduled, actual_perturbation_step=actual,
-                   actual_perturbed=actual >= 0)
+    outcome.update(scheduled_onset=scheduled, actual_perturbation_step=actual, actual_perturbed=actual >= 0)

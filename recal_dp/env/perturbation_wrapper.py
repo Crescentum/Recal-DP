@@ -15,7 +15,9 @@ Supports deterministic, seed-reproducible physics-defined perturbations (zero co
                       * Square/Can: early lift slip (>=3.5 cm) + second transport slip (>=10 cm xy travel after re-grasp).
   4. 'impulse'    : Horizontal displacement impulse (dx, dy) when lifted.
 """
+
 from typing import List
+
 import gym
 import numpy as np
 
@@ -31,7 +33,9 @@ class PerturbationEnvWrapper(gym.Wrapper):
         obj_z_index: int = 2,
     ):
         super().__init__(env)
-        assert mode in ("none", "slip", "late_slip", "multi_slip", "impulse"), f"Unknown perturbation mode: {mode}"
+        assert mode in ("none", "slip", "late_slip", "multi_slip", "impulse"), (
+            f"Unknown perturbation mode: {mode}"
+        )
         self.mode = mode
         self.slip_duration = int(slip_duration)
         self.lift_thresh_dz = float(lift_thresh_dz)
@@ -89,11 +93,19 @@ class PerturbationEnvWrapper(gym.Wrapper):
             self.min_tool_z = min(self.min_tool_z, float(obs[30]))
 
         if self.mode == "slip":
-            if (not self.perturbed_this_ep) and self.init_obj_z is not None and (obj_z - self.init_obj_z) >= self.lift_thresh_dz:
+            if (
+                (not self.perturbed_this_ep)
+                and self.init_obj_z is not None
+                and (obj_z - self.init_obj_z) >= self.lift_thresh_dz
+            ):
                 self._trigger_slip()
 
         elif self.mode == "impulse":
-            if (not self.perturbed_this_ep) and self.init_obj_z is not None and (obj_z - self.init_obj_z) >= self.lift_thresh_dz:
+            if (
+                (not self.perturbed_this_ep)
+                and self.init_obj_z is not None
+                and (obj_z - self.init_obj_z) >= self.lift_thresh_dz
+            ):
                 self.perturbed_this_ep = True
                 self.perturbation_step = self.step_count
                 self.perturbation_steps.append(self.step_count)
@@ -111,13 +123,17 @@ class PerturbationEnvWrapper(gym.Wrapper):
                 if is_tool_hang:
                     # Stage 3: Frame assembled on stand + Tool lifted >= 10 cm toward frame hook
                     frame_assembled = float(obs[42]) > 0.5
-                    tool_dz = float(obs[30]) - float(self.min_tool_z if self.min_tool_z is not None else obs[30])
+                    tool_dz = float(obs[30]) - float(
+                        self.min_tool_z if self.min_tool_z is not None else obs[30]
+                    )
                     if frame_assembled and tool_dz >= 0.10:
                         self._trigger_slip()
                 else:
                     # Stage 3: Nut lifted above settled table height + transported >= 16 cm horizontally toward peg
                     base_z = self.min_obj_z if self.min_obj_z is not None else self.init_obj_z
-                    xy_travel = float(np.linalg.norm(np.asarray(obs[0:2], dtype=np.float64) - self.init_obj_xy))
+                    xy_travel = float(
+                        np.linalg.norm(np.asarray(obs[0:2], dtype=np.float64) - self.init_obj_xy)
+                    )
                     if base_z is not None and (obj_z - base_z) >= 0.035 and xy_travel >= 0.16:
                         self._trigger_slip()
 
@@ -126,17 +142,25 @@ class PerturbationEnvWrapper(gym.Wrapper):
                 # 1st slip: initial early lift (identical to 'slip')
                 if self.init_obj_z is not None and (obj_z - self.init_obj_z) >= self.lift_thresh_dz:
                     self._trigger_slip()
-            elif (not self.second_perturbed) and self.slip_steps_remaining == 0 and (self.step_count - self.perturbation_steps[-1]) >= 45:
+            elif (
+                (not self.second_perturbed)
+                and self.slip_steps_remaining == 0
+                and (self.step_count - self.perturbation_steps[-1]) >= 45
+            ):
                 # 2nd slip: Subgoal-2 tool lift on ToolHang, or post-regrasp transport on Square
                 if is_tool_hang:
                     frame_assembled = float(obs[42]) > 0.5
-                    tool_dz = float(obs[30]) - float(self.min_tool_z if self.min_tool_z is not None else obs[30])
+                    tool_dz = float(obs[30]) - float(
+                        self.min_tool_z if self.min_tool_z is not None else obs[30]
+                    )
                     if frame_assembled and tool_dz >= 0.10:
                         self.second_perturbed = True
                         self._trigger_slip()
                 else:
                     base_z = self.min_obj_z if self.min_obj_z is not None else self.init_obj_z
-                    xy_travel = float(np.linalg.norm(np.asarray(obs[0:2], dtype=np.float64) - self.init_obj_xy))
+                    xy_travel = float(
+                        np.linalg.norm(np.asarray(obs[0:2], dtype=np.float64) - self.init_obj_xy)
+                    )
                     if base_z is not None and (obj_z - base_z) >= 0.035 and xy_travel >= 0.14:
                         self.second_perturbed = True
                         self._trigger_slip()
